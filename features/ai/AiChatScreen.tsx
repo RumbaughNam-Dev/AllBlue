@@ -8,7 +8,7 @@ import Colors from '@/constants/Colors';
 import { NoticeHeader } from '@/features/notices/ui';
 import { api, type AiCard, type AiCommunityDraft, type AiDraftSummary, type AiHistoryItem } from '@/services/api';
 
-// AI 비서 대화 화면 (2026-12-02, 1단계 admin만). 대화는 이 화면에만 있고 닫으면 사라짐 (서버엔 30일 기록만)
+// AI 비서 대화 화면 (2026-12-02, 처음엔 admin만 → 같은 날 모든 회원). 대화는 이 화면에만 있고 닫으면 사라짐 (서버엔 30일 기록만)
 type Msg =
   | { id: number; role: 'user'; text: string }
   | { id: number; role: 'assistant'; text: string; cards: AiCard[] };
