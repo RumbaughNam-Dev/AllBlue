@@ -23,6 +23,8 @@ const EXAMPLES = [
 const STATUS_LABEL: Record<string, string> = { RECRUITING: '참여자 모집중', SEEKING_LEADER: '인솔자 모집중', CLOSED: '모집 마감' };
 
 let nextId = 1;
+const BOT_NAME = '먹보맨'; // 대화 상대 이름 · 프로필 사진 (얼굴만, 배경 투명)
+const BOT_AVATAR = require('@/assets/images/mukboman.png');
 
 export default function AiChatScreen() {
   const insets = useSafeAreaInsets();
@@ -69,7 +71,7 @@ export default function AiChatScreen() {
 
   return (
     <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <NoticeHeader title="AI 비서" />
+      <NoticeHeader title="도와주세요 AI 먹보맨" />
       {online === false && <Text style={styles.offline}>AI 비서가 잠시 쉬는 중이에요. 물어보면 다시 연결해 볼게요.</Text>}
       <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled" onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
@@ -87,15 +89,25 @@ export default function AiChatScreen() {
         {messages.map(m => m.role === 'user'
           ? <View key={m.id} style={[styles.bubble, styles.mine]}><Text style={styles.mineText}>{m.text}</Text></View>
           : (
-            <View key={m.id} style={styles.answer}>
-              <View style={[styles.bubble, styles.theirs]}><Text style={styles.theirsText}>{m.text}</Text></View>
-              {m.cards.map((card, i) => <CardView key={i} card={card} onPick={send} disabled={pending} />)}
+            <View key={m.id} style={styles.botRow}>
+              <Image source={BOT_AVATAR} style={styles.botAvatar} accessibilityIgnoresInvertColors />
+              <View style={styles.answer}>
+                <Text style={styles.botName}>{BOT_NAME}</Text>
+                <View style={[styles.bubble, styles.theirs]}><Text style={styles.theirsText}>{m.text}</Text></View>
+                {m.cards.map((card, i) => <CardView key={i} card={card} onPick={send} disabled={pending} />)}
+              </View>
             </View>
           ))}
         {pending && (
-          <View style={[styles.bubble, styles.theirs, styles.thinking]}>
-            <ActivityIndicator color="white" size="small" />
-            <Text style={styles.theirsText}>{elapsed < 4 ? '생각하는 중…' : `찾는 중… ${elapsed}초`}</Text>
+          <View style={styles.botRow}>
+            <Image source={BOT_AVATAR} style={styles.botAvatar} accessibilityIgnoresInvertColors />
+            <View style={styles.answer}>
+              <Text style={styles.botName}>{BOT_NAME}</Text>
+              <View style={[styles.bubble, styles.theirs, styles.thinking]}>
+                <ActivityIndicator color="white" size="small" />
+                <Text style={styles.theirsText}>{elapsed < 4 ? '생각하는 중…' : `찾는 중… ${elapsed}초`}</Text>
+              </View>
+            </View>
           </View>
         )}
       </ScrollView>
@@ -301,7 +313,10 @@ const styles = StyleSheet.create({
   theirs: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.12)' },
   theirsText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: 'white' },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  answer: { gap: 8 },
+  answer: { flex: 1, gap: 8 },
+  botRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  botAvatar: { width: 36, height: 36, marginTop: 2 },
+  botName: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#A8BFD6', marginBottom: -4, marginLeft: 4 },
   cardList: { borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
   cover: { width: 44, height: 44, borderRadius: 8 },
