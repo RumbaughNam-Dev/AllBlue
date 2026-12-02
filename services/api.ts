@@ -105,7 +105,17 @@ export type AiCard =
   | { type: 'people'; items: AiPersonCard[] }
   | { type: 'pools'; items: { id: number; name: string; region: string | null }[] }
   | { type: 'schedules'; items: AiScheduleCard[] }
-  | { type: 'draft'; draftId: number; summary: AiDraftSummary; editParams: AiDraftEdit };
+  | { type: 'draft'; draftId: number; summary: AiDraftSummary; editParams: AiDraftEdit }
+  | { type: 'posts'; items: AiPostCard[] }
+  | { type: 'greetings'; date: string; items: { author: string; content: string }[] }
+  | { type: 'community_draft'; draftId: number; summary: AiCommunityDraft }
+  | { type: 'guide'; items: { id: string; title: string; route: string | null }[] };
+export type AiPostCard = { id: number; board: string; boardLabel: string; title: string; excerpt: string; author: string; createdAt: string; likeCount: number; commentCount: number; imageUrl: string | null };
+export type AiCommunityDraft =
+  | { kind: 'GREETING'; content: string; mentions: string[] }
+  | { kind: 'FREE_POST'; title: string; content: string; tags: string[]; mentions: string[] }
+  | { kind: 'COMMENT'; postId: number; postTitle: string; content: string; replyTo: string | null; mentions: string[] };
+export type AiCommitResult = { success: boolean; kind?: string; scheduleId?: number; postId?: number; commentId?: number; greetingId?: number; date?: string };
 export type AiReply = { reply: string; cards: AiCard[]; status: 'OK' | 'TIMEOUT' | 'OFFLINE' | 'ERROR' };
 
 export type KakaoAuthResponse =
@@ -1002,7 +1012,7 @@ export const api = {
   },
 
   commitAiDraft(id: number) {
-    return request<{ success: boolean; scheduleId: number }>(`/ai/drafts/${id}/commit`, { method: 'POST' });
+    return request<AiCommitResult>(`/ai/drafts/${id}/commit`, { method: 'POST' });
   },
 
   getGameRecords(game: string, cursor: { before?: number; after?: number } = {}) {

@@ -6,7 +6,7 @@ import type { ScrollViewInstance } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import { NoticeHeader } from '@/features/notices/ui';
-import { api, type AiCard, type AiDraftSummary, type AiHistoryItem } from '@/services/api';
+import { api, type AiCard, type AiCommunityDraft, type AiDraftSummary, type AiHistoryItem } from '@/services/api';
 
 // AI 비서 대화 화면 (2026-12-02, 1단계 admin만). 대화는 이 화면에만 있고 닫으면 사라짐 (서버엔 30일 기록만)
 type Msg =
@@ -15,8 +15,10 @@ type Msg =
 
 const EXAMPLES = [
   '필리핀 투어 가려는데 1월 10일부터 20일까지 투어 찾아줘',
-  '이번 주 내 일정 알려줘',
   '다음 주 토요일 오전 10시 딥스테이션 펀다이빙 일정 잡아줘',
+  '이번 주 자유게시판 요약해줘',
+  '출석인사 남겨줘, 오늘 첫 바다 다이빙 간다고',
+  '버디 찾기는 어떻게 해?',
 ];
 const STATUS_LABEL: Record<string, string> = { RECRUITING: '참여자 모집중', SEEKING_LEADER: '인솔자 모집중', CLOSED: '모집 마감' };
 
@@ -73,8 +75,8 @@ export default function AiChatScreen() {
         keyboardShouldPersistTaps="handled" onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
         {messages.length === 0 && (
           <View style={styles.intro}>
-            <Text style={styles.introTitle}>투어 · 일정 · 사람 · 장소를 물어보세요</Text>
-            <Text style={styles.introBody}>일정은 카드로 먼저 보여 드리고, [만들기]를 눌러야 저장돼요.</Text>
+            <Text style={styles.introTitle}>앱 사용법 · 투어 · 일정 · 커뮤니티를 물어보세요</Text>
+            <Text style={styles.introBody}>일정 · 글 · 댓글은 카드로 먼저 보여 드리고, 버튼을 눌러야 저장돼요.</Text>
             {EXAMPLES.map(example => (
               <Pressable key={example} onPress={() => send(example)} style={({ pressed }) => [styles.example, pressed && { opacity: 0.7 }]}>
                 <Text style={styles.exampleText}>{example}</Text>
@@ -148,7 +150,94 @@ function CardView({ card, onPick, disabled }: { card: AiCard; onPick: (text: str
       ))}</View>;
     case 'draft':
       return <DraftCard draftId={card.draftId} summary={card.summary} editParams={card.editParams} />;
+    case 'posts':
+      return <View style={styles.cardList}>{card.items.map(p => (
+        <Pressable key={p.id} onPress={() => router.push({ pathname: '/community-post', params: { id: String(p.id) } })} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle} numberOfLines={1}>{p.title}</Text>
+            <Text style={styles.rowSub} numberOfLines={1}>{p.boardLabel} · {p.author} · {p.createdAt.slice(5).replace('-', '/')} · ♥ {p.likeCount} · 댓글 {p.commentCount}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
+        </Pressable>
+      ))}</View>;
+    case 'greetings':
+      return (
+        <Pressable onPress={() => router.push({ pathname: '/community-greetings', params: { date: card.date } })} style={({ pressed }) => [styles.cardList, pressed && { opacity: 0.8 }]}>
+          {card.items.slice(0, 8).map((g, i) => (
+            <View key={i} style={styles.row}>
+              <Text style={[styles.rowTitle, { width: 80 }]} numberOfLines={1}>{g.author}</Text>
+              <Text style={[styles.rowSub, { flex: 1, marginTop: 0 }]} numberOfLines={1}>{g.content}</Text>
+            </View>
+          ))}
+          <Text style={styles.more}>{card.items.length > 8 ? `외 ${card.items.length - 8}개 · ` : ''}출석인사 보기 ›</Text>
+        </Pressable>
+      );
+    case 'community_draft':
+      return <CommunityDraftCard draftId={card.draftId} summary={card.summary} />;
+    case 'guide':
+      // 안내한 기능의 화면으로 바로 가는 버튼 (화면 경로가 없는 안내는 버튼 없음)
+      return card.items.some(g => g.route) ? <View style={styles.chips}>{card.items.filter(g => g.route).map(g => (
+        <Pressable key={g.id} onPress={() => { try { router.push(g.route as never); } catch {} }} style={({ pressed }) => [styles.chip, styles.guideChip, pressed && { opacity: 0.7 }]}>
+          <Ionicons name="open-outline" size={14} color="white" />
+          <Text style={styles.chipText}>{g.title}</Text>
+        </Pressable>
+      ))}</View> : null;
+    default:
+      return null;
   }
+}
+
+const DRAFT_TITLES: Record<AiCommunityDraft['kind'], string> = { GREETING: '출석인사', FREE_POST: '자유게시판 글', COMMENT: '댓글' };
+
+function CommunityDraftCard({ draftId, summary }: { draftId: number; summary: AiCommunityDraft }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [done, setDone] = useState<{ postId?: number; date?: string } | null>(null);
+
+  const commit = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await api.commitAiDraft(draftId);
+      setDone({ postId: res.postId, date: res.date });
+    } catch (e: any) {
+      if (!e?._handled) Alert.alert('올리지 못했어요', e?.message ?? '잠시 후 다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const open = () => {
+    if (summary.kind === 'GREETING') router.push({ pathname: '/community-greetings', params: done?.date ? { date: done.date } : {} });
+    else if (done?.postId) router.push({ pathname: '/community-post', params: { id: String(done.postId) } });
+  };
+
+  return (
+    <View style={styles.draft}>
+      <Text style={styles.draftKind}>{DRAFT_TITLES[summary.kind]}{summary.kind === 'COMMENT' && summary.replyTo ? ` · ${summary.replyTo}님에게 답글` : ''}</Text>
+      {summary.kind === 'COMMENT' && <Text style={styles.draftLine} numberOfLines={1}>글: {summary.postTitle}</Text>}
+      {summary.kind === 'FREE_POST' && <Text style={styles.draftTitle}>{summary.title}</Text>}
+      <Text style={styles.draftBody}>{summary.content}</Text>
+      {summary.kind === 'FREE_POST' && summary.tags.length > 0 && <Text style={styles.draftTags}>{summary.tags.map(t => `#${t}`).join(' ')}</Text>}
+      {summary.mentions.length > 0 && <Text style={styles.draftLine}>태그 {summary.mentions.map(m => `@${m}`).join(' ')} (알림이 가요)</Text>}
+      {done ? (
+        <Pressable onPress={open} style={({ pressed }) => [styles.btn, styles.done, pressed && { opacity: 0.8 }]}>
+          <Text style={styles.btnText}>올렸어요 · 보러 가기</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.btns}>
+          <Pressable disabled={saving} onPress={commit} style={({ pressed }) => [styles.btn, pressed && { opacity: 0.8 }]}>
+            {saving ? <ActivityIndicator color="white" /> : <Text style={styles.btnText}>올리기</Text>}
+          </Pressable>
+          {summary.kind === 'FREE_POST' && (
+            <Pressable disabled={saving} onPress={() => router.push({ pathname: '/community-free-write', params: { aiDraft: JSON.stringify({ title: summary.title, content: summary.content, tags: summary.tags }) } })}
+              style={({ pressed }) => [styles.btn, styles.ghost, pressed && { opacity: 0.8 }]}>
+              <Text style={[styles.btnText, { color: Colors.brand.primary }]}>고쳐서 쓰기</Text>
+            </Pressable>
+          )}
+        </View>
+      )}
+    </View>
+  );
 }
 
 function DraftCard({ draftId, summary, editParams }: { draftId: number; summary: AiDraftSummary; editParams: unknown }) {
@@ -162,7 +251,7 @@ function DraftCard({ draftId, summary, editParams }: { draftId: number; summary:
     setSaving(true);
     try {
       const res = await api.commitAiDraft(draftId);
-      setScheduleId(res.scheduleId);
+      setScheduleId(res.scheduleId ?? null);
     } catch (e: any) {
       if (!e?._handled) Alert.alert('만들지 못했어요', e?.message ?? '잠시 후 다시 시도해 주세요.');
     } finally {
@@ -221,9 +310,14 @@ const styles = StyleSheet.create({
   rowSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#A8BFD6', marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 12, paddingVertical: 8 },
+  guideChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'white' },
   draft: { borderRadius: 16, backgroundColor: 'white', padding: 16, gap: 4 },
   draftTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.gray900, marginBottom: 4 },
+  draftKind: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.primaryLight, marginBottom: 2 },
+  draftBody: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: Colors.brand.gray900, marginVertical: 4 },
+  draftTags: { fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.primaryLight },
+  more: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#A8BFD6', textAlign: 'right', paddingHorizontal: 12, paddingVertical: 10 },
   draftLine: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: Colors.brand.gray700 },
   btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
   btn: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: Colors.brand.primary, alignItems: 'center', justifyContent: 'center' },

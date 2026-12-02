@@ -22,15 +22,17 @@ type Photo = { uri: string; mimeType: string; remote: boolean } | null;
 
 // 8장 자유게시판 쓰기 · 고치기: 제목 · 내용(@로 사용자 태그) · 사진 1장 · #해시태그(엔터로 칩)
 export default function FreeWriteScreen() {
-  const { id } = useScreenParams<{ id?: string }>();
+  // aiDraft: AI 비서 글 초안의 '고쳐서 쓰기' — 제목 · 내용 · 해시태그를 채운 채로 엶 (@태그는 다시 골라야 함)
+  const { id, aiDraft } = useScreenParams<{ id?: string; aiDraft?: string }>();
   const editId = id ? Number(id) : null;
+  const prefill = (() => { try { return aiDraft ? JSON.parse(aiDraft) as { title?: string; content?: string; tags?: string[] } : null; } catch { return null; } })();
   const router = useAppRouter();
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(!!editId);
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [title, setTitle] = useState(prefill?.title ?? '');
+  const [content, setContent] = useState(prefill?.content ?? '');
   const [photo, setPhoto] = useState<Photo>(null);
-  const [tags, setTags] = useState<string[]>([]);
+  const [tags, setTags] = useState<string[]>(prefill?.tags ?? []);
   const [tagDraft, setTagDraft] = useState('');
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
