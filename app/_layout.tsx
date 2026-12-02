@@ -68,7 +68,7 @@ function RootLayoutNav() {
       router.replace('/onboarding');
     } else if (hasSeenOnboarding && !isLoggedIn && !inLogin && !inRegister) {
       router.replace('/login');
-    } else if (isLoggedIn && !inApp && !['notices','notice-detail','notice-edit','profile','profile-edit','profile-view','cert-upload','cert-manage','schedule-daily','schedule-detail','schedule-add','achievement','debriefing','student-notes','blocked-users','inquiry','inquiry-write','inquiry-detail','inquiry-manage','inquiry-answer','withdraw','schedule-settings','organization-register','organization-manage','organization-members','community-posts','community-post','community-essay-write','community-free-write','community-promo-edit','community-greetings','community-reports','tour-register','tour-detail','tour-list','tour-search','tour-mine','tour-applications','tour-propose','tour-proposals','tour-proposal','tour-requests','tour-reports','tour-banners','tour-banner-edit','game-freediving','game-apneatap','game-records','buddy-detail','buddy-edit'].includes(segments[0] as string)) {
+    } else if (isLoggedIn && !inApp && !['notices','notice-detail','notice-edit','profile','profile-edit','profile-view','cert-upload','cert-manage','schedule-daily','schedule-detail','schedule-add','achievement','debriefing','student-notes','blocked-users','inquiry','inquiry-write','inquiry-detail','inquiry-manage','inquiry-answer','withdraw','schedule-settings','organization-register','organization-manage','organization-members','community-posts','community-post','community-essay-write','community-free-write','community-promo-edit','community-greetings','community-reports','tour-register','tour-detail','tour-list','tour-search','tour-mine','tour-applications','tour-propose','tour-proposals','tour-proposal','tour-requests','tour-reports','tour-banners','tour-banner-edit','game-freediving','game-apneatap','game-records','buddy-detail','buddy-edit','ai'].includes(segments[0] as string)) {
       router.replace('/(tabs)');
     }
 
@@ -188,6 +188,8 @@ function RootLayoutNav() {
           {/* 기록 패널을 왼쪽 끝에서 밀어 닫으므로 화면 스와이프 닫기는 끔 (나가기는 홈의 X) */}
           <Stack.Screen name="game-apneatap" options={{ animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#0B1929' } }} />
           <Stack.Screen name="game-records" options={{ gestureEnabled: true }} />
+          {/* AI 비서 대화 (2026-12-02, 1단계 admin만) */}
+          <Stack.Screen name="ai" options={{ gestureEnabled: true }} />
         </Stack>
       </StripTabBarHost>
       {/* 활동 등급: 경험치 · 배지 애니메이션은 모든 화면 위에 (게임 화면 포함) */}

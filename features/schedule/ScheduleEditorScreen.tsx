@@ -31,7 +31,7 @@ const FIELD_LABELS: Record<FlowKey, string> = {
 
 export default function ScheduleEditorScreen() {
   const {
-    categories, insets, id, isEditMode, step, setStep,
+    categories, insets, id, isEditMode, prefilled, step, setStep,
     scheduleDate, setScheduleDate, dateObj, month,
     day, title, setTitle, selectedPool, customLocation, setCustomLocation, isCustomLocation,
     setSelectedPool, pools, hour, setHour,
@@ -59,7 +59,7 @@ export default function ScheduleEditorScreen() {
   } = useScheduleEditor();
 
   const flow = useEditorFlow({
-    isEditMode, canOpenTraining, hasCapacity: !!maxParticipants, step, setStep,
+    isEditMode, prefilled, canOpenTraining, hasCapacity: !!maxParticipants, step, setStep,
     enterParticipants: handleNextStep,
     validate: (key: FlowKey) => {
       if (key === 'title' && !title.trim()) return '제목을 입력해주세요.';

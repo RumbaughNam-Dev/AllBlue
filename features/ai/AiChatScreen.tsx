@@ -1,0 +1,236 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { ScrollViewInstance } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import Colors from '@/constants/Colors';
+import { NoticeHeader } from '@/features/notices/ui';
+import { api, type AiCard, type AiDraftSummary, type AiHistoryItem } from '@/services/api';
+
+// AI 비서 대화 화면 (2026-12-02, 1단계 admin만). 대화는 이 화면에만 있고 닫으면 사라짐 (서버엔 30일 기록만)
+type Msg =
+  | { id: number; role: 'user'; text: string }
+  | { id: number; role: 'assistant'; text: string; cards: AiCard[] };
+
+const EXAMPLES = [
+  '필리핀 투어 가려는데 1월 10일부터 20일까지 투어 찾아줘',
+  '이번 주 내 일정 알려줘',
+  '다음 주 토요일 오전 10시 딥스테이션 펀다이빙 일정 잡아줘',
+];
+const STATUS_LABEL: Record<string, string> = { RECRUITING: '참여자 모집중', SEEKING_LEADER: '인솔자 모집중', CLOSED: '모집 마감' };
+
+let nextId = 1;
+
+export default function AiChatScreen() {
+  const insets = useSafeAreaInsets();
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [text, setText] = useState('');
+  const [pending, setPending] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const [online, setOnline] = useState<boolean | null>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    api.getAiStatus().then(res => { if (active) setOnline(res.online); }).catch(() => { if (active) setOnline(false); });
+    return () => { active = false; };
+  }, []));
+
+  useEffect(() => {
+    if (!pending) return;
+    setElapsed(0);
+    const started = Date.now();
+    const timer = setInterval(() => setElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(timer);
+  }, [pending]);
+
+  const send = async (raw: string) => {
+    const message = raw.trim();
+    if (!message || pending) return;
+    // 서버에 넘기는 앞 대화: 최근 6개 (카드는 빼고 글만)
+    const history: AiHistoryItem[] = messages.slice(-6).map(m => ({ role: m.role, content: m.text }));
+    setMessages(prev => [...prev, { id: nextId++, role: 'user', text: message }]);
+    setText('');
+    setPending(true);
+    try {
+      const res = await api.askAi(message, history);
+      setMessages(prev => [...prev, { id: nextId++, role: 'assistant', text: res.reply, cards: res.cards ?? [] }]);
+      if (res.status === 'OFFLINE') setOnline(false);
+      else if (res.status === 'OK') setOnline(true);
+    } catch (e: any) {
+      setMessages(prev => [...prev, { id: nextId++, role: 'assistant', text: e?.message || '답을 받지 못했어요. 다시 물어봐 주세요.', cards: [] }]);
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <KeyboardAvoidingView style={[styles.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <NoticeHeader title="AI 비서" />
+      {online === false && <Text style={styles.offline}>AI 비서가 잠시 쉬는 중이에요. 물어보면 다시 연결해 볼게요.</Text>}
+      <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled" onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
+        {messages.length === 0 && (
+          <View style={styles.intro}>
+            <Text style={styles.introTitle}>투어 · 일정 · 사람 · 장소를 물어보세요</Text>
+            <Text style={styles.introBody}>일정은 카드로 먼저 보여 드리고, [만들기]를 눌러야 저장돼요.</Text>
+            {EXAMPLES.map(example => (
+              <Pressable key={example} onPress={() => send(example)} style={({ pressed }) => [styles.example, pressed && { opacity: 0.7 }]}>
+                <Text style={styles.exampleText}>{example}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+        {messages.map(m => m.role === 'user'
+          ? <View key={m.id} style={[styles.bubble, styles.mine]}><Text style={styles.mineText}>{m.text}</Text></View>
+          : (
+            <View key={m.id} style={styles.answer}>
+              <View style={[styles.bubble, styles.theirs]}><Text style={styles.theirsText}>{m.text}</Text></View>
+              {m.cards.map((card, i) => <CardView key={i} card={card} onPick={send} disabled={pending} />)}
+            </View>
+          ))}
+        {pending && (
+          <View style={[styles.bubble, styles.theirs, styles.thinking]}>
+            <ActivityIndicator color="white" size="small" />
+            <Text style={styles.theirsText}>{elapsed < 4 ? '생각하는 중…' : `찾는 중… ${elapsed}초`}</Text>
+          </View>
+        )}
+      </ScrollView>
+      <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+        <TextInput style={styles.input} value={text} onChangeText={setText} placeholder="무엇이든 물어보세요" placeholderTextColor="rgba(255,255,255,0.4)"
+          multiline maxLength={500} editable={!pending} />
+        <Pressable accessibilityRole="button" accessibilityLabel="보내기" disabled={pending || !text.trim()} onPress={() => send(text)}
+          style={({ pressed }) => [styles.sendButton, (pending || !text.trim()) && { opacity: 0.4 }, pressed && { opacity: 0.7 }]}>
+          <Ionicons name="arrow-up" size={20} color={Colors.brand.primary} />
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+function CardView({ card, onPick, disabled }: { card: AiCard; onPick: (text: string) => void; disabled: boolean }) {
+  const router = useRouter();
+  switch (card.type) {
+    case 'tours':
+      return <View style={styles.cardList}>{card.items.map(t => (
+        <Pressable key={t.id} onPress={() => router.push({ pathname: '/tour-detail', params: { id: String(t.id) } })} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
+          {t.coverUrl ? <Image source={{ uri: t.coverUrl }} style={styles.cover} /> : <View style={[styles.cover, styles.coverEmpty]}><Ionicons name="airplane" size={18} color="rgba(255,255,255,0.5)" /></View>}
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle} numberOfLines={1}>{t.name}{t.place ? ` · ${t.place}` : ''}</Text>
+            <Text style={styles.rowSub} numberOfLines={1}>{t.startDate.slice(5).replace('-', '/')} ~ {t.endDate.slice(5).replace('-', '/')} · {t.count}/{t.capacity}명 · {STATUS_LABEL[t.status] ?? t.status}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
+        </Pressable>
+      ))}</View>;
+    case 'schedules':
+      return <View style={styles.cardList}>{card.items.map(s => (
+        <Pressable key={s.id} onPress={() => router.push({ pathname: '/schedule-detail', params: { id: String(s.id) } })} style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.rowTitle} numberOfLines={1}>{s.title}</Text>
+            <Text style={styles.rowSub} numberOfLines={1}>{s.date.slice(5).replace('-', '/')} {s.time} · {s.categoryName}{s.place ? ` · ${s.place}` : ''}</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
+        </Pressable>
+      ))}</View>;
+    case 'people':
+      return <View style={styles.chips}>{card.items.map(p => (
+        <Pressable key={p.id} disabled={disabled} onPress={() => onPick(`${p.nickname}${p.name && p.name !== p.nickname ? `(${p.name})` : ''}, 회원 id ${p.id}로 할게`)}
+          style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
+          <Text style={styles.chipText}>{p.nickname}{p.name && p.name !== p.nickname ? ` · ${p.name}` : ''}{p.isTemporary ? ' · 임시' : ''}</Text>
+        </Pressable>
+      ))}</View>;
+    case 'pools':
+      return <View style={styles.chips}>{card.items.map(p => (
+        <Pressable key={p.id} disabled={disabled} onPress={() => onPick(`${p.name}, 장소 id ${p.id}로 할게`)} style={({ pressed }) => [styles.chip, pressed && { opacity: 0.7 }]}>
+          <Text style={styles.chipText}>{p.name}{p.region ? ` · ${p.region}` : ''}</Text>
+        </Pressable>
+      ))}</View>;
+    case 'draft':
+      return <DraftCard draftId={card.draftId} summary={card.summary} editParams={card.editParams} />;
+  }
+}
+
+function DraftCard({ draftId, summary, editParams }: { draftId: number; summary: AiDraftSummary; editParams: unknown }) {
+  const router = useRouter();
+  const [saving, setSaving] = useState(false);
+  const [scheduleId, setScheduleId] = useState<number | null>(null);
+  const weekday = '일월화수목금토'[new Date(`${summary.date}T00:00:00`).getDay()];
+
+  const commit = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const res = await api.commitAiDraft(draftId);
+      setScheduleId(res.scheduleId);
+    } catch (e: any) {
+      if (!e?._handled) Alert.alert('만들지 못했어요', e?.message ?? '잠시 후 다시 시도해 주세요.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <View style={styles.draft}>
+      <Text style={styles.draftTitle}>{summary.categoryLabel} · {summary.place}</Text>
+      <Text style={styles.draftLine}>{summary.date} ({weekday}) {summary.time}</Text>
+      {summary.title !== `${summary.categoryLabel} · ${summary.place}` && <Text style={styles.draftLine}>제목 {summary.title}</Text>}
+      <Text style={styles.draftLine}>참여자 {summary.participants.length ? summary.participants.join(' · ') : '없음'}</Text>
+      <Text style={styles.draftLine}>공개 {summary.visibility === 'public' ? '모두' : '나만'}{summary.participants.length ? ' (참여자에게 초대 알림)' : ''}</Text>
+      {summary.maxParticipants != null && <Text style={styles.draftLine}>최대 {summary.maxParticipants}명 · 참가비 {summary.fee ? `${summary.fee.toLocaleString()}원` : '무료'}</Text>}
+      {scheduleId ? (
+        <Pressable onPress={() => router.push({ pathname: '/schedule-detail', params: { id: String(scheduleId) } })} style={({ pressed }) => [styles.btn, styles.done, pressed && { opacity: 0.8 }]}>
+          <Text style={styles.btnText}>만들었어요 · 일정 보기</Text>
+        </Pressable>
+      ) : (
+        <View style={styles.btns}>
+          <Pressable disabled={saving} onPress={commit} style={({ pressed }) => [styles.btn, pressed && { opacity: 0.8 }]}>
+            {saving ? <ActivityIndicator color="white" /> : <Text style={styles.btnText}>만들기</Text>}
+          </Pressable>
+          <Pressable disabled={saving} onPress={() => router.push({ pathname: '/schedule-add', params: { date: summary.date, aiDraft: JSON.stringify(editParams) } })}
+            style={({ pressed }) => [styles.btn, styles.ghost, pressed && { opacity: 0.8 }]}>
+            <Text style={[styles.btnText, { color: Colors.brand.primary }]}>고쳐서 만들기</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  offline: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#FFD58A', textAlign: 'center', paddingHorizontal: 24, paddingBottom: 8 },
+  list: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
+  intro: { gap: 10, paddingVertical: 12 },
+  introTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 17, color: 'white' },
+  introBody: { fontFamily: 'SUIT-Regular', fontSize: 14, color: '#A8BFD6', marginBottom: 6 },
+  example: { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 14, paddingVertical: 12 },
+  exampleText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'white' },
+  bubble: { maxWidth: '85%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
+  mine: { alignSelf: 'flex-end', backgroundColor: 'white' },
+  mineText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: Colors.brand.primary },
+  theirs: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.12)' },
+  theirsText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: 'white' },
+  thinking: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  answer: { gap: 8 },
+  cardList: { borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
+  cover: { width: 44, height: 44, borderRadius: 8 },
+  coverEmpty: { backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  rowTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white' },
+  rowSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#A8BFD6', marginTop: 2 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 12, paddingVertical: 8 },
+  chipText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'white' },
+  draft: { borderRadius: 16, backgroundColor: 'white', padding: 16, gap: 4 },
+  draftTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.gray900, marginBottom: 4 },
+  draftLine: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: Colors.brand.gray700 },
+  btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  btn: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: Colors.brand.primary, alignItems: 'center', justifyContent: 'center' },
+  done: { flex: 0, marginTop: 12 },
+  ghost: { backgroundColor: 'white', borderWidth: 1, borderColor: Colors.brand.gray300 },
+  btnText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)' },
+  input: { flex: 1, maxHeight: 110, minHeight: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: 'SUIT-Regular', fontSize: 15, color: 'white' },
+  sendButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' },
+});

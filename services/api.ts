@@ -24,6 +24,7 @@ async function handleUnauthorized(token: string | null) {
 type RequestOptions = RequestInit & {
   authToken?: string;
   ignoreUnauthorized?: boolean;
+  timeoutMs?: number; // 기본 15초 (AI 비서는 맥 미니가 답할 때까지 더 기다림)
 };
 
 async function parseResponse<T>(status: number, body: string, token: string | null, ignoreUnauthorized = false): Promise<T> {
@@ -48,7 +49,7 @@ async function parseResponse<T>(status: number, body: string, token: string | nu
 // 활동 등급 퀘스트가 걸린 요청: 성공하면 받은 경험치를 가져와 애니메이션 (features/grade/store가 등록)
 const QUEST_PATHS = [
   /^\/community\/greetings$/, /^\/community\/posts\/\d+\/comments$/, /^\/community\/posts\/\d+\/like$/,
-  /^\/games\/[a-z]+\/records$/, /^\/schedule$/,
+  /^\/games\/[a-z]+\/records$/, /^\/schedule$/, /^\/ai\/drafts\/\d+\/commit$/,
 ];
 let questActionHandler: (() => void) | null = null;
 export function setQuestActionHandler(fn: (() => void) | null) { questActionHandler = fn; }
@@ -57,10 +58,10 @@ let scheduleChangedHandler: (() => void) | null = null;
 export function setScheduleChangedHandler(fn: (() => void) | null) { scheduleChangedHandler = fn; }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { authToken, ignoreUnauthorized = false, ...fetchOptions } = options;
+  const { authToken, ignoreUnauthorized = false, timeoutMs = 15000, ...fetchOptions } = options;
   const token = authToken ?? await AsyncStorage.getItem('authToken');
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${BASE_URL}${path}`, {
       ...fetchOptions,
@@ -73,7 +74,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     });
     const data = await parseResponse<T>(res.status, await res.text(), token, ignoreUnauthorized);
     if (fetchOptions.method === 'POST' && QUEST_PATHS.some(re => re.test(path))) questActionHandler?.();
-    if (fetchOptions.method && fetchOptions.method !== 'GET' && /^\/schedule(\/\d+(\/invitation\/respond)?)?$/.test(path)) scheduleChangedHandler?.();
+    if (fetchOptions.method && fetchOptions.method !== 'GET' && /^\/schedule(\/\d+(\/invitation\/respond)?)?$|^\/ai\/drafts\/\d+\/commit$/.test(path)) scheduleChangedHandler?.();
     return data;
   } catch (error) {
     if (controller.signal.aborted) {
@@ -84,6 +85,28 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     clearTimeout(timeout);
   }
 }
+
+export type AiHistoryItem = { role: 'user' | 'assistant'; content: string };
+export type AiTourCard = { id: number; name: string; place: string | null; startDate: string; endDate: string; count: number; capacity: number; fee: number | null; status: string; coverUrl: string | null };
+export type AiPersonCard = { id: number; nickname: string; name: string | null; profileImage: string | null; badgeLevel: string | number | null; isTemporary: boolean };
+export type AiScheduleCard = { id: number; date: string; time: string; title: string; place: string | null; categoryName: string };
+export type AiDraftSummary = {
+  date: string; time: string; place: string; categoryCode: string; categoryLabel: string; title: string;
+  participants: string[]; visibility: 'private' | 'public'; maxParticipants: number | null; fee: number | null;
+};
+export type AiDraftEdit = {
+  date: string; hour: number; minute: number; title: string; categoryCode: string; visibility: 'private' | 'public';
+  poolId: number | null; poolName: string | null; customLocation: string | null;
+  participants: { id: number; nickname: string; isTemporary: boolean }[];
+  maxParticipants: number | null; fee: number | null;
+};
+export type AiCard =
+  | { type: 'tours'; items: AiTourCard[] }
+  | { type: 'people'; items: AiPersonCard[] }
+  | { type: 'pools'; items: { id: number; name: string; region: string | null }[] }
+  | { type: 'schedules'; items: AiScheduleCard[] }
+  | { type: 'draft'; draftId: number; summary: AiDraftSummary; editParams: AiDraftEdit };
+export type AiReply = { reply: string; cards: AiCard[]; status: 'OK' | 'TIMEOUT' | 'OFFLINE' | 'ERROR' };
 
 export type KakaoAuthResponse =
   | {
@@ -967,6 +990,19 @@ export const api = {
 
   deleteApneaTapRecord(id: number) {
     return request<{ ok: boolean }>(`/games/apneatap/records/${id}`, { method: 'DELETE' });
+  },
+
+  // AI 비서 (1단계 admin만): 플로팅 버튼 보일지 · 맥 미니 켜짐, 질문, 일정 초안 확정
+  getAiStatus() {
+    return request<{ enabled: boolean; online: boolean }>('/ai/status');
+  },
+
+  askAi(message: string, history: AiHistoryItem[]) {
+    return request<AiReply>('/ai/chat', { method: 'POST', body: JSON.stringify({ message, history }), timeoutMs: 75000 });
+  },
+
+  commitAiDraft(id: number) {
+    return request<{ success: boolean; scheduleId: number }>(`/ai/drafts/${id}/commit`, { method: 'POST' });
   },
 
   getGameRecords(game: string, cursor: { before?: number; after?: number } = {}) {

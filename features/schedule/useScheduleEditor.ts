@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUserSearch } from '@/hooks/useSearch';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 import { api, InProgressLicense, AvailableLicense, Association } from '@/services/api';
+import type { AiDraftEdit } from '@/services/api';
 
 import { CloseFriend } from '@/services/api';
 import type { ScrollViewInstance, TextInputInstance } from 'react-native';
@@ -43,7 +44,8 @@ export function useScheduleEditor() {
   const categories = CATEGORIES.filter(c => hasInstructorAccess(user?.level) || !STUDENT_CATEGORIES.includes(c.code));
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { date, id, prefillParticipant } = useLocalSearchParams<{ date: string; id?: string; prefillParticipant?: string }>();
+  // aiDraft: AI 비서 일정 카드의 '고쳐서 만들기' — 초안 값을 채운 채로 연다 (AiDraftEdit JSON)
+  const { date, id, prefillParticipant, aiDraft } = useLocalSearchParams<{ date: string; id?: string; prefillParticipant?: string; aiDraft?: string }>();
   const isEditMode = !!id;
 
   // Step
@@ -233,7 +235,7 @@ export function useScheduleEditor() {
       .then((res) => { if (active) myUserId.current = res.user.id; })
       .catch(() => {});
 
-    if (!isEditMode) {
+    if (!isEditMode && !aiDraft) {
       api.getUserSettings()
         .then((res) => { if (active) setVisibility(res.settings.schedulePublic === 'Y' ? 'public' : 'private'); })
         .catch(() => {});
@@ -244,6 +246,33 @@ export function useScheduleEditor() {
         if (!active) return;
         const sortedPools = (res.pools ?? []).sort((a, b) => a.id - b.id);
         setPools(sortedPools);
+
+        if (!isEditMode && aiDraft) {
+          try {
+            const d = JSON.parse(aiDraft) as AiDraftEdit;
+            setTitle(d.title);
+            setScheduleDate(d.date);
+            setHour(d.hour);
+            setMinute(d.minute);
+            setCategoryCode(d.categoryCode);
+            setVisibility(d.visibility);
+            if (d.maxParticipants != null) setMaxParticipantsText(String(d.maxParticipants));
+            if (d.fee != null) setParticipationFeeText(formatDigits(String(d.fee)));
+            if (d.customLocation) {
+              setSelectedPool(CUSTOM_LOCATION_POOL);
+              setCustomLocation(d.customLocation);
+            } else {
+              const found = sortedPools.find((p) => p.id === d.poolId);
+              if (found) setSelectedPool(found);
+            }
+            setParticipants(d.participants.map((p) => ({
+              user: { id: p.id, nickname: p.nickname, phone: '', isTemporary: p.isTemporary },
+              categoryCode: d.categoryCode,
+              selectedLicenseIds: [],
+              newLicenses: [],
+            })));
+          } catch {}
+        }
 
         if (isEditMode) {
           setLoadingDetail(true);
@@ -308,7 +337,7 @@ export function useScheduleEditor() {
       } catch {}
     }
     return () => { active = false; };
-  }, [id, prefillParticipant]);
+  }, [id, prefillParticipant, aiDraft]);
 
   const excludeIds = [...participants.map((p) => p.user.id), ...(currentUser ? [currentUser.id] : []), ...(myUserId.current ? [myUserId.current] : [])];
   const searchResults = foundUsers.filter((u) => !excludeIds.includes(u.id));
@@ -633,7 +662,7 @@ export function useScheduleEditor() {
   // --- Render ---
 
   return {
-    categories, insets, id, isEditMode, step, setStep,
+    categories, insets, id, isEditMode, prefilled: !!aiDraft, step, setStep,
     scheduleDate, setScheduleDate, dateObj, month,
     day, title, setTitle, selectedPool, customLocation, setCustomLocation, isCustomLocation,
     setSelectedPool, pools, hour, setHour,

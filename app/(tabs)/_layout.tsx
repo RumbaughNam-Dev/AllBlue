@@ -27,6 +27,7 @@ import QuestPopup from '@/features/grade/QuestPopup';
 import GradeStartup from '@/features/grade/GradeStartup';
 import { registerAvatarTarget, useGamePickerRequests } from '@/features/grade/store';
 import { refreshDiveActivity } from '@/features/liveActivity/sync';
+import AiFab from '@/features/ai/AiFab';
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
@@ -131,6 +132,8 @@ export default function TabLayout() {
       </View>
 
       {DUO_SYSTEM_TABS ? <DuoTabsBody showTour={showTour} showCommunity={showCommunity} /> : <TabsBody showTour={showTour} showCommunity={showCommunity} />}
+      {/* 시스템 탭(듀오) 모드는 왼쪽 칸이 따로 없어 화면 기준 오른쪽 아래 */}
+      {DUO_SYSTEM_TABS && <AiFab />}
 
       {user && <StartupPopups key={user.id} userId={user.id} />}
       {user && <GradeStartup key={`grade-${user.id}`} userId={user.id} />}
@@ -231,6 +234,8 @@ function TabsBody({ showTour, showCommunity }: { showTour: boolean; showCommunit
             <Tabs.Screen name="tour" />
           </Tabs.Protected>
         </Tabs>
+        {/* AI 비서 버튼: 탭 첫 화면(왼쪽 칸)의 오른쪽 아래 */}
+        <AiFab />
       </View>
       {isSplit && (
         <View style={[styles.half, styles.paneHalf]}>
