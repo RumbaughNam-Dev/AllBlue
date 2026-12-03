@@ -1,6 +1,6 @@
 import { HStack, Image, Overlay, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  activityBackgroundTint, fixedSize, font, frame, foregroundStyle, hidden, kerning, lineLimit, monospacedDigit, multilineTextAlignment, padding,
+  activityBackgroundTint, font, frame, foregroundStyle, hidden, kerning, lineLimit, minimumScaleFactor, monospacedDigit, multilineTextAlignment, padding,
 } from '@expo/ui/swift-ui/modifiers';
 import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 
@@ -41,14 +41,17 @@ const DiveActivity = (props: DiveActivityProps, environment: LiveActivityEnviron
   );
 
   // 타이머는 라이브 액티비티 안에서 폭을 다 차지해서, 좁은 곳(다이내믹 아일랜드)은 남은 시간에 맞는 가장 긴 글자를 숨겨 깔고 그 위에 그림.
-  // 잠금화면은 폭을 다 쓰게 두고 오른쪽 정렬
+  // 잠금화면은 폭을 다 쓰게 두고 오른쪽 정렬.
+  // 아이폰 듀오는 다이내믹 아일랜드가 세로로 길고 좁아서, 글자 폭을 고정하면 '59:'까지만 보이고 잘림(2026-12-03)
+  // → 폭 고정 없이 한 줄로, 칸이 모자라면 글자를 60%까지 줄여서 다 보이게
   const timer = (size: number) => (
-    <Overlay alignment="trailing" modifiers={[monospacedDigit(), fixedSize({ horizontal: true, vertical: false })]}>
-      <Text modifiers={[hidden(), font({ size, weight: 'bold', design: 'rounded' })]}>
+    <Overlay alignment="trailing" modifiers={[monospacedDigit()]}>
+      <Text modifiers={[hidden(), font({ size, weight: 'bold', design: 'rounded' }), lineLimit(1), minimumScaleFactor(0.6)]}>
         {props.startAt - Date.now() >= 3600000 ? '0:00:00' : props.startAt - Date.now() >= 600000 ? '00:00' : '0:00'}
       </Text>
       <Overlay.Content>
-        <Text timerInterval={range} countsDown modifiers={[font({ size, weight: 'bold', design: 'rounded' }), foregroundStyle(cyan)]} />
+        <Text timerInterval={range} countsDown
+          modifiers={[font({ size, weight: 'bold', design: 'rounded' }), lineLimit(1), minimumScaleFactor(0.6), multilineTextAlignment('trailing'), foregroundStyle(cyan)]} />
       </Overlay.Content>
     </Overlay>
   );
@@ -92,7 +95,7 @@ const DiveActivity = (props: DiveActivityProps, environment: LiveActivityEnviron
     // 다이내믹 아일랜드 (접힘)
     compactLeading: <Image systemName="water.waves" size={15} color={cyan} />,
     compactTrailing: started
-      ? <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(cyan)]}>다이빙 중</Text>
+      ? <Text modifiers={[font({ size: 14, weight: 'bold' }), lineLimit(1), minimumScaleFactor(0.6), foregroundStyle(cyan)]}>다이빙 중</Text>
       : timer(15),
     minimal: <Image systemName="water.waves" size={14} color={cyan} />,
     // 다이내믹 아일랜드 (길게 눌러 펼침)
