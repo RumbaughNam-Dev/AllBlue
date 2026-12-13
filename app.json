@@ -113,8 +113,8 @@
             {
               "name": "UpcomingWidget",
               "displayName": "다가오는 일정",
-              "description": "앞으로 다가올 일정을 4개까지 보여줍니다.",
-              "ios": { "supportedFamilies": ["systemMedium"] },
+              "description": "앞으로 다가올 일정을 보여줍니다.",
+              "ios": { "supportedFamilies": ["systemMedium", "accessoryRectangular"] },
               "android": null
             },
             {

@@ -1,11 +1,12 @@
 import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  containerBackground, font, foregroundStyle, frame, kerning, lineLimit,
+  containerBackground, font, foregroundStyle, frame, kerning, lineLimit, opacity, widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 import type { HomeWidgetData } from './types';
 
-// iOS 홈 화면 위젯 ① 다가오는 일정 (systemMedium 4×2, 미리알림처럼 목록, 최대 4개).
+// iOS 홈 화면 위젯 ① 다가오는 일정 (systemMedium 4×2, 미리알림처럼 목록, 최대 4개)
+// + 잠금화면 위젯 (accessoryRectangular 2×1, 2개: 제목 · 날짜 시각 장소 두 줄씩).
 // 'widget' 함수 안은 위젯 확장에서 따로 돌아서 바깥 상수 · 함수를 못 씀 — 색 · 계산은 모두 함수 안에.
 // 지난 일정은 타임라인(sync.ts가 일정 시작 30분 뒤마다 다시 그리게 넣음)에서 빠짐.
 const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) => {
@@ -45,6 +46,28 @@ const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
       <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(dim)]}>다가오는 일정</Text>
     </HStack>
   );
+
+  // 잠금화면 (2×1): 색은 시스템이 한 가지로 바꿔 그려서 흰색 · 흐림으로만 구분. 누르면 첫 일정 (잠금화면은 Link 대신 widgetURL 하나)
+  if (environment.widgetFamily === 'accessoryRectangular') {
+    const lockItems = items.slice(0, 2);
+    const message = !props.loggedIn ? '로그인하면 일정이 보여요' : lockItems.length === 0 ? '다가오는 일정이 없어요' : null;
+    return (
+      <VStack alignment="leading" spacing={3}
+        modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'leading' }), containerBackground('#00000000', 'widget'),
+          widgetURL(lockItems[0] ? `allblue://schedule-detail?id=${lockItems[0].id}` : 'allblue://')]}>
+        {message ? (
+          <Text modifiers={[font({ size: 13, weight: 'semibold' }), lineLimit(2)]}>{message}</Text>
+        ) : lockItems.map(item => (
+          <VStack key={item.id} alignment="leading" spacing={0}>
+            <Text modifiers={[font({ size: 14, weight: 'bold' }), lineLimit(1)]}>{item.title}</Text>
+            <Text modifiers={[font({ size: 12, weight: 'medium' }), lineLimit(1), opacity(0.75)]}>
+              {[`${dateLabel(item.start)} ${timeLabel(item.start)}`, item.place].filter(Boolean).join(' · ')}
+            </Text>
+          </VStack>
+        ))}
+      </VStack>
+    );
+  }
 
   let body;
   if (!props.loggedIn) {
