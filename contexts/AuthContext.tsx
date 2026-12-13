@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setSessionExpiredHandler } from '@/services/api';
 import { registerForPushNotifications, unregisterPushToken } from '@/services/push';
 import { syncDiveActivity } from '@/features/liveActivity/sync';
+import { clearHomeWidgets } from '@/features/homeWidgets/sync';
 
 type User = {
   demo?: boolean;
@@ -66,6 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setLoggedIn(false);
     void syncDiveActivity([]); // 다가오는 다이빙 라이브 액티비티 내림
+    clearHomeWidgets(); // 홈 화면 위젯: '로그인하면 일정이 보여요'
     // Revoke the device registration using the old credentials, without delaying logout.
     if (token && pushToken) void unregisterPushToken(pushToken, token);
   }, []);

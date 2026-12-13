@@ -1,0 +1,28 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!-- 홈 화면 위젯 ① 다가오는 일정 (기본 4×2) -->
+    <receiver
+      android:name="expo.modules.allbluewidgets.UpcomingWidgetProvider"
+      android:exported="false"
+      android:label="@string/allblue_widget_upcoming_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/allblue_widget_upcoming_info" />
+    </receiver>
+    <!-- 홈 화면 위젯 ② 5주 캘린더 (기본 4×5, 늘리면 칸마다 일정 줄이 늘어남) -->
+    <receiver
+      android:name="expo.modules.allbluewidgets.CalendarWidgetProvider"
+      android:exported="false"
+      android:label="@string/allblue_widget_calendar_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/allblue_widget_calendar_info" />
+    </receiver>
+  </application>
+</manifest>

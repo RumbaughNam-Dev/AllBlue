@@ -27,6 +27,7 @@ import QuestPopup from '@/features/grade/QuestPopup';
 import GradeStartup from '@/features/grade/GradeStartup';
 import { registerAvatarTarget, useGamePickerRequests } from '@/features/grade/store';
 import { refreshDiveActivity } from '@/features/liveActivity/sync';
+import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
 import AiFab from '@/features/ai/AiFab';
 
 export default function TabLayout() {
@@ -75,7 +76,7 @@ export default function TabLayout() {
     void refresh();
     void reloadAdminCounts();
     const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') { void refresh(); void reloadAdminCounts(); refreshDiveActivity(); }
+      if (state === 'active') { void refresh(); void reloadAdminCounts(); refreshDiveActivity(); refreshHomeWidgets(1000); }
     });
     return () => { active = false; subscription.remove(); };
   }, [user?.id, reloadAdminCounts]));

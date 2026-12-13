@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api, setScheduleChangedHandler, type Schedule } from '@/services/api';
+import { api, addScheduleChangedHandler, type Schedule } from '@/services/api';
 import type { DiveActivityProps } from './DiveActivity';
 import { DiveLiveUpdate } from '@/modules/dive-live-update';
 
@@ -154,4 +154,4 @@ export function refreshDiveActivity(delay = 0) {
   }, delay);
 }
 
-setScheduleChangedHandler(() => refreshDiveActivity(500));
+addScheduleChangedHandler(() => refreshDiveActivity(500));

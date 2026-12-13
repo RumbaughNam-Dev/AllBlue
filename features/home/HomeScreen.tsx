@@ -18,6 +18,7 @@ import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
 import { getSideStripBottomGap, getTabBarContentClearance, hasSideTabStrip } from '@/utils/tabBarLayout';
 import { syncDiveActivity } from '@/features/liveActivity/sync';
+import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
 
 // 앱 홈 (2026-11-09): 앱을 열면 처음 보이고, 위쪽 가운데 로고를 누르면 돌아옴 (아래 탭 5개는 그대로).
 // 인사 → 다가오는 다이빙 3 → 각종 요청 3 → 최근 등록된 투어 3 → 최근 한 달 인기 에세이 3. 다이빙 · 요청 · 투어는 없으면 숨김.
@@ -91,6 +92,7 @@ export default function HomeScreen() {
       setHome(data);
       setState('ready');
       void syncDiveActivity(data.upcoming); // 다가오는 다이빙 라이브 액티비티
+      refreshHomeWidgets(0, data.upcoming); // 홈 화면 위젯
     } catch {
       if (id === requestId.current) setState(prev => (prev === 'ready' ? prev : 'error'));
     } finally {

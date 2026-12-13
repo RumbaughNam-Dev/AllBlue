@@ -2,7 +2,7 @@
   "expo": {
     "name": "AllBlue",
     "slug": "allblue",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "allblue",
@@ -108,7 +108,23 @@
         "expo-widgets",
         {
           "bundleIdentifier": "com.rumbaugh.allblue.ExpoWidgetsTarget",
-          "groupIdentifier": "group.com.rumbaugh.allblue"
+          "groupIdentifier": "group.com.rumbaugh.allblue",
+          "widgets": [
+            {
+              "name": "UpcomingWidget",
+              "displayName": "다가오는 일정",
+              "description": "앞으로 다가올 일정을 4개까지 보여줍니다.",
+              "ios": { "supportedFamilies": ["systemMedium"] },
+              "android": null
+            },
+            {
+              "name": "CalendarWidget",
+              "displayName": "5주 캘린더",
+              "description": "지난주부터 다다다음주까지 일정을 한눈에 보여줍니다.",
+              "ios": { "supportedFamilies": ["systemLarge"] },
+              "android": null
+            }
+          ]
         }
       ]
     ],

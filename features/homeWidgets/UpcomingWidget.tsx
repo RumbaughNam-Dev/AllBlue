@@ -1,0 +1,87 @@
+import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import {
+  containerBackground, font, foregroundStyle, frame, kerning, lineLimit,
+} from '@expo/ui/swift-ui/modifiers';
+import { createWidget, type WidgetEnvironment } from 'expo-widgets';
+import type { HomeWidgetData } from './types';
+
+// iOS 홈 화면 위젯 ① 다가오는 일정 (systemMedium 4×2, 미리알림처럼 목록, 최대 4개).
+// 'widget' 함수 안은 위젯 확장에서 따로 돌아서 바깥 상수 · 함수를 못 씀 — 색 · 계산은 모두 함수 안에.
+// 지난 일정은 타임라인(sync.ts가 일정 시작 30분 뒤마다 다시 그리게 넣음)에서 빠짐.
+const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) => {
+  'widget';
+  const white = '#FFFFFF';
+  const dim = '#A8BFD6';
+  const cyan = '#00E5FF';
+  const now = (environment.date ?? new Date()).getTime();
+  const items = (props.upcoming ?? []).filter(u => u.start + 30 * 60000 > now).slice(0, 4);
+  const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
+
+  const dayKey = (t: number) => {
+    const d = new Date(t);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
+  };
+  const dateLabel = (t: number) => {
+    const diff = dayKey(t) - dayKey(now);
+    if (diff === 0) return '오늘';
+    if (diff === 1) return '내일';
+    const d = new Date(t);
+    return `${d.getMonth() + 1}/${d.getDate()}(${weekdays[d.getDay()]})`;
+  };
+  const timeLabel = (t: number) => {
+    const d = new Date(t);
+    const h = d.getHours();
+    return `${h < 12 ? '오전' : '오후'} ${h % 12 === 0 ? 12 : h % 12}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
+
+  const header = (
+    <HStack spacing={6}>
+      <Text modifiers={[font({ size: 13, weight: 'light' }), kerning(2.6), foregroundStyle(white)]}>
+        <Text>all</Text>
+        <Text modifiers={[foregroundStyle(cyan)]}>b</Text>
+        <Text>lue</Text>
+      </Text>
+      <Spacer />
+      <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(dim)]}>다가오는 일정</Text>
+    </HStack>
+  );
+
+  let body;
+  if (!props.loggedIn) {
+    body = <Text modifiers={[font({ size: 13 }), foregroundStyle(dim)]}>로그인하면 일정이 보여요</Text>;
+  } else if (items.length === 0) {
+    body = <Text modifiers={[font({ size: 13 }), foregroundStyle(dim)]}>다가오는 일정이 없어요</Text>;
+  } else {
+    body = (
+      <VStack alignment="leading" spacing={5}>
+        {items.map(item => (
+          <Link key={item.id} destination={`allblue://schedule-detail?id=${item.id}`}>
+            <HStack spacing={8} modifiers={[frame({ maxWidth: 10000, alignment: 'leading' })]}>
+              <RoundedRectangle cornerRadius={2} modifiers={[foregroundStyle(item.color || cyan), frame({ width: 4, height: 20 })]} />
+              <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle(dayKey(item.start) === dayKey(now) ? cyan : dim), lineLimit(1), frame({ width: 58, alignment: 'leading' })]}>
+                {dateLabel(item.start)}
+              </Text>
+              <Text modifiers={[lineLimit(1)]}>
+                <Text modifiers={[font({ size: 14, weight: 'bold' }), foregroundStyle(white)]}>{item.title}</Text>
+                {item.place ? <Text modifiers={[font({ size: 12 }), foregroundStyle(dim)]}>{`  ${item.place}`}</Text> : null}
+              </Text>
+              <Spacer />
+              <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(dim), lineLimit(1)]}>{timeLabel(item.start)}</Text>
+            </HStack>
+          </Link>
+        ))}
+      </VStack>
+    );
+  }
+
+  return (
+    <VStack alignment="leading" spacing={8}
+      modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }), containerBackground('#0B2E55', 'widget')]}>
+      {header}
+      {body}
+      <Spacer />
+    </VStack>
+  );
+};
+
+export default createWidget('UpcomingWidget', UpcomingWidget);
