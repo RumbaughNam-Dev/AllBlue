@@ -197,12 +197,12 @@ function CreateDiveAccessory({ date }: { date: string }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="다이빙 만들기"
+      accessibilityLabel="일정 만들기"
       onPress={() => router.push({ pathname: '/schedule-add', params: { date } })}
       style={({ pressed }) => [styles.accessory, pressed && { opacity: 0.6 }]}
     >
       <Ionicons name="add" size={20} color={Colors.brand.white} />
-      {placement === 'regular' && <Text style={styles.accessoryText}>다이빙 만들기</Text>}
+      {placement === 'regular' && <Text style={styles.accessoryText}>일정 만들기</Text>}
     </Pressable>
   );
 }

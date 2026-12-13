@@ -286,7 +286,7 @@ export default function TabB() {
           {!DUO_SYSTEM_TABS && (
             <View style={[styles.bottomArea, { bottom: bottomSpace }]}>
               <FloatingActionButton
-                label="다이빙 만들기"
+                label="일정 만들기"
                 onPress={() => router.push({ pathname: '/schedule-add', params: { date: '' } })}
                 fallbackStyle={styles.addButton}
                 fallbackPressedStyle={styles.addButtonPressed}

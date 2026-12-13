@@ -25,13 +25,14 @@ type Props = {
   closeOnSelect?: boolean;
   loading?: boolean;
   selectedValue?: any;
-  // Always shown at the bottom, even while searching (e.g. '직접 입력')
+  // Always shown at the bottom (or the top with pinnedOnTop), even while searching (e.g. '직접 입력')
   pinnedItems?: BottomSheetItem[];
+  pinnedOnTop?: boolean;
   // Size to the items (up to half the screen) instead of always taking half the screen
   fitContent?: boolean;
 };
 
-export default function BottomSheet({ visible, onClose, title, items, onSelect, searchable, selectedValue, closeOnSelect = true, loading = false, pinnedItems = [], fitContent = false }: Props) {
+export default function BottomSheet({ visible, onClose, title, items, onSelect, searchable, selectedValue, closeOnSelect = true, loading = false, pinnedItems = [], pinnedOnTop = false, fitContent = false }: Props) {
   const insets = useSafeAreaInsets();
   const { height: screenHeight } = useWindowDimensions();
   const backdropAnim = useRef(new Animated.Value(0)).current;
@@ -136,7 +137,7 @@ export default function BottomSheet({ visible, onClose, title, items, onSelect, 
           ) : filtered.length === 0 && pinnedItems.length === 0 ? (
             <Text style={styles.emptyText}>검색 결과가 없습니다</Text>
           ) : (
-            [...filtered, ...pinnedItems].map((item) => {
+            (pinnedOnTop ? [...pinnedItems, ...filtered] : [...filtered, ...pinnedItems]).map((item) => {
               const isSelected = selectedValue !== undefined && (
                 typeof item.value === 'object' && typeof selectedValue === 'object'
                   ? JSON.stringify(item.value) === JSON.stringify(selectedValue)

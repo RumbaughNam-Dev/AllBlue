@@ -25,7 +25,7 @@ import StripBackSlot from '@/components/StripBackSlot';
 const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
 
 const FIELD_LABELS: Record<FlowKey, string> = {
-  title: '제목', place: '장소', date: '날짜', time: '시간', category: '분류',
+  title: '제목', place: '장소', date: '날짜', time: '시간', category: '일정 분류',
   capacity: '최대 참가 인원', fee: '참가 비용', visibility: '공개여부', participants: '참석자',
 };
 
@@ -64,7 +64,7 @@ export default function ScheduleEditorScreen() {
     validate: (key: FlowKey) => {
       if (key === 'title' && !title.trim()) return '제목을 입력해주세요.';
       if (key === 'place' && isCustomLocation && !customLocation.trim()) return '어디에서 다이빙하는지 입력해주세요.';
-      if (key === 'category' && !categoryCode) return '분류를 선택해주세요.';
+      if (key === 'category' && !categoryCode) return '일정 분류를 선택해주세요.';
       if (key === 'fee' && !participationFee) return '참가 비용을 입력해주세요. (무료면 0)';
       return null;
     },
@@ -209,7 +209,7 @@ export default function ScheduleEditorScreen() {
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>
-          {step === 'info' ? (isEditMode ? '일정 수정' : '다이빙 만들기') : participantLabel}
+          {step === 'info' ? (isEditMode ? '일정 수정' : '일정 만들기') : participantLabel}
         </Text>
         <View style={{ width: 36 }} />
       </View>
@@ -552,7 +552,7 @@ export default function ScheduleEditorScreen() {
       <BottomSheet
         visible={showPoolPicker} onClose={() => setShowPoolPicker(false)} title="장소 선택"
         items={pools.map((p) => ({ label: p.name, value: p }))}
-        pinnedItems={[{ label: CUSTOM_LOCATION_POOL.name, value: CUSTOM_LOCATION_POOL }]}
+        pinnedItems={[{ label: CUSTOM_LOCATION_POOL.name, value: CUSTOM_LOCATION_POOL }]} pinnedOnTop
         onSelect={(v) => { setSelectedPool(v); if (flow.current === 'place' && v.id !== CUSTOM_LOCATION_POOL.id) flow.advanceSoon(); }} selectedValue={selectedPool} searchable
       />
       <BottomSheet

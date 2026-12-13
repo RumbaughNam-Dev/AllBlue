@@ -33,7 +33,7 @@ const DOCUMENT_CATEGORIES = ['EXPERIENCE', 'CERTIFICATION', 'TRAINING'];
 const FORM_BASE_URL = 'https://rumbaugh.co.kr/form';
 const CATEGORIES_MAP: Record<string, string> = {
   EXPERIENCE: '체험교육', CERTIFICATION: '자격증 과정', LECTURE: '특강',
-  TRAINING: '트레이닝', FUN_DIVE: '펀다이빙', ETC: '기타',
+  TRAINING: '트레이닝', FUN_DIVE: '펀다이빙', ETC: '다이빙 외',
 };
 
 export default function ScheduleDetailScreen() {
@@ -364,7 +364,7 @@ export default function ScheduleDetailScreen() {
               <Text style={styles.infoValue}>{schedule.poolName || schedule.customLocation || '-'}</Text>
             </View>
             <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>분류</Text>
+              <Text style={styles.infoLabel}>일정 분류</Text>
               <Text style={styles.infoValue}>{schedule.categoryName}</Text>
             </View>
             <View style={styles.infoRow}>

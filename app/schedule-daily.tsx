@@ -206,7 +206,7 @@ export default function ScheduleDailyScreen() {
                         {item.title}{' '}<Text style={styles.scheduleSource}>({source})</Text>
                       </Text>
                       <Text style={styles.scheduleDetail}>• 장소 : {item.poolName || item.customLocation || '-'}</Text>
-                      <Text style={styles.scheduleDetail}>• 분류 : {item.categoryName}</Text>
+                      <Text style={styles.scheduleDetail}>• 일정 분류 : {item.categoryName}</Text>
                       <Text style={styles.scheduleDetail}>• {item.categoryCode === 'TRAINING' || item.categoryCode === 'FUN_DIVE' ? '참석자' : '교육생'} : {item.participantCount}명</Text>
                       {(item.participants ?? []).length > 0 ? (
                         <View style={styles.participantList}>
@@ -235,7 +235,7 @@ export default function ScheduleDailyScreen() {
       {showAddButton && (
         <View style={styles.bottomArea}>
           <FloatingActionButton
-            label={isBuddy ? '버디 찾기 만들기' : '다이빙 만들기'}
+            label={isBuddy ? '버디 찾기 만들기' : '일정 만들기'}
             onPress={() => router.push({ pathname: isBuddy ? '/buddy-edit' : '/schedule-add', params: { date: date ?? '' } })}
             fallbackStyle={styles.addButton}
             fallbackPressedStyle={styles.addButtonPressed}

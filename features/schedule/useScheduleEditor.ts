@@ -20,7 +20,7 @@ export const CATEGORIES = [
   { code: 'LECTURE', label: '특강' },
   { code: 'TRAINING', label: '트레이닝' },
   { code: 'FUN_DIVE', label: '펀다이빙' },
-  { code: 'ETC', label: '기타' },
+  { code: 'ETC', label: '다이빙 외' },
 ];
 export const STUDENT_CATEGORIES = ['EXPERIENCE', 'CERTIFICATION', 'LECTURE'];
 // 임시 노출 제한: null로 바꾸면 모든 교육기관을 다시 표시한다.
