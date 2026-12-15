@@ -98,12 +98,12 @@ export default function AgentLinkScreen() {
   const onCopy = async () => {
     if (state.kind !== 'ready') return;
     try {
-      await Clipboard.setStringAsync(buildAgentPrompt(state.token.token, state.token.expiresAt));
+      await Clipboard.setStringAsync(buildAgentPrompt(state.token.expiresAt));
     } catch {
       Alert.alert('복사하지 못했어요', '잠시 후 다시 시도해 주세요.');
       return;
     }
-    Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n토큰이 들어 있으니 다른 사람에게는 보내지 마세요.');
+    Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n에이전트가 커넥터 입력 칸을 보여 주면 [키만 복사하기]로 복사한 키를 그 칸에 넣어 주세요.');
   };
 
   // 키(토큰)만 복사 — 에이전트 설정 칸에 토큰만 넣을 때
@@ -140,7 +140,7 @@ export default function AgentLinkScreen() {
             <PrimaryButton label="프롬프트 복사하기" onPress={onCopy} />
             <PrimaryButton label="키만 복사하기" onPress={onCopyKey} variant="outline" />
             <Text style={styles.note}>
-              {`${kstDay(state.token.expiresAt) ? `토큰 만료일 ${kstDay(state.token.expiresAt)}\n` : ''}프롬프트에는 API 목록 · 운영 서버 주소 · 토큰이 함께 들어 있어요. 토큰은 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
+              {`${kstDay(state.token.expiresAt) ? `토큰 만료일 ${kstDay(state.token.expiresAt)}\n` : ''}프롬프트에는 API 목록 · 운영 서버 주소가 들어 있고 키는 들어 있지 않아요. 키는 [키만 복사하기]로 따로 복사해서 에이전트의 커넥터 입력 칸에 넣어 주세요. 키는 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
             </Text>
             <Text style={styles.warn}>
               프롬프트나 키는 타인에게 <Text style={styles.warnStrong}>절대로</Text> 건네주지 마세요!
