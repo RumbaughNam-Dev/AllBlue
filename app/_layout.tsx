@@ -68,7 +68,7 @@ function RootLayoutNav() {
       router.replace('/onboarding');
     } else if (hasSeenOnboarding && !isLoggedIn && !inLogin && !inRegister) {
       router.replace('/login');
-    } else if (isLoggedIn && !inApp && !['notices','notice-detail','notice-edit','profile','profile-edit','profile-view','cert-upload','cert-manage','schedule-daily','schedule-detail','schedule-add','achievement','debriefing','student-notes','blocked-users','inquiry','inquiry-write','inquiry-detail','inquiry-manage','inquiry-answer','withdraw','schedule-settings','organization-register','organization-manage','organization-members','community-posts','community-post','community-essay-write','community-free-write','community-promo-edit','community-greetings','community-reports','tour-register','tour-detail','tour-list','tour-search','tour-mine','tour-applications','tour-propose','tour-proposals','tour-proposal','tour-requests','tour-reports','tour-banners','tour-banner-edit','game-freediving','game-apneatap','game-records','buddy-detail','buddy-edit','ai'].includes(segments[0] as string)) {
+    } else if (isLoggedIn && !inApp && !['notices','notice-detail','notice-edit','profile','profile-edit','profile-view','cert-upload','cert-manage','schedule-daily','schedule-detail','schedule-add','achievement','debriefing','student-notes','blocked-users','agent-link','inquiry','inquiry-write','inquiry-detail','inquiry-manage','inquiry-answer','withdraw','schedule-settings','organization-register','organization-manage','organization-members','community-posts','community-post','community-essay-write','community-free-write','community-promo-edit','community-greetings','community-reports','tour-register','tour-detail','tour-list','tour-search','tour-mine','tour-applications','tour-propose','tour-proposals','tour-proposal','tour-requests','tour-reports','tour-banners','tour-banner-edit','game-freediving','game-apneatap','game-records','buddy-detail','buddy-edit','ai'].includes(segments[0] as string)) {
       router.replace('/(tabs)');
     }
 
@@ -151,6 +151,7 @@ function RootLayoutNav() {
           {/* 강사간 수강생 정보 공유: 아래 입력칸이 있어 왼쪽 끝 밀기로만 닫고, 쓰던 글이 있으면 나가기 전에 물음 */}
           <Stack.Screen name="student-notes" options={EDIT_SWIPE} />
           <Stack.Screen name="blocked-users" options={{ gestureEnabled: true }} />
+          <Stack.Screen name="agent-link" options={{ gestureEnabled: true }} />
           <Stack.Screen name="inquiry" options={{ gestureEnabled: true }} />
           <Stack.Screen name="inquiry-write" options={{ gestureEnabled: true }} />
           <Stack.Screen name="inquiry-detail" options={{ gestureEnabled: true }} />

@@ -28,6 +28,7 @@ const MENU_ITEMS = [
   { key: 'notices', label: '공지사항' },
   { key: 'inquiry', label: '문의하기' },
   { key: 'blocked', label: '차단 사용자 관리' },
+  { key: 'agent-link', label: 'AI 에이전트 연동' },
   { key: 'schedule-settings', label: '설정' },
 ];
 
@@ -112,6 +113,11 @@ export default function SideSheet({ visible, onClose }: Props) {
     if (key === 'blocked') {
       onClose();
       setTimeout(() => router.push('/blocked-users'), 300);
+      return;
+    }
+    if (key === 'agent-link') {
+      onClose();
+      setTimeout(() => router.push('/agent-link'), 300);
       return;
     }
     if (key === 'schedule-settings') {

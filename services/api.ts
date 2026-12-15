@@ -87,6 +87,8 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }
 }
 
+export type AgentTokenInfo = { id: number; name: string; tokenHint: string; scopes: string[]; expiresAt: string; lastUsedAt: string | null; revokedAt: string | null; createdAt: string };
+export type AgentTokenIssued = { id: number; name: string; token: string; scopes: string[]; expiresAt: string };
 export type AiHistoryItem = { role: 'user' | 'assistant'; content: string };
 export type AiTourCard = { id: number; name: string; place: string | null; startDate: string; endDate: string; count: number; capacity: number; fee: number | null; status: string; coverUrl: string | null };
 export type AiPersonCard = { id: number; nickname: string; name: string | null; profileImage: string | null; badgeLevel: string | number | null; isTemporary: boolean };
@@ -1012,6 +1014,16 @@ export const api = {
     return request<AiReply>('/ai/chat', { method: 'POST', body: JSON.stringify({ message, history }), timeoutMs: 75000 });
   },
 
+  // 외부 AI 에이전트 연동 토큰 (서버엔 해시만 — 원문은 발급 응답에서 한 번만 받음)
+  listAgentTokens() {
+    return request<{ items: AgentTokenInfo[] }>('/agent-tokens');
+  },
+  issueAgentToken(name?: string) {
+    return request<AgentTokenIssued>('/agent-tokens', { method: 'POST', body: JSON.stringify({ name }) });
+  },
+  revokeAgentToken(id: number) {
+    return request<{ success: boolean; id: number }>(`/agent-tokens/${id}/revoke`, { method: 'POST' });
+  },
   commitAiDraft(id: number) {
     return request<AiCommitResult>(`/ai/drafts/${id}/commit`, { method: 'POST' });
   },
