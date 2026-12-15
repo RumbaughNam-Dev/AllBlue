@@ -23,12 +23,22 @@ type State =
   | { kind: 'elsewhere'; active: AgentTokenInfo[] }
   | { kind: 'error'; message: string };
 
-const isActive = (t: AgentTokenInfo, now: number) => !t.revokedAt && new Date(t.expiresAt).getTime() > now;
+// 날짜가 아니면(예: 서버가 {}로 보낸 옛 응답) null
+const validIso = (v: unknown): string | null => (typeof v === 'string' && !Number.isNaN(new Date(v).getTime()) ? v : null);
+
+// 만료일을 읽을 수 없으면 쓸 수 있는 것으로 둔다 — 만료 · 폐기는 서버가 어차피 거절한다
+const isActive = (t: AgentTokenInfo, now: number) => {
+  if (t.revokedAt) return false;
+  const exp = validIso(t.expiresAt);
+  return !exp || new Date(exp).getTime() > now;
+};
 
 const kstDay = (iso: string) => {
+  if (!validIso(iso)) return '';
   const d = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
   return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
 };
+const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
 
 export default function AgentLinkScreen() {
   const insets = useSafeAreaInsets();
@@ -44,8 +54,12 @@ export default function AgentLinkScreen() {
     try {
       const [res, local] = await Promise.all([api.listAgentTokens(), loadAgentToken(userKey)]);
       const active = (res.items ?? []).filter(t => isActive(t, Date.now()));
-      if (local && active.some(t => t.id === local.id)) {
-        setState({ kind: 'ready', token: local });
+      const server = local ? active.find(t => t.id === local.id) : undefined;
+      if (local && server) {
+        const expiresAt = validIso(server.expiresAt) ?? validIso(local.expiresAt) ?? '';
+        const token = { ...local, expiresAt };
+        if (expiresAt !== local.expiresAt) await saveAgentToken(userKey, token);
+        setState({ kind: 'ready', token });
         return;
       }
       if (local) await clearAgentToken(userKey); // 만료 · 폐기된 토큰은 지움
@@ -63,7 +77,7 @@ export default function AgentLinkScreen() {
     try {
       for (const t of revoke) await api.revokeAgentToken(t.id);
       const res = await api.issueAgentToken('AI 에이전트');
-      const stored = { id: res.id, token: res.token, expiresAt: res.expiresAt };
+      const stored = { id: res.id, token: res.token, expiresAt: validIso(res.expiresAt) ?? new Date(Date.now() + NINETY_DAYS).toISOString() };
       await saveAgentToken(userKey, stored);
       setState({ kind: 'ready', token: stored });
     } catch (e: any) {
@@ -83,7 +97,12 @@ export default function AgentLinkScreen() {
 
   const onCopy = async () => {
     if (state.kind !== 'ready') return;
-    await Clipboard.setStringAsync(buildAgentPrompt(state.token.token, state.token.expiresAt));
+    try {
+      await Clipboard.setStringAsync(buildAgentPrompt(state.token.token, state.token.expiresAt));
+    } catch {
+      Alert.alert('복사하지 못했어요', '잠시 후 다시 시도해 주세요.');
+      return;
+    }
     Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n토큰이 들어 있으니 다른 사람에게는 보내지 마세요.');
   };
 
@@ -108,7 +127,7 @@ export default function AgentLinkScreen() {
             </Text>
             <PrimaryButton label="프롬프트 복사하기" onPress={onCopy} />
             <Text style={styles.note}>
-              {`토큰 만료일 ${kstDay(state.token.expiresAt)}\n프롬프트에는 API 목록 · 운영 서버 주소 · 토큰이 함께 들어 있어요. 토큰은 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
+              {`${kstDay(state.token.expiresAt) ? `토큰 만료일 ${kstDay(state.token.expiresAt)}\n` : ''}프롬프트에는 API 목록 · 운영 서버 주소 · 토큰이 함께 들어 있어요. 토큰은 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
             </Text>
           </View>
         );

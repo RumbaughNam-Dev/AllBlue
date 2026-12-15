@@ -24,8 +24,9 @@ export const saveAgentToken = (userKey: string, value: StoredAgentToken) => Asyn
 export const clearAgentToken = (userKey: string) => AsyncStorage.removeItem(key(userKey));
 
 const day = (iso: string) => {
-  const d = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
-  return d.toISOString().slice(0, 10);
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '발급일로부터 90일';
+  return new Date(t + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
 };
 
 // 에이전트에게 붙여 넣을 안내문: 주소 · 토큰 · 부를 수 있는 API · 쓰기 규칙
