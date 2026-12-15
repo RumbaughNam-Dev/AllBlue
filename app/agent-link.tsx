@@ -106,6 +106,18 @@ export default function AgentLinkScreen() {
     Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n토큰이 들어 있으니 다른 사람에게는 보내지 마세요.');
   };
 
+  // 키(토큰)만 복사 — 에이전트 설정 칸에 토큰만 넣을 때
+  const onCopyKey = async () => {
+    if (state.kind !== 'ready') return;
+    try {
+      await Clipboard.setStringAsync(state.token.token);
+    } catch {
+      Alert.alert('복사하지 못했어요', '잠시 후 다시 시도해 주세요.');
+      return;
+    }
+    Alert.alert('키를 복사했어요', '다른 사람에게는 절대로 보내지 마세요.');
+  };
+
   const renderBody = () => {
     switch (state.kind) {
       case 'loading':
@@ -126,8 +138,12 @@ export default function AgentLinkScreen() {
               아래 프롬프트 복사하기 버튼을 눌러서 연동할 AI 에이전트에게 붙여넣기로 내용을 전달해주세요!
             </Text>
             <PrimaryButton label="프롬프트 복사하기" onPress={onCopy} />
+            <PrimaryButton label="키만 복사하기" onPress={onCopyKey} variant="outline" />
             <Text style={styles.note}>
               {`${kstDay(state.token.expiresAt) ? `토큰 만료일 ${kstDay(state.token.expiresAt)}\n` : ''}프롬프트에는 API 목록 · 운영 서버 주소 · 토큰이 함께 들어 있어요. 토큰은 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
+            </Text>
+            <Text style={styles.warn}>
+              프롬프트나 키는 타인에게 <Text style={styles.warnStrong}>절대로</Text> 건네주지 마세요!
             </Text>
           </View>
         );
@@ -171,14 +187,15 @@ export default function AgentLinkScreen() {
   );
 }
 
-function PrimaryButton({ label, onPress, busy = false }: { label: string; onPress: () => void; busy?: boolean }) {
+function PrimaryButton({ label, onPress, busy = false, variant = 'fill' }: { label: string; onPress: () => void; busy?: boolean; variant?: 'fill' | 'outline' }) {
+  const outline = variant === 'outline';
   return (
     <Pressable
       onPress={onPress}
       disabled={busy}
-      style={({ pressed }) => [styles.button, (pressed || busy) && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.button, outline && styles.buttonOutline, (pressed || busy) && { opacity: 0.7 }]}
     >
-      {busy ? <Spinner size={20} color={Colors.brand.white} /> : <Text style={styles.buttonText}>{label}</Text>}
+      {busy ? <Spinner size={20} color={Colors.brand.white} /> : <Text style={[styles.buttonText, outline && styles.buttonOutlineText]}>{label}</Text>}
     </Pressable>
   );
 }
@@ -207,5 +224,9 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   buttonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
+  buttonOutline: { marginTop: 10, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Colors.brand.accent },
+  buttonOutlineText: { color: Colors.brand.accent },
+  warn: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 22, color: 'rgba(255,255,255,0.75)', marginTop: 12 },
+  warnStrong: { fontFamily: 'SUIT-Bold', fontSize: 16, color: '#FF4D4F' },
   note: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)', marginTop: 14 },
 });
