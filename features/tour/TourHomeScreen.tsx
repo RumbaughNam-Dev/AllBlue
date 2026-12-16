@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import FloatingActionButton from '@/components/FloatingActionButton';
+import { useAiFabLift } from '@/features/ai/fabLift';
 import GlassChip from '@/components/GlassChip';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
@@ -53,6 +54,7 @@ export default function TourHomeScreen() {
 
   const openTour = (tourId: number) => appRouter.push({ pathname: '/tour-detail', params: { id: String(tourId) } });
   const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  useAiFabLift(54); // 아래 '여행 만들기' 위로 AI 버튼을 올림
 
   // 광고: 가로 16:9, 화면 높이의 1/3을 넘지 않게
   const inner = Math.max(0, width - SIDE * 2);

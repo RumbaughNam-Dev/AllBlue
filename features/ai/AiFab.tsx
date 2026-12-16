@@ -7,12 +7,13 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 import { LiquidGlassView as GlassView } from '@/utils/liquidGlass';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
+import { useAiFabLiftValue } from '@/features/ai/fabLift';
 import { getSideStripBottomGap, getTabBarContentClearance, hasSideTabStrip } from '@/utils/tabBarLayout';
 
 const SIZE = 58;
 const GAP = 12;
 const FACE = require('@/assets/images/mukboman.png');
-const BUBBLE_TEXT = '먹보맨이 도와줄께요!';
+const BUBBLE_TEXT = 'AI 에이전트와 함께 해요!';
 
 // AI 비서 플로팅 버튼 (2026-12-02, 처음엔 admin만 → 같은 날 모든 회원): 탭 첫 화면들의 오른쪽 아래.
 // 보일지는 서버가 정함(/ai/status enabled). 서버가 아직 AI 경로가 없으면 숨김. 탭 레이아웃에만 있어서
@@ -24,6 +25,7 @@ export default function AiFab() {
   const insets = useSafeAreaInsets();
   const [enabled, setEnabled] = useState(false);
   const loggedIn = !!user?.id;
+  const lift = useAiFabLiftValue();
 
   useFocusEffect(useCallback(() => {
     if (!loggedIn) { setEnabled(false); return; }
@@ -54,7 +56,8 @@ export default function AiFab() {
   if (!visible) return null;
   // 커뮤니티 홈의 글쓰기 버튼과 같은 바닥 높이 (features/community/CommunityHomeScreen)
   const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
-  const bottom = bottomSpace + GAP + (pathname === '/community' ? SIZE + GAP : 0);
+  // 아래에 꽉 찬 버튼이 있는 화면은 그 버튼 위로 (fabLift)
+  const bottom = bottomSpace + GAP + (pathname === '/community' ? SIZE + GAP : 0) + lift;
   const open = () => router.push('/ai');
 
   return (
@@ -68,12 +71,12 @@ export default function AiFab() {
       </Animated.View>
       {GlassView ? (
         <GlassView isInteractive glassEffectStyle="regular" colorScheme="dark" style={styles.glass}>
-          <Pressable accessibilityRole="button" accessibilityLabel="AI 먹보맨에게 물어보기" onPress={open} style={styles.inner}>
+          <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트에게 물어보기" onPress={open} style={styles.inner}>
             <Image source={FACE} style={styles.face} accessibilityIgnoresInvertColors />
           </Pressable>
         </GlassView>
       ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel="AI 먹보맨에게 물어보기" onPress={open} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트에게 물어보기" onPress={open} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}>
           <Image source={FACE} style={styles.face} accessibilityIgnoresInvertColors />
         </Pressable>
       )}

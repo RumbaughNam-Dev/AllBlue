@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import { api, Schedule } from '@/services/api';
 import FloatingActionButton from '@/components/FloatingActionButton';
+import { useAiFabLift } from '@/features/ai/fabLift';
 import GlassChip from '@/components/GlassChip';
 
 const DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
@@ -52,6 +53,7 @@ export default function TabB() {
   const insets = useSafeAreaInsets();
   // iPhone Duo uses the system tab bar, which the safe area already clears.
   const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  useAiFabLift(54, !DUO_SYSTEM_TABS); // 아래 '일정 만들기' 위로 AI 버튼을 올림
   const [scheduleMap, setScheduleMap] = useState<Map<string, Schedule[]>>(new Map());
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);

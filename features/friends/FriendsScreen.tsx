@@ -15,6 +15,7 @@ import type { ViewInstance } from 'react-native';
 import { usePaneDefault } from '@/features/split/SplitPane';
 import GlassChip from '@/components/GlassChip';
 import GlassCircle from '@/components/GlassCircle';
+import { useAiFabLift } from '@/features/ai/fabLift';
 import FloatingActionButton from '@/components/FloatingActionButton';
 import { LiquidGlassView } from '@/utils/liquidGlass';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
@@ -41,6 +42,7 @@ export default function FriendsScreen() {
   const scrollOffset = useRef(0);
   const viewport = useRef({ top: 0, height: 0, contentHeight: 0 });
   const [dragging, setDragging] = useState(false);
+  useAiFabLift(54, activeTab === 'close'); // 친한친구 탭의 '친한친구 등록' 위로 AI 버튼을 올림
   const pinnedFriends = activeTab === 'close' ? sortedFriends.filter(friend => friend.pinned) : [];
   const listFriends = activeTab === 'close' ? sortedFriends.filter(friend => !friend.pinned) : sortedFriends;
   const autoScroll = (pageY: number, elapsedMs: number) => {
