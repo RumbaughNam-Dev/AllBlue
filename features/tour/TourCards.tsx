@@ -1,11 +1,45 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Pressable, Image, type LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Svg, { Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import Colors from '@/constants/Colors';
 import LevelBadge from '@/components/LevelBadge';
 import type { TourCard } from '@/services/api';
 import { CYAN, GRID_GAP, TOUR_STATUS, cardLines, cardWidthFor } from './ui';
 import GradeFrame from '@/features/grade/GradeFrame';
+
+const T = Colors.tide;
+
+// 사진이 없을 때: 짙은 물빛 그라데이션 (위는 청록, 아래로 바탕색)
+function WaterFill() {
+  return (
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+      <Defs>
+        <LinearGradient id="tourWater" x1="0" y1="0" x2="0.35" y2="1">
+          <Stop offset="0" stopColor="#0E7C86" />
+          <Stop offset="0.55" stopColor="#08404C" />
+          <Stop offset="1" stopColor="#061A22" />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100" height="100" fill="url(#tourWater)" />
+    </Svg>
+  );
+}
+
+// 사진 아래쪽을 살짝 어둡게 (사진 위 배지 · 글자와 카드 몸통이 이어지게)
+function BottomScrim() {
+  return (
+    <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+      <Defs>
+        <LinearGradient id="tourScrim" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0.55" stopColor="#05080C" stopOpacity="0" />
+          <Stop offset="1" stopColor="#05080C" stopOpacity="0.55" />
+        </LinearGradient>
+      </Defs>
+      <Rect x="0" y="0" width="100" height="100" fill="url(#tourScrim)" />
+    </Svg>
+  );
+}
 
 export function Badge({ label, color, text, small }: { label: string; color: string; text: string; small?: boolean }) {
   return (
@@ -23,8 +57,16 @@ export function StatusBadge({ status, small }: { status: TourCard['status']; sma
 export function TourPhoto({ uri, style, children }: { uri: string | null; style: object; children?: React.ReactNode }) {
   return (
     <View style={[style, styles.photo]}>
-      {uri ? <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
-        <Ionicons name="image-outline" size={26} color="rgba(255,255,255,0.3)" />
+      {uri ? (
+        <>
+          <Image source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          <BottomScrim />
+        </>
+      ) : (
+        <>
+          <WaterFill />
+          <Ionicons name="water-outline" size={26} color="rgba(255,255,255,0.28)" />
+        </>
       )}
       {children}
     </View>
@@ -50,7 +92,7 @@ export function TourPhotoCard({
         {badge ? <View style={styles.badgeOnPhoto}>{badge}</View> : null}
         {onMenu ? (
           <Pressable onPress={onMenu} hitSlop={8} style={styles.menu} accessibilityLabel="더보기">
-            <Ionicons name="ellipsis-horizontal" size={16} color="#FFFFFF" />
+            <Ionicons name="ellipsis-horizontal" size={16} color={T.text} />
           </Pressable>
         ) : null}
       </TourPhoto>
@@ -63,9 +105,18 @@ export function TourPhotoCard({
             <Text style={styles.meta} numberOfLines={1}>{` · ${l.meta}`}</Text>
           </View>
         ) : l.meta ? <Text style={styles.meta} numberOfLines={1}>{l.meta}</Text> : null}
+        {/* 자동 인원(n/m명)일 때만 얇은 모집 막대 */}
+        {l.count && l.count === auto.count && tour.capacity > 0 ? (
+          <View style={styles.bar}><View style={[styles.barFill, { width: `${Math.min(100, (tour.count / tour.capacity) * 100)}%` }]} /></View>
+        ) : null}
         {l.lead || l.count ? (
           <View style={styles.leadRow}>
-            <Text style={[styles.lead, { color: l.leadColor ?? CYAN }]} numberOfLines={1}>{l.lead}</Text>
+            <View style={styles.leadLeft}>
+              {tour.leader && l.lead === auto.lead ? (
+                <View style={styles.leadDot}><Text style={styles.leadDotText}>{tour.leader.nickname.charAt(0) || '?'}</Text></View>
+              ) : null}
+              <Text style={[styles.lead, { color: l.leadColor ?? CYAN }]} numberOfLines={1}>{l.lead}</Text>
+            </View>
             {l.count ? <Text style={styles.count}>{l.count}</Text> : null}
           </View>
         ) : null}
@@ -100,14 +151,15 @@ export function TourGrid<T>({ items, cardWidth, renderItem, keyOf }: {
   );
 }
 
+// 카드 아래 캡슐: primary = 일렉트릭(신청 · 수락 같은 보조 행동) · dark = 글래스 · danger · salmon = 주의
 export function CardButton({ label, kind = 'primary', onPress, disabled }: {
   label: string; kind?: 'primary' | 'dark' | 'danger' | 'salmon'; onPress: () => void; disabled?: boolean;
 }) {
-  const box = { primary: styles.btnPrimary, dark: styles.btnDark, danger: styles.btnDark, salmon: styles.btnSalmon }[kind];
-  const text = { primary: styles.btnTextLight, dark: styles.btnTextMuted, danger: styles.btnTextDanger, salmon: styles.btnTextLight }[kind];
+  const box = { primary: styles.btnPrimary, dark: styles.btnDark, danger: styles.btnDanger, salmon: styles.btnDanger }[kind];
+  const text = { primary: styles.btnTextLight, dark: styles.btnTextMuted, danger: styles.btnTextDanger, salmon: styles.btnTextDanger }[kind];
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.btn, box, (pressed || disabled) && styles.pressed]}>
-      <Text style={[styles.btnText, text]} numberOfLines={1}>{label}</Text>
+    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.btn, box, pressed && styles.pressed, disabled && styles.btnOff]}>
+      <Text style={[styles.btnText, text, disabled && styles.btnTextOff]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
 }
@@ -139,45 +191,52 @@ export function TourEmpty({ message }: { message: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 14, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.1)' },
-  pressed: { opacity: 0.7 },
-  photo: { alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  badgeOnPhoto: { position: 'absolute', top: 8, left: 8, right: 40, alignItems: 'flex-start' },
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
+  pressed: { opacity: 0.75 },
+  photo: { alignItems: 'center', justifyContent: 'center', backgroundColor: T.cardStrong, overflow: 'hidden' },
+  badgeOnPhoto: { position: 'absolute', top: 10, left: 10, right: 44, alignItems: 'flex-start' },
   menu: {
-    position: 'absolute', top: 6, right: 6, width: 28, height: 22, borderRadius: 8,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(13,27,42,0.55)',
+    position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: 15,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(5,8,12,0.55)', borderWidth: 1, borderColor: T.glassBorder,
   },
-  body: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, gap: 3 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.white },
-  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
+  body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 4 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
   metaRow: { flexDirection: 'row' },
   metaWhere: { flexShrink: 1 },
-  leadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  bar: { height: 3, borderRadius: 2, backgroundColor: T.glass, overflow: 'hidden', marginTop: 4 },
+  barFill: { height: 3, borderRadius: 2, backgroundColor: T.main },
+  leadRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 2 },
+  leadLeft: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
+  leadDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center' },
+  leadDotText: { fontFamily: 'SUIT-Bold', fontSize: 9, color: T.text },
   lead: { flexShrink: 1, fontFamily: 'SUIT-Bold', fontSize: 12 },
-  count: { fontFamily: 'SUIT-Bold', fontSize: 12, color: CYAN },
-  footer: { marginTop: 6, gap: 6 },
+  count: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.textSub },
+  footer: { marginTop: 8, gap: 6 },
   stretch: { flexGrow: 1 },
-  footerBottom: { marginTop: 'auto', paddingTop: 6 },
+  footerBottom: { marginTop: 'auto', paddingTop: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GRID_GAP },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 10, maxWidth: '100%' },
-  badgeSmall: { paddingHorizontal: 7, paddingVertical: 2 },
+  badge: { paddingHorizontal: 9, height: 22, justifyContent: 'center', borderRadius: 11, maxWidth: '100%' },
+  badgeSmall: { paddingHorizontal: 7, height: 18, borderRadius: 9 },
   badgeText: { fontFamily: 'SUIT-Bold', fontSize: 11 },
   badgeTextSmall: { fontSize: 10 },
-  btn: { height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  btnPrimary: { backgroundColor: '#00B4D8' },
-  btnDark: { backgroundColor: '#023E73' },
-  btnSalmon: { backgroundColor: '#FF8A75' },
-  btnText: { fontFamily: 'SUIT-Bold', fontSize: 12 },
-  btnTextLight: { color: '#FFFFFF' },
-  btnTextMuted: { color: '#B8D4F0' },
-  btnTextDanger: { color: '#FF8A75' },
-  avatarImage: { backgroundColor: 'rgba(255,255,255,0.15)' },
-  avatarEmpty: { backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { fontFamily: 'SUIT-Bold', color: Colors.brand.white },
-  avatarBadge: { position: 'absolute', bottom: -3, right: -3, borderWidth: 1.5, borderColor: Colors.brand.primary, borderRadius: 10 },
+  btn: { height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderWidth: 1, borderColor: 'transparent' },
+  btnPrimary: { backgroundColor: T.electric },
+  btnDark: { backgroundColor: T.glass, borderColor: T.glassBorder },
+  btnDanger: { backgroundColor: T.warnSoft, borderColor: T.warnBorder },
+  btnOff: { backgroundColor: 'rgba(255,255,255,0.06)', borderColor: 'rgba(255,255,255,0.08)' },
+  btnText: { fontFamily: 'SUIT-Bold', fontSize: 13 },
+  btnTextLight: { color: T.onElectric },
+  btnTextMuted: { color: T.text },
+  btnTextDanger: { color: T.warnText },
+  btnTextOff: { color: T.textMute },
+  avatarImage: { backgroundColor: T.glass },
+  avatarEmpty: { backgroundColor: T.glass, alignItems: 'center', justifyContent: 'center' },
+  avatarInitial: { fontFamily: 'SUIT-Bold', color: T.text },
+  avatarBadge: { position: 'absolute', bottom: -3, right: -3, borderWidth: 1.5, borderColor: T.bg, borderRadius: 10 },
   emptyArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10, paddingVertical: 60 },
   // 툴바 로고와 같은 글꼴 · 자간 (SUIT-Regular, 20pt에 자간 4), 크게
-  logo: { fontFamily: 'SUIT-Regular', fontSize: 34, letterSpacing: 34 * (4 / 20), color: Colors.brand.white },
-  logoAccent: { color: '#00E5FF' },
-  emptyMessage: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'rgba(255,255,255,0.6)' },
+  logo: { fontFamily: 'SUIT-Regular', fontSize: 34, letterSpacing: 34 * (4 / 20), color: T.text },
+  logoAccent: { color: T.main },
+  emptyMessage: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.textSub, textAlign: 'center' },
 });

@@ -4,9 +4,11 @@ import {
   Modal,  View, Text, StyleSheet, Pressable, Animated, Easing, useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 
+const T = Colors.tide;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 type Props = {
@@ -112,18 +114,18 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
       </Animated.View>
 
       <Animated.View style={[styles.sheet, glassClear, { transform: [{ translateY: slideAnim }], paddingBottom: insets.bottom + 16, paddingLeft: insets.left, paddingRight: insets.right }]}>
-        <GlassBackground radius={20} tintColor={PANEL_TINT} />
-        <View style={styles.calendarWrap}>
+        <View style={[styles.calendarWrap, glassClear]}>
+          <GlassBackground radius={28} tintColor={PANEL_TINT} />
           {/* 헤더 */}
           <View style={styles.header}>
             <Pressable onPress={goToPrevMonth} style={[styles.navButton, glassClear]}>
-              <GlassBackground radius={18} interactive />
-              <Text style={styles.navText}>{'<'}</Text>
+              <GlassBackground radius={20} interactive />
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </Pressable>
             <Text style={styles.monthTitle}>{viewYear}년 {viewMonth + 1}월</Text>
             <Pressable onPress={goToNextMonth} style={[styles.navButton, glassClear]}>
-              <GlassBackground radius={18} interactive />
-              <Text style={styles.navText}>{'>'}</Text>
+              <GlassBackground radius={20} interactive />
+              <Ionicons name="chevron-forward" size={20} color={T.text} />
             </Pressable>
           </View>
 
@@ -131,7 +133,7 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
           <View style={styles.weekRow}>
             {WEEKDAYS.map((w, i) => (
               <View key={i} style={styles.weekCell}>
-                <Text style={[styles.weekText, i === 0 && styles.sundayText]}>{w}</Text>
+                <Text style={[styles.weekText, i === 0 && styles.sundayText, i === 6 && styles.saturdayText]}>{w}</Text>
               </View>
             ))}
           </View>
@@ -145,6 +147,7 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
                 const isSelected = dateStr === selectedDate;
                 const isToday = dateStr === todayStr;
                 const isSunday = di === 0;
+                const isSaturday = di === 6;
                 const isDisabled = !!minDate && dateStr < minDate;
 
                 return (
@@ -153,6 +156,7 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
                       <Text style={[
                         styles.dayText,
                         isSunday && styles.sundayText,
+                        isSaturday && styles.saturdayText,
                         isSelected && styles.daySelectedText,
                       ]}>
                         {day}
@@ -177,23 +181,23 @@ const styles = StyleSheet.create({
   },
   calendarWrap: {
     marginHorizontal: 16,
-    borderRadius: 20,
+    borderRadius: 28,
     overflow: 'hidden',
-    padding: 16,
-    backgroundColor: Colors.brand.deep,
+    padding: 20,
+    backgroundColor: T.sheet,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
   },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 16,
   },
   navButton: {
-    width: 36, height: 36, alignItems: 'center', justifyContent: 'center',
-  },
-  navText: {
-    fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white,
+    width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
   monthTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text,
   },
   weekRow: {
     flexDirection: 'row',
@@ -202,10 +206,13 @@ const styles = StyleSheet.create({
     flex: 1, alignItems: 'center', paddingVertical: 6,
   },
   weekText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.4)',
+    fontFamily: 'SUIT-SemiBold', fontSize: 12, color: T.textMute,
   },
   sundayText: {
-    color: 'rgba(255,100,100,0.6)',
+    color: T.sunday,
+  },
+  saturdayText: {
+    color: T.saturday,
   },
   dayCell: {
     flex: 1, alignItems: 'center', paddingVertical: 4,
@@ -215,15 +222,15 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   daySelected: {
-    backgroundColor: Colors.brand.white,
+    backgroundColor: T.main,
   },
   dayToday: {
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.3)',
+    borderWidth: 1.5, borderColor: T.main,
   },
   dayText: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text,
   },
   daySelectedText: {
-    color: Colors.brand.primary, fontFamily: 'SUIT-Bold',
+    color: T.onMain, fontFamily: 'SUIT-Bold',
   },
 });

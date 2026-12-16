@@ -112,11 +112,11 @@ export default function AiChatScreen() {
         )}
       </ScrollView>
       <View style={[styles.inputBar, { paddingBottom: Math.max(insets.bottom, 10) }]}>
-        <TextInput style={styles.input} value={text} onChangeText={setText} placeholder="무엇이든 물어보세요" placeholderTextColor="rgba(255,255,255,0.4)"
+        <TextInput style={styles.input} value={text} onChangeText={setText} placeholder="무엇이든 물어보세요" placeholderTextColor={T.placeholder}
           multiline maxLength={500} editable={!pending} />
         <Pressable accessibilityRole="button" accessibilityLabel="보내기" disabled={pending || !text.trim()} onPress={() => send(text)}
           style={({ pressed }) => [styles.sendButton, (pending || !text.trim()) && { opacity: 0.4 }, pressed && { opacity: 0.7 }]}>
-          <Ionicons name="arrow-up" size={20} color={Colors.brand.primary} />
+          <Ionicons name="arrow-up" size={20} color={T.onMain} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -238,12 +238,12 @@ function CommunityDraftCard({ draftId, summary }: { draftId: number; summary: Ai
       ) : (
         <View style={styles.btns}>
           <Pressable disabled={saving} onPress={commit} style={({ pressed }) => [styles.btn, pressed && { opacity: 0.8 }]}>
-            {saving ? <ActivityIndicator color="white" /> : <Text style={styles.btnText}>올리기</Text>}
+            {saving ? <ActivityIndicator color={T.onMain} /> : <Text style={styles.btnText}>올리기</Text>}
           </Pressable>
           {summary.kind === 'FREE_POST' && (
             <Pressable disabled={saving} onPress={() => router.push({ pathname: '/community-free-write', params: { aiDraft: JSON.stringify({ title: summary.title, content: summary.content, tags: summary.tags }) } })}
               style={({ pressed }) => [styles.btn, styles.ghost, pressed && { opacity: 0.8 }]}>
-              <Text style={[styles.btnText, { color: Colors.brand.primary }]}>고쳐서 쓰기</Text>
+              <Text style={[styles.btnText, styles.ghostText]}>고쳐서 쓰기</Text>
             </Pressable>
           )}
         </View>
@@ -286,11 +286,11 @@ function DraftCard({ draftId, summary, editParams }: { draftId: number; summary:
       ) : (
         <View style={styles.btns}>
           <Pressable disabled={saving} onPress={commit} style={({ pressed }) => [styles.btn, pressed && { opacity: 0.8 }]}>
-            {saving ? <ActivityIndicator color="white" /> : <Text style={styles.btnText}>만들기</Text>}
+            {saving ? <ActivityIndicator color={T.onMain} /> : <Text style={styles.btnText}>만들기</Text>}
           </Pressable>
           <Pressable disabled={saving} onPress={() => router.push({ pathname: '/schedule-add', params: { date: summary.date, aiDraft: JSON.stringify(editParams) } })}
             style={({ pressed }) => [styles.btn, styles.ghost, pressed && { opacity: 0.8 }]}>
-            <Text style={[styles.btnText, { color: Colors.brand.primary }]}>고쳐서 만들기</Text>
+            <Text style={[styles.btnText, styles.ghostText]}>고쳐서 만들기</Text>
           </Pressable>
         </View>
       )}
@@ -298,48 +298,53 @@ function DraftCard({ draftId, summary, editParams }: { draftId: number; summary:
   );
 }
 
+const T = Colors.tide;
+const SUB = T.textSub;
+
+// TIDE 리스킨 (2026-12-16): 검은 바탕 · 글래스 말풍선 · 메인(청록) 보내기 · 초안 카드는 글래스
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
-  offline: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#FFD58A', textAlign: 'center', paddingHorizontal: 24, paddingBottom: 8 },
+  screen: { flex: 1, backgroundColor: T.bg },
+  offline: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.warnText, textAlign: 'center', paddingHorizontal: 24, paddingBottom: 8 },
   list: { paddingHorizontal: 16, paddingVertical: 12, gap: 10 },
   intro: { gap: 10, paddingVertical: 12 },
-  introTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 17, color: 'white' },
-  introBody: { fontFamily: 'SUIT-Regular', fontSize: 14, color: '#A8BFD6', marginBottom: 6 },
-  example: { borderRadius: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', paddingHorizontal: 14, paddingVertical: 12 },
+  introTitle: { fontFamily: 'SUIT-Bold', fontSize: 22, letterSpacing: -0.3, color: 'white' },
+  introBody: { fontFamily: 'SUIT-Regular', fontSize: 14, color: SUB, marginBottom: 6 },
+  example: { borderRadius: 22, borderWidth: 1, borderColor: T.glassBorder, backgroundColor: T.glass, paddingHorizontal: 16, paddingVertical: 13 },
   exampleText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'white' },
-  bubble: { maxWidth: '85%', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10 },
-  mine: { alignSelf: 'flex-end', backgroundColor: 'white' },
-  mineText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: Colors.brand.primary },
-  theirs: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.12)' },
+  bubble: { maxWidth: '85%', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 10 },
+  mine: { alignSelf: 'flex-end', backgroundColor: T.main },
+  mineText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.onMain },
+  theirs: { alignSelf: 'flex-start', backgroundColor: T.cardStrong, borderWidth: 1, borderColor: T.cardBorder },
   theirsText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: 'white' },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   answer: { flex: 1, gap: 8 },
   botRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   botAvatar: { width: 36, height: 36, marginTop: 2 },
-  botName: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#A8BFD6', marginBottom: -4, marginLeft: 4 },
-  cardList: { borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)' },
-  cover: { width: 44, height: 44, borderRadius: 8 },
-  coverEmpty: { backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
+  botName: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: SUB, marginBottom: -4, marginLeft: 4 },
+  cardList: { borderRadius: 20, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: T.divider },
+  cover: { width: 44, height: 44, borderRadius: 12 },
+  coverEmpty: { backgroundColor: T.glass, alignItems: 'center', justifyContent: 'center' },
   rowTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white' },
-  rowSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#A8BFD6', marginTop: 2 },
+  rowSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: SUB, marginTop: 2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: { borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 12, paddingVertical: 8 },
+  chip: { borderRadius: 18, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, paddingHorizontal: 14, paddingVertical: 8 },
   guideChip: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   chipText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'white' },
-  draft: { borderRadius: 16, backgroundColor: 'white', padding: 16, gap: 4 },
-  draftTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.gray900, marginBottom: 4 },
-  draftKind: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.primaryLight, marginBottom: 2 },
-  draftBody: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: Colors.brand.gray900, marginVertical: 4 },
-  draftTags: { fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.primaryLight },
-  more: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#A8BFD6', textAlign: 'right', paddingHorizontal: 12, paddingVertical: 10 },
-  draftLine: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: Colors.brand.gray700 },
+  draft: { borderRadius: 22, backgroundColor: T.cardStrong, borderWidth: 1, borderColor: T.cardBorder, padding: 18, gap: 4 },
+  draftTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: 'white', marginBottom: 4 },
+  draftKind: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.main, marginBottom: 2 },
+  draftBody: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: 'white', marginVertical: 4 },
+  draftTags: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.electricText },
+  more: { fontFamily: 'SUIT-Regular', fontSize: 13, color: SUB, textAlign: 'right', paddingHorizontal: 12, paddingVertical: 10 },
+  draftLine: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: SUB },
   btns: { flexDirection: 'row', gap: 8, marginTop: 12 },
-  btn: { flex: 1, minHeight: 46, borderRadius: 12, backgroundColor: Colors.brand.primary, alignItems: 'center', justifyContent: 'center' },
+  btn: { flex: 1, minHeight: 46, borderRadius: 23, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
   done: { flex: 0, marginTop: 12 },
-  ghost: { backgroundColor: 'white', borderWidth: 1, borderColor: Colors.brand.gray300 },
-  btnText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
-  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.15)' },
-  input: { flex: 1, maxHeight: 110, minHeight: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: 'SUIT-Regular', fontSize: 15, color: 'white' },
-  sendButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: 'white', alignItems: 'center', justifyContent: 'center' },
+  ghost: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  ghostText: { color: 'white' },
+  btnText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.onMain },
+  inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: 8, paddingHorizontal: 12, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderColor: T.divider },
+  input: { flex: 1, maxHeight: 110, minHeight: 44, borderRadius: 22, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontFamily: 'SUIT-Regular', fontSize: 15, color: 'white' },
+  sendButton: { width: 44, height: 44, borderRadius: 22, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
 });

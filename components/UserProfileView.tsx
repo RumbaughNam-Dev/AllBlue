@@ -19,9 +19,10 @@ import { gradeColor } from '@/features/grade/grade';
 import GradePill from '@/features/grade/GradePill';
 import StripBackSlot from '@/components/StripBackSlot';
 import { hasStatusSideStrip } from '@/utils/tabBarLayout';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 function formatRecord(val: number | null, unit?: string): string {
   if (val === null || val === undefined) return '--';
@@ -40,7 +41,7 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
   const closeButton = (
     <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="프로필 닫기" hitSlop={8}
       style={({ pressed }) => pressed && { opacity: 0.6 }}>
-      <GlassCircle size={32}><Text style={styles.closeX}>✕</Text></GlassCircle>
+      <GlassCircle size={40}><Ionicons name="close" size={20} color={T.text} /></GlassCircle>
     </Pressable>
   );
 
@@ -83,15 +84,15 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
 
   return (
     <View style={[styles.container, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 16, paddingBottom: insets.bottom }]}>
-      {strip && <View pointerEvents="box-none" style={styles.stripClose}><StripBackSlot size={32} collapse>{closeButton}</StripBackSlot></View>}
+      {strip && <View pointerEvents="box-none" style={styles.stripClose}><StripBackSlot size={40} collapse>{closeButton}</StripBackSlot></View>}
       <StatusBar style="light" />
 
       {loading || error ? (
         <View style={styles.loadingArea}>
-          {!strip && <Pressable style={styles.loadingClose} onPress={onClose} accessibilityRole="button" accessibilityLabel="프로필 닫기"><GlassCircle size={32}><Text style={styles.closeX}>✕</Text></GlassCircle></Pressable>}
+          {!strip && <Pressable style={styles.loadingClose} onPress={onClose} accessibilityRole="button" accessibilityLabel="프로필 닫기"><GlassCircle size={40}><Ionicons name="close" size={20} color={T.text} /></GlassCircle></Pressable>}
           {loading ? <Spinner /> : <>
             <Text style={styles.bioText}>프로필을 불러오지 못했습니다.</Text>
-            <Pressable onPress={() => setRetry(value => value + 1)} accessibilityRole="button"><Text style={styles.bioText}>다시 시도</Text></Pressable>
+            <TideButton label="다시 시도" variant="glass" size="sm" onPress={() => setRetry(value => value + 1)} />
           </>}
         </View>
       ) : (
@@ -127,8 +128,8 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
               style={({ pressed }) => [styles.closeButton, glassClear, pressed && { opacity: 0.6 }]}
               onPress={onClose} accessibilityRole="button" accessibilityLabel="프로필 닫기"
             >
-              <GlassBackground radius={16} interactive />
-              <Text style={styles.closeX}>✕</Text>
+              <GlassBackground radius={20} interactive />
+              <Ionicons name="close" size={20} color={T.text} />
             </Pressable>}
           </View>
 
@@ -166,7 +167,7 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
           <View style={styles.divider} />
 
           {/* Diving Records */}
-          <View style={styles.recordSection}>
+          <View style={[styles.recordSection, styles.recordCard]}>
             <View style={styles.recordRow}>
               <View style={styles.recordItem}>
                 <Text style={styles.recordLabel}>STA</Text>
@@ -215,8 +216,9 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
 
         {onOpenLog && hasInstructorAccess(me?.level) && isMyStudent && userInfo && (
           <View style={styles.bottomArea}>
-            <Pressable
-              style={({ pressed }) => [styles.logButton, glassClear, pressed && { opacity: 0.85 }]}
+            <TideButton
+              label="다이빙 로그"
+              variant="main"
               onPress={() => onOpenLog({
                   participantId: String(userInfo.id),
                   profileUserId: userId,
@@ -224,10 +226,7 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
                   participantLevel: profile?.level != null ? String(profile.badgeLevel ?? profile.level) : '',
                   modal: '1',
               })}
-            >
-              <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-              <Text style={styles.logButtonText}>다이빙 로그</Text>
-            </Pressable>
+            />
           </View>
         )}
         </>
@@ -237,50 +236,47 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
   stripClose: { position: 'absolute', top: 0, left: 0, zIndex: 10 }, // 자리 기준점 (버튼은 StripBackSlot이 여백으로 옮김; 오른쪽 끝에 두면 화면 밖으로 재져서 안 그려짐)
-  loadingClose: { position: 'absolute', top: 0, right: 24, padding: 10 },
-  scrollContent: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 16 }, // 위 12: 사진 오른쪽 위 등급 알약이 잘리지 않게
+  loadingClose: { position: 'absolute', top: 0, right: 20, padding: 10 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 16 }, // 위 12: 사진 오른쪽 위 등급 알약이 잘리지 않게
   profileRow: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 20 },
   gradePill: { position: 'absolute', top: -10, right: -18, zIndex: 1 },
   avatarWrap: {
-    marginRight: 16, borderWidth: 2, borderColor: 'rgba(255,255,255,0.25)',
+    marginRight: 16, borderWidth: 2, borderColor: T.glassBorder,
     borderRadius: 42, padding: 2,
   },
   avatar: { width: 80, height: 80, borderRadius: 40 },
   avatarPlaceholder: {
     width: 80, height: 80, borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.cardStrong,
     alignItems: 'center', justifyContent: 'center',
   },
-  avatarText: { fontFamily: 'SUIT-Bold', fontSize: 32, color: Colors.brand.white },
+  avatarText: { fontFamily: 'SUIT-Bold', fontSize: 32, color: T.text },
   nameArea: { flex: 1, justifyContent: 'center', height: 84 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
-  name: { fontFamily: 'SUIT-Bold', fontSize: 20, color: Colors.brand.white },
-  role: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.55)' },
-  closeButton: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  closeX: { fontSize: 20, color: Colors.brand.white },
+  name: { fontFamily: 'SUIT-Bold', fontSize: 22, letterSpacing: -0.5, color: T.text },
+  role: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textSub },
+  closeButton: {
+    width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
+  },
   orgSection: { marginBottom: 16 },
-  orgLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 4 },
-  orgName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
+  orgLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textMute, marginBottom: 4 },
+  orgName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
   bioSection: { marginBottom: 20 },
-  bioText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.75)', lineHeight: 24 },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 16 },
+  bioText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub, lineHeight: 24 },
+  divider: { height: 1, backgroundColor: T.divider, marginVertical: 20 },
   infoSection: { gap: 10 },
   infoRow: { flexDirection: 'row', alignItems: 'center' },
-  infoLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)', width: 80 },
-  infoValue: { fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white },
-  recordSection: { gap: 8 },
+  infoLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.textMute, width: 80 },
+  infoValue: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text },
+  recordSection: { gap: 10 },
+  recordCard: { backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 22, padding: 18 },
   recordRow: { flexDirection: 'row' },
   recordItem: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  recordLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.5)', width: 46 },
-  recordValue: { fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white },
-  bottomArea: { paddingHorizontal: 24, paddingBottom: 12 },
-  logButton: {
-    height: 54, borderRadius: 14,
-    backgroundColor: Colors.brand.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  logButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  recordLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: T.textMute, width: 46 },
+  recordValue: { fontFamily: 'SUIT-Regular', fontSize: 17, color: T.text },
+  bottomArea: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
 });

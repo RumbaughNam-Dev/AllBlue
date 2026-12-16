@@ -26,8 +26,8 @@ export default function Spinner({ size = 32, color }: Props) {
     outputRange: ['0deg', '360deg'],
   });
 
-  const borderColor = color ?? 'rgba(255,255,255,0.2)';
-  const activeColor = color ? color : Colors.brand.white;
+  const borderColor = color ?? 'rgba(255,255,255,0.15)';
+  const activeColor = color ? color : Colors.tide.main;
 
   return (
     <View style={styles.container}>

@@ -16,6 +16,10 @@ import { api, CertRequest, CertificationOption } from '@/services/api';
 import Spinner from '@/components/Spinner';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
+
+const T = Colors.tide;
 
 export default function CertManageScreen() {
   const insets = useSafeAreaInsets();
@@ -159,18 +163,8 @@ export default function CertManageScreen() {
       </View>
 
       <View style={styles.actionRow}>
-        <Pressable
-          style={({ pressed }) => [styles.rejectButton, pressed && { opacity: 0.7 }]}
-          onPress={() => handleReject(item)}
-        >
-          <Text style={styles.rejectText}>거절</Text>
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.approveButton, pressed && { opacity: 0.7 }]}
-          onPress={() => handleApprove(item)}
-        >
-          <Text style={styles.approveText}>승인</Text>
-        </Pressable>
+        <TideButton label="거절" variant="warn" size="md" style={styles.flex1} onPress={() => handleReject(item)} />
+        <TideButton label="승인" variant="main" size="md" style={styles.flex1} onPress={() => handleApprove(item)} />
       </View>
     </View>
   );
@@ -180,15 +174,15 @@ export default function CertManageScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>자격증 등록 처리</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -246,11 +240,11 @@ export default function CertManageScreen() {
             )}
             {customSelected && (
               <TextInput
-                style={[styles.modalInput, { minHeight: 0, marginTop: 8 }]}
+                style={[styles.modalInput, styles.modalInputSingle]}
                 value={customName}
                 onChangeText={setCustomName}
                 placeholder="자격증 명칭을 입력해주세요"
-                placeholderTextColor="rgba(255,255,255,0.3)"
+                placeholderTextColor={T.placeholder}
                 maxLength={120}
                 editable={!approving}
                 autoFocus
@@ -258,13 +252,9 @@ export default function CertManageScreen() {
               />
             )}
             <View style={styles.modalActions}>
-              <Pressable style={styles.modalCancelBtn} disabled={approving} onPress={() => setApproveTarget(null)}>
-                <Text style={styles.modalCancelText}>취소</Text>
-              </Pressable>
-              <Pressable style={[styles.approveButton, { opacity: canApprove ? 1 : 0.4 }]}
-                disabled={!canApprove} onPress={submitApprove}>
-                <Text style={styles.approveText}>{approving ? '처리 중...' : '자격증 승인'}</Text>
-              </Pressable>
+              <TideButton label="취소" variant="glass" size="md" style={styles.flex1} disabled={approving} onPress={() => setApproveTarget(null)} />
+              <TideButton label={approving ? '처리 중...' : '자격증 승인'} variant="main" size="md" style={styles.flex1}
+                disabled={!canApprove} onPress={submitApprove} />
             </View>
           </View>
         </KeyboardAvoidingView>
@@ -287,7 +277,7 @@ export default function CertManageScreen() {
               value={rejectReason}
               onChangeText={(t) => setRejectReason(t.slice(0, 100))}
               placeholder="거절 사유를 입력해주세요 (선택)"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={T.placeholder}
               multiline
               numberOfLines={3}
               maxLength={100}
@@ -297,19 +287,9 @@ export default function CertManageScreen() {
             )}
 
             <View style={styles.modalActions}>
-              <Pressable
-                style={({ pressed }) => [styles.modalCancelBtn, pressed && { opacity: 0.7 }]}
-                onPress={() => setRejectTarget(null)}
-              >
-                <Text style={styles.modalCancelText}>취소</Text>
-              </Pressable>
-              <Pressable
-                style={({ pressed }) => [styles.modalRejectBtn, pressed && { opacity: 0.7 }]}
-                onPress={submitReject}
-                disabled={rejecting}
-              >
-                <Text style={styles.modalRejectText}>{rejecting ? '처리 중...' : '거절'}</Text>
-              </Pressable>
+              <TideButton label="취소" variant="glass" size="md" style={styles.flex1} onPress={() => setRejectTarget(null)} />
+              <TideButton label={rejecting ? '처리 중...' : '거절'} variant="warn" size="md" style={styles.flex1}
+                onPress={submitReject} disabled={rejecting} />
             </View>
           </View>
         </KeyboardAvoidingView>
@@ -319,13 +299,14 @@ export default function CertManageScreen() {
 }
 
 const styles = StyleSheet.create({
-  licenseOption: { padding: 12, marginBottom: 8, borderRadius: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
-  licenseSelected: { borderColor: '#00C9ED', backgroundColor: 'rgba(0,201,237,0.12)' },
-  licenseAssociation: { color: 'rgba(255,255,255,0.6)', fontSize: 12, marginBottom: 4 },
-  licenseName: { color: '#fff', fontFamily: 'SUIT-Medium', fontSize: 15 },
+  flex1: { flex: 1 },
+  licenseOption: { paddingHorizontal: 16, paddingVertical: 12, marginBottom: 8, borderRadius: 18, borderWidth: 1, borderColor: T.cardBorder, backgroundColor: T.card },
+  licenseSelected: { borderColor: T.main, backgroundColor: T.mainSoft },
+  licenseAssociation: { color: T.textSub, fontSize: 12, marginBottom: 4 },
+  licenseName: { color: T.text, fontFamily: 'SUIT-SemiBold', fontSize: 15 },
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
   },
   header: {
     flexDirection: 'row',
@@ -334,17 +315,11 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
+  backButton: { width: 40, height: 40 },
   headerTitle: {
     fontFamily: 'SUIT-Bold',
     fontSize: 18,
-    color: Colors.brand.white,
+    color: T.text,
   },
   loadingArea: {
     flex: 1,
@@ -358,27 +333,29 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 16,
-    color: 'rgba(255,255,255,0.4)',
+    fontSize: 15,
+    color: T.textMute,
   },
   listContent: {
     paddingHorizontal: 24,
     paddingBottom: 40,
   },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 16,
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    borderRadius: 22,
     padding: 16,
-    marginTop: 16,
+    marginTop: 12,
   },
   certImage: {
-    borderRadius: 12,
+    borderRadius: 14,
     backgroundColor: 'rgba(255,255,255,0.04)',
   },
   qrHint: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 11,
-    color: 'rgba(255,255,255,0.3)',
+    fontSize: 12,
+    color: T.textMute,
     textAlign: 'center',
     marginTop: 8,
     marginBottom: 16,
@@ -391,44 +368,18 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 13,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textMute,
     width: 70,
   },
   infoValue: {
     fontFamily: 'SUIT-Regular',
     fontSize: 15,
-    color: Colors.brand.white,
+    color: T.text,
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     marginTop: 16,
-  },
-  rejectButton: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rejectText: {
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.6)',
-  },
-  approveButton: {
-    flex: 1,
-    height: 46,
-    borderRadius: 12,
-    backgroundColor: Colors.brand.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  approveText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 15,
-    color: Colors.brand.primary,
   },
   modalOverlay: {
     flex: 1,
@@ -441,70 +392,47 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '85%',
-    backgroundColor: Colors.brand.deep,
-    borderRadius: 20,
+    backgroundColor: T.sheet,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
     padding: 24,
   },
   modalTitle: {
     fontFamily: 'SUIT-Bold',
     fontSize: 18,
-    color: Colors.brand.white,
+    color: T.text,
     marginBottom: 4,
   },
   modalSubtitle: {
     fontFamily: 'SUIT-Regular',
     fontSize: 13,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textSub,
     marginBottom: 20,
   },
   modalInput: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 15,
-    color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    fontSize: 16,
+    color: T.text,
+    backgroundColor: T.input,
+    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    minHeight: 80,
+    borderColor: T.inputBorder,
+    minHeight: 96,
     textAlignVertical: 'top',
   },
+  modalInputSingle: { minHeight: 0, height: 52, borderRadius: 26, paddingHorizontal: 18, paddingVertical: 0, textAlignVertical: 'center', marginTop: 8 },
   modalLimitText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 12,
-    color: '#FF8A8A',
+    color: T.warnText,
     marginTop: 6,
   },
   modalActions: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     marginTop: 20,
-  },
-  modalCancelBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalCancelText: {
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 15,
-    color: 'rgba(255,255,255,0.6)',
-  },
-  modalRejectBtn: {
-    flex: 1,
-    height: 44,
-    borderRadius: 12,
-    backgroundColor: '#E53030',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modalRejectText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 15,
-    color: Colors.brand.white,
   },
 });

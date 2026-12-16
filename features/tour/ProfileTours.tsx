@@ -6,6 +6,8 @@ import { StatusBadge, TourGrid, TourPhotoCard, useGridWidth } from './TourCards'
 import { CYAN } from './ui';
 import { useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 // 14장 강사 프로필 '진행한 투어 n': 다이빙 기록 아래, 인솔자로 모집 마감된 투어(제안 승낙 포함)를 최근 출발일 순으로.
 // 한 줄에 2개 (펼친 화면 4개) · 누르면 투어 상세 · 10개씩 '더 보기'. 없으면 칸째 숨김.
 // 2026-11-09 투어 탭과 함께 모두에게 공개 (그 전엔 admin에게만 보였음)
@@ -52,7 +54,7 @@ export default function ProfileTours({ userId }: { userId: string }) {
       </View>
       {hasMore ? (
         <Pressable accessibilityRole="button" onPress={() => void more()} disabled={loadingMore} style={({ pressed }) => [styles.more, pressed && { opacity: 0.7 }]}>
-          {loadingMore ? <ActivityIndicator color="rgba(255,255,255,0.7)" /> : <Text style={styles.moreText}>투어 더 보기</Text>}
+          {loadingMore ? <ActivityIndicator color={T.textMute} /> : <Text style={styles.moreText}>투어 더 보기</Text>}
         </Pressable>
       ) : null}
       <View style={styles.bottom} />
@@ -61,11 +63,11 @@ export default function ProfileTours({ userId }: { userId: string }) {
 }
 
 const styles = StyleSheet.create({
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.1)', marginVertical: 16 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginBottom: 12 },
+  divider: { height: 1, backgroundColor: T.divider, marginVertical: 16 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text, marginBottom: 12 },
   count: { color: CYAN },
-  more: { marginTop: 12, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
-  moreText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white },
+  more: { marginTop: 12, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  moreText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
   // 마지막 줄 아래 여백 (14장: 끝까지 보이게)
   bottom: { height: 24 },
 });

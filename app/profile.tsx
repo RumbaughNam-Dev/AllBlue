@@ -21,6 +21,10 @@ import { gradeColor } from '@/features/grade/grade';
 import GradePill from '@/features/grade/GradePill';
 import StripBackSlot from '@/components/StripBackSlot';
 import { hasStatusSideStrip } from '@/utils/tabBarLayout';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
+
+const T = Colors.tide;
 
 function formatRecord(val: number | null, unit?: string): string {
   if (val === null || val === undefined) return '--';
@@ -102,11 +106,11 @@ export default function ProfileScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 16, paddingBottom: insets.bottom }]}>
-      {strip && <View pointerEvents="box-none" style={styles.stripClose}><StripBackSlot size={32} collapse>
+      {strip && <View pointerEvents="box-none" style={styles.stripClose}><StripBackSlot size={40} collapse>
         <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="프로필 닫기" hitSlop={8}
           style={({ pressed }) => [styles.closeButton, glassClear, pressed && { opacity: 0.6 }]}>
-          <GlassBackground radius={16} interactive />
-          <Text style={styles.closeX}>✕</Text>
+          <GlassBackground radius={20} interactive />
+          <Ionicons name="close" size={20} color={T.text} />
         </Pressable>
       </StripBackSlot></View>}
       <StatusBar style="light" />
@@ -160,8 +164,8 @@ export default function ProfileScreen() {
                 style={({ pressed }) => [styles.closeButton, glassClear, pressed && { opacity: 0.6 }]}
                 onPress={() => router.back()}
               >
-                <GlassBackground radius={16} interactive />
-                <Text style={styles.closeX}>✕</Text>
+                <GlassBackground radius={20} interactive />
+                <Ionicons name="close" size={20} color={T.text} />
               </Pressable>}
             </View>
 
@@ -208,7 +212,7 @@ export default function ProfileScreen() {
             <View style={styles.divider} />
 
             {/* Diving Records */}
-            <View style={styles.recordSection}>
+            <View style={[styles.recordSection, styles.recordCard]}>
               <View style={styles.recordRow}>
                 <View style={styles.recordItem}>
                   <Text style={styles.recordLabel}>STA</Text>
@@ -260,7 +264,7 @@ export default function ProfileScreen() {
             {profile?.level === 'A' && (
               // admin 전용 처리 기능은 버튼 하나로 묶고, 누르면 기능별 건수와 함께 시트로 보여줌
               <Pressable
-                style={({ pressed }) => [styles.certButton, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [styles.certButton, pressed && { backgroundColor: T.glassPressed }]}
                 onPress={() => setAdminMenuVisible(true)}
               >
                 <View style={styles.certButtonInner}>
@@ -273,7 +277,7 @@ export default function ProfileScreen() {
             )}
             {organization?.isRepresentative && (
               <Pressable
-                style={({ pressed }) => [styles.certButton, pressed && { opacity: 0.85 }]}
+                style={({ pressed }) => [styles.certButton, pressed && { backgroundColor: T.glassPressed }]}
                 onPress={() => router.push('/organization-members')}
               >
                 <View style={styles.certButtonInner}>
@@ -284,8 +288,10 @@ export default function ProfileScreen() {
                 </View>
               </Pressable>
             )}
-            <Pressable
-              style={({ pressed }) => [styles.certButton, pressed && { opacity: 0.85 }]}
+            <TideButton
+              label="자격증 등록 요청"
+              variant="electric"
+              style={styles.stackedButton}
               onPress={async () => {
                 try {
                   const res = await api.checkCertPending();
@@ -298,16 +304,8 @@ export default function ProfileScreen() {
                   if (!e._handled) router.push('/cert-upload');
                 }
               }}
-            >
-              <Text style={styles.certButtonText}>자격증 등록 요청</Text>
-            </Pressable>
-            <Pressable
-              style={({ pressed }) => [styles.editButton, glassClear, pressed && { opacity: 0.85 }]}
-              onPress={() => router.push('/profile-edit')}
-            >
-              <GlassBackground radius={14} interactive />
-              <Text style={styles.editButtonText}>프로필 편집</Text>
-            </Pressable>
+            />
+            <TideButton label="프로필 편집" variant="main" onPress={() => router.push('/profile-edit')} />
           </View>
         </>
       )}
@@ -318,7 +316,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
   },
   loadingArea: {
     flex: 1,
@@ -327,14 +325,14 @@ const styles = StyleSheet.create({
   },
   fixedHeader: {
     flexShrink: 0,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
   scrollArea: {
     flex: 1,
     minHeight: 0,
   },
   scrollContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 16,
   },
   profileRow: {
@@ -346,7 +344,7 @@ const styles = StyleSheet.create({
   avatarWrap: {
     marginRight: 16,
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: T.glassBorder,
     borderRadius: 42,
     padding: 2,
   },
@@ -359,7 +357,7 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.cardStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -381,8 +379,9 @@ const styles = StyleSheet.create({
   },
   name: {
     fontFamily: 'SUIT-Bold',
-    fontSize: 20,
-    color: Colors.brand.white,
+    fontSize: 22,
+    letterSpacing: -0.5,
+    color: T.text,
   },
   certificationRow: { flexDirection: 'row', alignItems: 'center', minHeight: 20, gap: 4 },
   certificationText: { flexShrink: 1, lineHeight: 18, includeFontPadding: false, textAlignVertical: 'center' },
@@ -392,24 +391,24 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     fontFamily: 'SUIT-Regular',
     fontSize: 14,
-    color: 'rgba(255,255,255,0.55)',
+    color: T.textSub,
   },
   stripClose: { position: 'absolute', top: 0, left: 0, zIndex: 10 }, // 자리 기준점 (버튼은 StripBackSlot이 여백으로 옮김; 오른쪽 끝에 두면 화면 밖으로 재져서 안 그려짐)
   closeButton: {
-    width: 32,
-    height: 32,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  closeX: {
-    fontSize: 20,
-    color: Colors.brand.white,
   },
   orgSection: {
     marginBottom: 16,
   },
   orgLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.45)', marginBottom: 4,
+    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textMute, marginBottom: 4,
   },
   orgName: {
     fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white,
@@ -420,13 +419,13 @@ const styles = StyleSheet.create({
   bioText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 15,
-    color: 'rgba(255,255,255,0.75)',
+    color: T.textSub,
     lineHeight: 24,
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.1)',
-    marginVertical: 16,
+    backgroundColor: T.divider,
+    marginVertical: 20,
   },
   infoSection: {
     gap: 10,
@@ -438,7 +437,7 @@ const styles = StyleSheet.create({
   infoLabel: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 14,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textMute,
     width: 80,
   },
   infoValue: {
@@ -447,7 +446,14 @@ const styles = StyleSheet.create({
     color: Colors.brand.white,
   },
   recordSection: {
-    gap: 8,
+    gap: 10,
+  },
+  recordCard: {
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    borderRadius: 22,
+    padding: 18,
   },
   recordRow: {
     flexDirection: 'row',
@@ -460,24 +466,28 @@ const styles = StyleSheet.create({
   },
   recordLabel: {
     fontFamily: 'SUIT-SemiBold',
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.5)',
+    fontSize: 12,
+    color: T.textMute,
     width: 46,
   },
   recordValue: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 15,
-    color: Colors.brand.white,
+    fontSize: 17,
+    color: T.text,
   },
   bottomArea: {
     flexShrink: 0,
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
+    paddingTop: 12,
     paddingBottom: Platform.OS === 'android' ? 12 : 0,
   },
+  stackedButton: { marginBottom: 10 },
   certButton: {
     height: 54,
-    borderRadius: 14,
-    backgroundColor: Colors.brand.white,
+    borderRadius: 27,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 10,
@@ -491,28 +501,16 @@ const styles = StyleSheet.create({
   certButtonText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 16,
-    color: Colors.brand.primary,
+    color: T.text,
   },
   certCount: {
     fontFamily: 'SUIT-Bold',
     fontSize: 13,
     color: Colors.brand.white,
-    backgroundColor: '#E53030',
+    backgroundColor: T.warn,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 2,
     overflow: 'hidden',
-  },
-  editButton: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  editButtonText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 16,
-    color: Colors.brand.white,
   },
 });

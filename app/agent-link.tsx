@@ -11,6 +11,10 @@ import StripBackSlot from '@/components/StripBackSlot';
 import { api, AgentTokenInfo } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildAgentPrompt, clearAgentToken, loadAgentToken, saveAgentToken, StoredAgentToken } from '@/features/agent/agentPrompt';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
+
+const T = Colors.tide;
 
 // 메뉴 > AI 에이전트 연동 (2026-12-15)
 //   ready: 이 기기에 쓸 수 있는 토큰이 있음 → 프롬프트 복사
@@ -154,7 +158,7 @@ export default function AgentLinkScreen() {
                   프롬프트를 AI 에이전트에게 전해 주고 나면 토큰을 요구할 텐데, 아래 "토큰 복사하기" 버튼을 눌러서 AI 에이전트에게 전해 주세요.
                 </Text>
               </View>
-              <PrimaryButton label="토큰 복사하기" onPress={onCopyKey} />
+              <PrimaryButton label="토큰 복사하기" onPress={onCopyKey} variant="electric" />
             </View>
 
             <View style={styles.notes}>
@@ -191,67 +195,49 @@ export default function AgentLinkScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>AI 에이전트 연동</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
       <ScrollView contentContainerStyle={styles.content}>{renderBody()}</ScrollView>
     </View>
   );
 }
 
-function PrimaryButton({ label, onPress, busy = false }: { label: string; onPress: () => void; busy?: boolean }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={busy}
-      style={({ pressed }) => [styles.button, (pressed || busy) && { opacity: 0.7 }]}
-    >
-      {busy ? <Spinner size={20} color={Colors.brand.white} /> : <Text style={styles.buttonText}>{label}</Text>}
-    </Pressable>
-  );
+function PrimaryButton({ label, onPress, busy = false, variant = 'main' }: { label: string; onPress: () => void; busy?: boolean; variant?: 'main' | 'electric' }) {
+  return <TideButton label={label} onPress={onPress} busy={busy} variant={variant} style={styles.button} />;
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  backButton: { width: 40, height: 40 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   center: { paddingTop: 80, alignItems: 'center' },
-  card: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 16, padding: 20 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, marginBottom: 10 },
-  body: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: 'rgba(255,255,255,0.8)' },
-  button: {
-    marginTop: 20, height: 50, borderRadius: 12, backgroundColor: Colors.brand.accent,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  buttonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  step: { marginTop: 22 },
+  card: { backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 22, padding: 20 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, marginBottom: 10 },
+  body: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: T.textSub },
+  button: { marginTop: 20 },
+  step: { marginTop: 24 },
   stepRow: { flexDirection: 'row', alignItems: 'flex-start' },
   stepNum: {
-    width: 24, height: 24, borderRadius: 12, backgroundColor: Colors.brand.accent,
+    width: 24, height: 24, borderRadius: 12, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center', marginRight: 10, marginTop: 1,
   },
-  stepNumText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: Colors.brand.white },
-  stepText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: 'rgba(255,255,255,0.85)' },
-  notes: { marginTop: 24, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.2)' },
-  note: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.75)' },
-  warn: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.75)', marginTop: 4 },
-  warnStrong: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#FF4D4F' },
+  stepNumText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.text },
+  stepText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: T.textSub },
+  notes: { marginTop: 24, paddingTop: 16, borderTopWidth: 1, borderTopColor: T.divider },
+  note: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: T.textSub },
+  warn: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: T.textSub, marginTop: 4 },
+  warnStrong: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.warnText },
 });

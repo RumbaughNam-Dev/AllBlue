@@ -3,6 +3,9 @@ import {Animated, Dimensions, StyleSheet, Text, TouchableOpacity, View} from 're
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import Svg, {Circle, Path, Defs, RadialGradient, Stop, G} from 'react-native-svg';
 import {Ionicons} from '@expo/vector-icons';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 const {width: SCREEN_W, height: SCREEN_H} = Dimensions.get('window');
 
@@ -260,7 +263,7 @@ export default function HomeScreen({onStart, onRecords, onExit}: Props) {
               <G opacity={0.9}>
                 <Path
                   d="M3 3h18v2H3V3zm0 4h12v2H3V7zm0 4h18v2H3v-2zm0 4h12v2H3v-2zm0 4h18v2H3v-2z"
-                  fill="#94A3B8"
+                  fill={T.text}
                 />
               </G>
             </Svg>
@@ -268,7 +271,7 @@ export default function HomeScreen({onStart, onRecords, onExit}: Props) {
             <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
               <Path
                 d="M9 5l7 7-7 7"
-                stroke="#64748B"
+                stroke={T.textMute}
                 strokeWidth={2}
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -303,13 +306,13 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.25)',
+    backgroundColor: T.glass,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: T.glassBorder,
   },
   container: {
     flex: 1,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
   },
   content: {
     flex: 1,
@@ -378,16 +381,16 @@ const styles = StyleSheet.create({
   recordButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
-    paddingVertical: 14,
+    backgroundColor: T.glass,
+    height: 52,
     paddingHorizontal: 28,
-    borderRadius: 30,
+    borderRadius: 26,
     borderWidth: 1,
-    borderColor: 'rgba(148,163,184,0.15)',
+    borderColor: T.glassBorder,
     gap: 10,
   },
   recordText: {
-    color: '#94A3B8',
+    color: T.text,
     fontSize: 14,
     fontWeight: '600',
     letterSpacing: 2,
@@ -398,7 +401,7 @@ const styles = StyleSheet.create({
     marginBottom: 0,
   },
   creditText: {
-    color: 'rgba(148, 163, 184, 0.25)',
+    color: T.textFaint,
     fontSize: 10,
     fontWeight: '400',
     letterSpacing: 1,

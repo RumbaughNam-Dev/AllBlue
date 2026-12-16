@@ -9,6 +9,7 @@ import {
   Animated,
   useWindowDimensions,
   BackHandler,
+  ScrollView,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -18,21 +19,29 @@ import AdSlot from '@/components/AdSlot';
 import { AD_IMAGES, AD_LINKS } from '@/constants/Ads';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { openQuests, useDailyLeft } from '@/features/grade/store';
 
 type Props = {
   visible: boolean;
   onClose: () => void;
+  // TIDE 리스킨 (2026-12-16): 위쪽 툴바에 있던 퀘스트 · 게임 아이콘을 메뉴 안으로 옮김
+  onOpenGames?: () => void;
+  newGame?: boolean;
 };
 
-const MENU_ITEMS = [
-  { key: 'notices', label: '공지사항' },
-  { key: 'inquiry', label: '문의하기' },
-  { key: 'blocked', label: '차단 사용자 관리' },
-  { key: 'agent-link', label: 'AI 에이전트 연동' },
-  { key: 'schedule-settings', label: '설정' },
+const MENU_ITEMS: { key: string; label: string; icon: string }[] = [
+  { key: 'quests', label: '퀘스트', icon: 'trophy-outline' },
+  { key: 'games', label: '게임', icon: 'game-controller-outline' },
+  { key: 'notices', label: '공지사항', icon: 'megaphone-outline' },
+  { key: 'inquiry', label: '문의하기', icon: 'chatbox-ellipses-outline' },
+  { key: 'blocked', label: '차단 사용자 관리', icon: 'ban-outline' },
+  { key: 'agent-link', label: 'AI 에이전트 연동', icon: 'sparkles-outline' },
+  { key: 'schedule-settings', label: '설정', icon: 'settings-outline' },
 ];
 
-export default function SideSheet({ visible, onClose }: Props) {
+export default function SideSheet({ visible, onClose, onOpenGames, newGame = false }: Props) {
+  const questLeft = useDailyLeft();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -95,6 +104,16 @@ export default function SideSheet({ visible, onClose }: Props) {
   }, [visible, onClose]);
 
   const handleMenuPress = (key: string) => {
+    if (key === 'quests') {
+      onClose();
+      setTimeout(openQuests, 300);
+      return;
+    }
+    if (key === 'games') {
+      onClose();
+      setTimeout(() => onOpenGames?.(), 300);
+      return;
+    }
     if (key === 'business-contact') {
       openBusinessAfterClose.current = true;
       onClose();
@@ -190,17 +209,24 @@ export default function SideSheet({ visible, onClose }: Props) {
         </View>
 
         {/* Menu Items */}
-        <View style={styles.menuList}>
-          {MENU_ITEMS.map((item) => (
+        {/* 낮은 화면에선 항목이 광고 뒤로 숨지 않게 스크롤 */}
+        <ScrollView style={styles.menuList} showsVerticalScrollIndicator={false}>
+          {MENU_ITEMS.filter(item => item.key !== 'games' || onOpenGames).map((item) => (
             <Pressable
               key={item.key}
-              style={({ pressed }) => [styles.menuItem, pressed && { opacity: 0.6 }]}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.menuItem, pressed && styles.menuItemPressed]}
               onPress={() => handleMenuPress(item.key)}
             >
+              <View style={styles.menuIcon}>
+                <Ionicons name={item.icon as any} size={18} color={Colors.brand.white} />
+              </View>
               <Text style={styles.menuItemText}>{item.label}</Text>
+              {item.key === 'quests' && questLeft ? <View style={styles.dot} accessibilityLabel="오늘 남은 퀘스트 있음" /> : null}
+              {item.key === 'games' && newGame ? <View style={styles.newBadge}><Text style={styles.newBadgeText}>NEW</Text></View> : null}
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
 
         <AdSlot source={AD_IMAGES.sideMenu} url={AD_LINKS.sideMenu} fit="width" style={styles.ad} />
 
@@ -238,8 +264,12 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    backgroundColor: Colors.brand.primary,
-    paddingHorizontal: 24,
+    backgroundColor: Colors.tide.sheet,
+    paddingHorizontal: 20,
+    borderTopLeftRadius: 28,
+    borderBottomLeftRadius: 28,
+    borderLeftWidth: 1,
+    borderColor: Colors.tide.cardBorder,
   },
   header: {
     flexDirection: 'row',
@@ -255,11 +285,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   closeCircle: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.5)',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: Colors.tide.glassBorder,
+    backgroundColor: Colors.tide.glass,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -278,23 +309,38 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   menuItem: {
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    height: 48,
+    paddingHorizontal: 12,
+    borderRadius: 24,
+    marginBottom: 2,
+  },
+  menuItemPressed: { backgroundColor: Colors.tide.glass },
+  menuIcon: {
+    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: Colors.tide.glass, borderWidth: 1, borderColor: Colors.tide.glassBorder,
   },
   menuItemText: {
+    flex: 1,
     fontFamily: 'SUIT-SemiBold',
-    fontSize: 16,
+    fontSize: 15,
     color: Colors.brand.white,
   },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.tide.warn },
+  newBadge: { height: 18, paddingHorizontal: 6, borderRadius: 9, backgroundColor: Colors.tide.warn, alignItems: 'center', justifyContent: 'center' },
+  newBadgeText: { color: 'white', fontSize: 9, fontWeight: '800', letterSpacing: 0.3 },
   ad: {
+    marginTop: 12,
     alignSelf: 'stretch', // 메뉴 폭 전체, 높이는 이미지 비율(10:3, 메뉴 항목 약 1.5개)
     marginBottom: 16,
   },
   logoutButton: {
     paddingVertical: 16,
+    paddingHorizontal: 12,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: Colors.tide.divider,
   },
   logoutText: {
     fontFamily: 'SUIT-Regular',
@@ -303,6 +349,7 @@ const styles = StyleSheet.create({
   },
   withdrawButton: {
     paddingVertical: 12,
+    paddingHorizontal: 12,
   },
   withdrawText: {
     fontFamily: 'SUIT-Regular',

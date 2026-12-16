@@ -5,15 +5,37 @@ import type { CommunityCard, CommunityGreeting } from '@/services/api';
 import { MentionText } from './mentions';
 import { clockTime, Counts, styles as ui, timeAgo } from './ui';
 import GradeFrame from '@/features/grade/GradeFrame';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
+
+// 사진 없는 에세이 카드 윗부분: 푸른 물빛 그라데이션 + 'essay'
+function EssayWater({ width, height }: { width: number; height: number }) {
+  return (
+    <View style={[styles.essayImage, styles.essayWater, { height }]}>
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="essayWater" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#0A6E7A" stopOpacity="0.9" />
+            <Stop offset="0.6" stopColor="#123E7A" stopOpacity="0.75" />
+            <Stop offset="1" stopColor="#05080C" stopOpacity="0.6" />
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width={width} height={height} fill="url(#essayWater)" />
+      </Svg>
+      <Text style={styles.essayLabel}>essay</Text>
+      <Ionicons name="book-outline" size={24} color="rgba(255,255,255,0.45)" />
+    </View>
+  );
+}
 
 // 에세이 카드: 대표 사진(본문 첫 사진, 없으면 기본 그림) · 제목 · 강사 · 좋아요 수
 export function EssayCard({ post, onPress, width }: { post: CommunityCard; onPress: (post: CommunityCard) => void; width: number }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.essay, { width }, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.essay, { width }, pressed && styles.pressed]}>
       {post.imageUrl ? <Image source={{ uri: post.imageUrl }} style={[styles.essayImage, { height: width * 0.62 }]} /> : (
-        <View style={[styles.essayImage, styles.essayPlaceholder, { height: width * 0.62 }]}>
-          <Ionicons name="book-outline" size={26} color="rgba(255,255,255,0.35)" />
-        </View>
+        <EssayWater width={width} height={width * 0.62} />
       )}
       <View style={styles.essayText}>
         <Text style={styles.essayTitle} numberOfLines={2}>{post.title}</Text>
@@ -26,7 +48,7 @@ export function EssayCard({ post, onPress, width }: { post: CommunityCard; onPre
 // 자유게시판 줄: 제목 · 작성자 · 시간 · 좋아요 · 댓글 수, 사진이 있으면 오른쪽 작은 썸네일
 export function FreeRow({ post, onPress }: { post: CommunityCard; onPress: (post: CommunityCard) => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.row, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.row, pressed && styles.pressed]}>
       <View style={styles.rowText}>
         <Text style={styles.rowTitle} numberOfLines={1}>{post.title}</Text>
         {!!post.tags.length && <Text style={ui.tag} numberOfLines={1}>{post.tags.map(t => `#${t}`).join(' ')}</Text>}
@@ -44,7 +66,7 @@ export function FreeRow({ post, onPress }: { post: CommunityCard; onPress: (post
 // 펼친 화면 자유게시판 (한 줄에 4개): 제목 두 줄 · 오른쪽 위 작은 사진, 태그, 맨 아래 작성자 · 시간 · 좋아요 · 댓글
 export function FreeCell({ post, onPress }: { post: CommunityCard; onPress: (post: CommunityCard) => void }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.cell, pressed && { opacity: 0.8 }]}>
+    <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.cell, pressed && styles.pressed]}>
       <View style={styles.cellTop}>
         <Text style={styles.cellTitle} numberOfLines={2}>{post.title}</Text>
         {post.imageUrl ? <Image source={{ uri: post.imageUrl }} style={styles.cellThumb} /> : null}
@@ -80,7 +102,7 @@ export function GreetingRow({ greeting, onPress, onLongPress, onOpenUser, showTi
 }) {
   return (
     <Pressable onPress={onPress && (() => onPress(greeting))} onLongPress={onLongPress && (() => onLongPress(greeting))} delayLongPress={350}
-      accessibilityRole={onPress ? 'button' : undefined} style={({ pressed }) => [ui.card, styles.greeting, onPress && pressed && { opacity: 0.7 }]}>
+      accessibilityRole={onPress ? 'button' : undefined} style={({ pressed }) => [ui.card, styles.greeting, onPress && pressed && styles.pressed]}>
       <GradeFrame userId={greeting.author.userId} size={32}>
         {greeting.author.profileImage ? <Image source={{ uri: greeting.author.profileImage }} style={styles.greetingAvatar} /> : (
           <View style={[styles.greetingAvatar, styles.essayPlaceholder]}><Text style={styles.initial}>{greeting.author.nickname.charAt(0)}</Text></View>
@@ -88,7 +110,7 @@ export function GreetingRow({ greeting, onPress, onLongPress, onOpenUser, showTi
       </GradeFrame>
       <View style={{ flex: 1 }}>
         <View style={styles.rowMeta}>
-          <Text style={ui.metaStrong} numberOfLines={1}>{greeting.author.nickname}</Text>
+          <Text style={styles.greetingName} numberOfLines={1}>{greeting.author.nickname}</Text>
           {showTime && <Text style={ui.meta}>{clockTime(greeting.createdAt)}</Text>}
         </View>
         <MentionText text={greeting.content} mentions={greeting.mentions ?? []} style={styles.greetingText} onOpenUser={onOpenUser} />
@@ -98,33 +120,37 @@ export function GreetingRow({ greeting, onPress, onLongPress, onOpenUser, showTi
 }
 
 const styles = StyleSheet.create({
-  essay: { overflow: 'hidden' },
+  pressed: { backgroundColor: T.cardStrong },
+  essay: { overflow: 'hidden', borderRadius: 22 },
   essayImage: { width: '100%' },
-  essayPlaceholder: { backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
-  essayText: { padding: 10, gap: 4 },
-  essayTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 14, lineHeight: 19, color: 'white', minHeight: 38 },
-  row: { flexDirection: 'row', alignItems: 'center', padding: 14, gap: 12 },
-  rowText: { flex: 1, gap: 4 },
-  rowTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
+  essayWater: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  essayLabel: { position: 'absolute', top: 10, left: 12, fontFamily: 'SUIT-Bold', fontSize: 11, letterSpacing: 0.5, color: 'rgba(255,255,255,0.75)' },
+  essayPlaceholder: { backgroundColor: T.cardStrong, alignItems: 'center', justifyContent: 'center' },
+  essayText: { padding: 14, gap: 6 },
+  essayTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, lineHeight: 20, color: T.text, minHeight: 40 },
+  row: { flexDirection: 'row', alignItems: 'center', padding: 16, gap: 12 },
+  rowText: { flex: 1, gap: 5 },
+  rowTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
   rowMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  thumb: { width: 52, height: 52, borderRadius: 10 },
+  thumb: { width: 52, height: 52, borderRadius: 12 },
   // 한 줄에 같이 놓인 칸끼리 높이를 맞추고 작성자 줄은 맨 아래로
-  cell: { flex: 1, padding: 12, gap: 6 },
+  cell: { flex: 1, padding: 14, gap: 6 },
   cellTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  cellTitle: { flex: 1, fontFamily: 'SUIT-SemiBold', fontSize: 14, lineHeight: 19, color: 'white', minHeight: 38 },
-  cellThumb: { width: 40, height: 40, borderRadius: 8 },
+  cellTitle: { flex: 1, fontFamily: 'SUIT-Bold', fontSize: 14, lineHeight: 19, color: T.text, minHeight: 38 },
+  cellThumb: { width: 40, height: 40, borderRadius: 10 },
   cellBottom: { marginTop: 'auto', gap: 4 },
-  promo: { overflow: 'hidden', justifyContent: 'flex-end' },
-  promoShade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(2,30,60,0.35)' },
+  promo: { overflow: 'hidden', justifyContent: 'flex-end', borderRadius: 22 },
+  promoShade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(5,8,12,0.4)' },
   promoLabel: {
-    position: 'absolute', top: 10, right: 10, fontFamily: 'SUIT-SemiBold', fontSize: 11, color: 'white',
-    backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3, overflow: 'hidden',
+    position: 'absolute', top: 12, right: 12, fontFamily: 'SUIT-Bold', fontSize: 11, color: T.text,
+    backgroundColor: 'rgba(0,0,0,0.4)', borderRadius: 11, paddingHorizontal: 9, paddingVertical: 4, overflow: 'hidden',
   },
-  promoText: { padding: 14, gap: 2 },
+  promoText: { padding: 18, gap: 2 },
   promoOrg: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.85)' },
-  promoTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: 'white' },
-  greeting: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 12 },
+  promoTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  greeting: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
   greetingAvatar: { width: 32, height: 32, borderRadius: 16 },
-  initial: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'white' },
-  greetingText: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 20, color: 'white', marginTop: 2 },
+  greetingName: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text, flexShrink: 1 },
+  initial: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.text },
+  greetingText: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 20, color: T.textSub, marginTop: 2 },
 });

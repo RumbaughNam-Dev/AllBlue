@@ -30,5 +30,5 @@ export default function GlassBackground({ radius = 0, interactive = false, tintC
 
 export const glassClear = LiquidGlassView ? { backgroundColor: 'transparent' } : null;
 
-// Panels hold text, so they keep a navy tint for legibility over whatever is behind them.
-export const PANEL_TINT = 'rgba(8,55,99,0.55)';
+// Panels hold text, so they keep a dark tint for legibility over whatever is behind them (TIDE: 블랙 시트).
+export const PANEL_TINT = 'rgba(16,22,29,0.72)';

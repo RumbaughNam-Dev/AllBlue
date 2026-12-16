@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
-import Colors from '@/constants/Colors';
 
 type Props = {
   totalPages: number;
@@ -24,9 +23,9 @@ function Dot({ index, scrollX, pageWidth }: { index: number; scrollX: Animated.V
   const backgroundColor = scrollX.interpolate({
     inputRange,
     outputRange: [
-      'rgba(255,255,255,0.35)',
-      'rgba(255,255,255,1)',
-      'rgba(255,255,255,0.35)',
+      'rgba(255,255,255,0.25)',
+      'rgba(0,214,201,1)', // Colors.tide.main
+      'rgba(255,255,255,0.25)',
     ],
     extrapolate: 'clamp',
   });

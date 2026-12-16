@@ -6,6 +6,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 import type { ScrollViewInstance } from 'react-native';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 import LinkIcon from '@/components/LinkIcon';
@@ -119,7 +121,8 @@ export default function BottomSheet({ visible, onClose, title, items, onSelect, 
         glassClear,
         { paddingBottom: insets.bottom + 16, paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right, transform: [{ translateY: slideAnim }], bottom: searchable ? keyboardAnim : 0 },
       ]}>
-        <GlassBackground radius={20} tintColor={PANEL_TINT} />
+        <GlassBackground radius={28} tintColor={PANEL_TINT} />
+        <View style={styles.grabber} />
         <Text style={styles.title}>{title}</Text>
         {searchable && (
           <TextInput
@@ -127,13 +130,13 @@ export default function BottomSheet({ visible, onClose, title, items, onSelect, 
             value={filterText}
             onChangeText={setFilterText}
             placeholder="검색"
-            placeholderTextColor="rgba(255,255,255,0.3)"
+            placeholderTextColor={T.placeholder}
             autoCorrect={false}
           />
         )}
         <ScrollView ref={scrollRef} style={[styles.scroll, fitContent && styles.scrollFit]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {loading ? (
-            <ActivityIndicator style={{ padding: 24 }} color={Colors.brand.white} accessibilityLabel="자격증 목록 불러오는 중" />
+            <ActivityIndicator style={{ padding: 24 }} color={T.text} accessibilityLabel="자격증 목록 불러오는 중" />
           ) : filtered.length === 0 && pinnedItems.length === 0 ? (
             <Text style={styles.emptyText}>검색 결과가 없습니다</Text>
           ) : (
@@ -171,37 +174,39 @@ const styles = StyleSheet.create({
   },
   container: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
-    backgroundColor: Colors.brand.deep, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-    paddingTop: 20, paddingHorizontal: 24, height: '50%',
+    backgroundColor: T.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderWidth: 1, borderBottomWidth: 0, borderColor: T.cardBorder,
+    paddingTop: 10, paddingHorizontal: 24, height: '50%',
   },
+  grabber: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.25)', marginBottom: 16 },
   containerFit: { height: undefined, maxHeight: '50%' },
   scrollFit: { flexGrow: 0 },
   itemBadge: {
-    fontFamily: 'SUIT-Bold', fontSize: 13, color: Colors.brand.white,
-    backgroundColor: '#E53030', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden',
+    fontFamily: 'SUIT-Bold', fontSize: 12, color: T.warnText,
+    backgroundColor: T.warnSoft, borderRadius: 11, paddingHorizontal: 9, paddingVertical: 3, overflow: 'hidden',
   },
   title: {
-    fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, marginBottom: 16,
+    fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, marginBottom: 16,
   },
   scroll: { marginBottom: 8 },
   item: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+    paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: T.divider,
   },
-  itemText: { fontFamily: 'SUIT-Regular', fontSize: 16, color: Colors.brand.white },
+  itemText: { fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text },
   itemIcon: { marginRight: 10 },
   itemTextWithIcon: { flex: 1 },
-  itemTextSelected: { fontFamily: 'SUIT-Bold', color: Colors.brand.accent },
-  checkMark: { fontSize: 16, color: Colors.brand.accent, marginLeft: 8 },
+  itemTextSelected: { fontFamily: 'SUIT-Bold', color: T.main },
+  checkMark: { fontSize: 16, color: T.main, marginLeft: 8 },
   searchInput: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10,
-    paddingHorizontal: 14, paddingVertical: 10,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, borderRadius: 24, height: 48,
+    paddingHorizontal: 18,
+    borderWidth: 1, borderColor: T.inputBorder,
     marginBottom: 12,
   },
   emptyText: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute,
     textAlign: 'center', paddingVertical: 24,
   },
 });

@@ -12,6 +12,8 @@ import ProfileAvatar from '@/components/ProfileAvatar';
 import { closeQuests, refreshQuestStatus, requestGamePicker, useQuestStatus, useQuestsOpen } from './store';
 import { gradeColor, gradeLabel, gradeOf, XP_PER_LEVEL } from './grade';
 
+const T = Colors.tide;
+
 // 퀘스트 화면 (설계 6장): 위 등급 · 레벨 막대, 일간 3개 + 올클리어, 주간 2개 + 개근, '하러 가기'로 해당 화면.
 // 홈 퀘스트 아이콘을 누르거나, 그날 앱을 새로 켜면 처음 한 번 자동으로 열림. 프친자 Lv 99면 퀘스트 없이 만렙 안내만
 
@@ -54,7 +56,7 @@ export default function QuestPopup() {
   const grade = status ? gradeOf(status.totalXp) : null;
   const row = (q: QuestItem, bonus = false) => (
     <View key={q.quest} style={[styles.row, bonus && styles.bonusRow]}>
-      {q.done ? <Ionicons name="checkmark-circle" size={18} color="#7FD0A0" /> : <Ionicons name={bonus ? 'gift-outline' : 'ellipse-outline'} size={18} color="rgba(255,255,255,0.5)" />}
+      {q.done ? <Ionicons name="checkmark-circle" size={18} color={T.main} /> : <Ionicons name={bonus ? 'gift-outline' : 'ellipse-outline'} size={18} color={T.textMute} />}
       <Text style={[styles.name, q.done && styles.doneText]} numberOfLines={1}>{q.name}</Text>
       <Text style={[styles.xp, q.done && styles.doneText]}>+{q.xp}</Text>
       {q.done ? <Text style={styles.state}>완료</Text>
@@ -77,13 +79,13 @@ export default function QuestPopup() {
         <View style={styles.card}>
           <View style={styles.header}>
             <Text style={styles.title}>퀘스트</Text>
-            <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={closeQuests} hitSlop={10}>
-              <Ionicons name="close" size={24} color="white" />
+            <Pressable accessibilityRole="button" accessibilityLabel="닫기" onPress={closeQuests} hitSlop={10} style={({ pressed }) => [styles.close, pressed && { backgroundColor: T.glassPressed }]}>
+              <Ionicons name="close" size={20} color={T.text} />
             </Pressable>
           </View>
           {!status ? (
             <View style={styles.loading}>
-              {error ? <Text style={styles.muted}>퀘스트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</Text> : <ActivityIndicator color="white" />}
+              {error ? <Text style={styles.muted}>퀘스트를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</Text> : <ActivityIndicator color={T.textMute} />}
             </View>
           ) : (
             <>
@@ -93,7 +95,7 @@ export default function QuestPopup() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.gradeText}>{grade && gradeLabel(grade)}</Text>
                   <View style={styles.bar}>
-                    <View style={[styles.barFill, { width: `${((grade?.xp ?? 0) / XP_PER_LEVEL) * 100}%`, backgroundColor: grade ? gradeColor(grade) === '#FFFFFF' ? '#00E5FF' : gradeColor(grade) : '#00E5FF' }]} />
+                    <View style={[styles.barFill, { width: `${((grade?.xp ?? 0) / XP_PER_LEVEL) * 100}%`, backgroundColor: grade ? gradeColor(grade) === '#FFFFFF' ? T.main : gradeColor(grade) : T.main }]} />
                   </View>
                   <Text style={styles.muted}>{grade?.xp ?? 0} / {XP_PER_LEVEL}xp</Text>
                 </View>
@@ -129,31 +131,32 @@ export default function QuestPopup() {
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 },
   card: {
-    width: '100%', maxWidth: 420, maxHeight: '86%', backgroundColor: Colors.brand.primary, borderRadius: 22, padding: 18,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.2)',
+    width: '100%', maxWidth: 420, maxHeight: '86%', backgroundColor: T.sheet, borderRadius: 28, padding: 22,
+    borderWidth: 1, borderColor: T.cardBorder,
   },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 20, color: 'white' },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 20, color: T.text },
+  close: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
   loading: { paddingVertical: 40, alignItems: 'center' },
   me: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 8, paddingLeft: 4, marginBottom: 6 },
-  gradeText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'white', marginBottom: 6 },
-  bar: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden', marginBottom: 4 },
-  barFill: { height: 8, borderRadius: 4 },
-  section: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.65)', marginTop: 14, marginBottom: 6 },
+  gradeText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text, marginBottom: 6 },
+  bar: { height: 6, borderRadius: 3, backgroundColor: T.glass, overflow: 'hidden', marginBottom: 6 },
+  barFill: { height: 6, borderRadius: 3 },
+  section: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.textSub, marginTop: 18, marginBottom: 8 },
   row: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12, paddingHorizontal: 12, minHeight: 44, marginBottom: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+    borderRadius: 18, paddingHorizontal: 14, minHeight: 48, marginBottom: 8,
   },
-  bonusRow: { backgroundColor: 'rgba(0,0,0,0.15)' },
-  name: { flex: 1, fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white' },
-  xp: { fontFamily: 'SUIT-Bold', fontSize: 13, color: '#00E5FF' },
-  state: { fontFamily: 'SUIT-Medium', fontSize: 12, color: 'rgba(255,255,255,0.6)', minWidth: 30, textAlign: 'right' },
-  doneText: { color: 'rgba(255,255,255,0.4)' },
-  go: { backgroundColor: 'rgba(255,212,59,0.18)', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 5 },
-  goText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: '#FFD43B' },
-  muted: { fontFamily: 'SUIT-Medium', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
+  bonusRow: { backgroundColor: 'transparent', borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.2)' },
+  name: { flex: 1, fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.text },
+  xp: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.main },
+  state: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub, minWidth: 30, textAlign: 'right' },
+  doneText: { color: T.textMute },
+  go: { backgroundColor: T.electric, borderRadius: 14, paddingHorizontal: 12, height: 28, justifyContent: 'center' },
+  goText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.onElectric },
+  muted: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
   list: { flexGrow: 0, flexShrink: 1, marginTop: 6 },
-  hint: { fontFamily: 'SUIT-Medium', fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 10, lineHeight: 17 },
+  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: 12, lineHeight: 17 },
   maxed: { alignItems: 'center', paddingVertical: 28, gap: 8 },
-  maxedTitle: { fontFamily: 'SUIT-Bold', fontSize: 20, color: '#40C057' },
+  maxedTitle: { fontFamily: 'SUIT-Bold', fontSize: 20, color: T.main },
 });

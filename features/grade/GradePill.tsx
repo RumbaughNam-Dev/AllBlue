@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View, ViewStyle, StyleProp } from 'react-native';
+import Colors from '@/constants/Colors';
 import { Grade, gradeColor, gradeLabel, gradeTextColor } from './grade';
 
 // 등급 · 레벨 알약: full = '프린이 Lv 12', short = 'Lv 12' (작은 프로필 사진 위)
@@ -17,6 +18,6 @@ export default function GradePill({ grade, variant = 'full', size = 11, style }:
 }
 
 const styles = StyleSheet.create({
-  pill: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#144A84' },
+  pill: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: Colors.tide.bg },
   text: { fontFamily: 'SUIT-Bold', includeFontPadding: false },
 });

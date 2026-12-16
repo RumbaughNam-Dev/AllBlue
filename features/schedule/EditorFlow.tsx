@@ -56,8 +56,8 @@ export function DoneCard({ label, value, index, total, onPress }: {
   }, [recede]);
   return (
     <Animated.View style={{
-      opacity: recede.interpolate({ inputRange: [0, 1], outputRange: [1, 0.45] }),
-      transform: [{ scale: recede.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] }) }],
+      opacity: recede.interpolate({ inputRange: [0, 1], outputRange: [1, 0.7] }),
+      transform: [{ scale: recede.interpolate({ inputRange: [0, 1], outputRange: [1, 0.98] }) }],
     }}>
       <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label} ${value}, 눌러서 고치기`}
         style={({ pressed }) => [styles.doneCard, pressed && { opacity: 0.7 }]}>
@@ -75,20 +75,22 @@ export const flowStyles = StyleSheet.create({
   // 테두리 · 바탕 상자 없이 내용만 (2026-11-23 요청)
   card: { paddingTop: 8, paddingBottom: 20 },
   cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.white },
-  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)', marginTop: 8 },
+  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 24, letterSpacing: -0.3, color: Colors.brand.white },
+  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: Colors.tide.textMute, marginTop: 8 },
 });
 
 const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: Colors.tide.mainSoft,
   },
-  badgeText: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.8)' },
+  badgeText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: Colors.tide.main },
+  // TIDE: '지금까지 입력' 글래스 카드
   doneCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)',
+    flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8,
+    paddingVertical: 12, paddingHorizontal: 16, borderRadius: 18,
+    backgroundColor: Colors.tide.card, borderWidth: 1, borderColor: Colors.tide.cardBorder,
   },
-  doneLabel: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)', marginBottom: 2 },
+  doneLabel: { fontFamily: 'SUIT-Regular', fontSize: 12, color: Colors.tide.textSub, marginBottom: 2 },
   doneValue: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
 });

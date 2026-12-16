@@ -219,7 +219,7 @@ function PanePlaceholder({ message, hint }: { message: string; hint: string }) {
 const styles = StyleSheet.create({
   pane: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: Colors.tide.bg,
   },
   hidden: {
     display: 'none',
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   },
   sceneDivider: {
     borderLeftWidth: StyleSheet.hairlineWidth,
-    borderLeftColor: 'rgba(255,255,255,0.12)',
+    borderLeftColor: Colors.tide.divider,
   },
   placeholder: {
     flex: 1,
@@ -248,22 +248,22 @@ const styles = StyleSheet.create({
     fontFamily: 'SUIT-Regular',
     fontSize: 34,
     letterSpacing: 34 * (4 / 20),
-    color: Colors.brand.white,
+    color: Colors.tide.text,
     marginBottom: 8,
   },
   logoAccent: {
-    color: '#00E5FF',
+    color: Colors.tide.main,
   },
   message: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 16,
-    color: 'rgba(255,255,255,0.75)',
+    color: Colors.tide.textSub,
     textAlign: 'center',
   },
   hint: {
     fontFamily: 'SUIT-Regular',
     fontSize: 13,
-    color: 'rgba(255,255,255,0.4)',
+    color: Colors.tide.textMute,
     textAlign: 'center',
   },
 });

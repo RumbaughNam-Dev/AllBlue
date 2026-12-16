@@ -9,6 +9,7 @@ import SearchConditions from './SearchConditions';
 import {
   CARD_GAP, type Conditions, NO_CONDITIONS, SIDE, boardColumns, cellWidth, dayLabel, dayOf, essayRows, gridRows, hasConditions, isWide,
 } from './listRows';
+import Colors from '@/constants/Colors';
 import { ActionChip, BOARD_NAME, CenterMessage, CommunityHeader, HeaderButton, styles as ui } from './ui';
 import { useRowAnchors, useWindowedList } from './useWindowedList';
 
@@ -66,9 +67,9 @@ export default function PostListScreen() {
   const width = measured || window.width;
   const inner = Math.max(0, width - SIDE * 2);
   const write = board === 'FREE'
-    ? <HeaderButton icon="create-outline" label="글쓰기" onPress={() => router.push('/community-free-write')} />
+    ? <HeaderButton electric icon="create-outline" label="글쓰기" onPress={() => router.push('/community-free-write')} />
     : board === 'ESSAY' && canWriteEssay
-      ? <HeaderButton icon="create-outline" label="에세이 쓰기" onPress={() => router.push('/community-essay-write')} />
+      ? <HeaderButton electric icon="create-outline" label="에세이 쓰기" onPress={() => router.push('/community-essay-write')} />
       : undefined;
 
   return (
@@ -102,10 +103,10 @@ export function PostFlatList({ board, list, inner, bottom, empty, onPress }: {
   const columns = boardColumns(board, inner);
   const width = cellWidth(inner, columns);
   const anchors = useRowAnchors(list.epoch);
-  const spinner = <ActivityIndicator style={styles.more} color="rgba(255,255,255,0.6)" />;
+  const spinner = <ActivityIndicator style={styles.more} color={Colors.tide.textSub} />;
   const common = {
     contentContainerStyle: [styles.list, { paddingBottom: bottom + 24 }, !list.items.length && { flexGrow: 1 }],
-    refreshControl: <RefreshControl refreshing={list.refreshing} onRefresh={() => void list.reload('refresh')} tintColor="rgba(255,255,255,0.6)" />,
+    refreshControl: <RefreshControl refreshing={list.refreshing} onRefresh={() => void list.reload('refresh')} tintColor={Colors.tide.textSub} />,
     onEndReached: () => void list.loadOlder(),
     onEndReachedThreshold: 0.5,
     onStartReached: () => void list.loadNewer(),
@@ -174,6 +175,6 @@ const styles = StyleSheet.create({
   filters: { flexDirection: 'row', gap: 8, paddingHorizontal: SIDE, paddingBottom: 8 },
   list: { paddingHorizontal: SIDE, paddingTop: 4, gap: CARD_GAP },
   row: { flexDirection: 'row', gap: CARD_GAP },
-  dayLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 6 },
+  dayLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: Colors.tide.textMute, marginTop: 10, marginLeft: 4 },
   more: { paddingVertical: 14 },
 });

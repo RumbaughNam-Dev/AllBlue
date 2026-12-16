@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, StyleSheet, Pressable, Alert, ActivityIndicator,
+  View, Text, StyleSheet, Pressable, Alert,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,11 +9,11 @@ import Colors from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
 
-// Withdraw keeps its red on glass.
-const DANGER_TINT = 'rgba(229,48,48,0.8)';
+const T = Colors.tide;
 
 export default function WithdrawScreen() {
   const insets = useSafeAreaInsets();
@@ -52,15 +52,15 @@ export default function WithdrawScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>회원탈퇴</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       <View style={styles.content}>
@@ -74,61 +74,39 @@ export default function WithdrawScreen() {
       </View>
 
       <View style={styles.bottomArea}>
-        <Pressable
-          style={({ pressed }) => [styles.withdrawButton, glassClear, pressed && { opacity: 0.85 }, processing && { opacity: 0.5 }]}
-          onPress={handleWithdraw}
-          disabled={processing}
-        >
-          <GlassBackground radius={14} interactive tintColor={DANGER_TINT} />
-          {processing ? (
-            <ActivityIndicator color={Colors.brand.white} />
-          ) : (
-            <Text style={styles.withdrawText}>회원탈퇴</Text>
-          )}
-        </Pressable>
+        <TideButton label="회원탈퇴" variant="warn" onPress={handleWithdraw} busy={processing} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  backButton: { width: 40, height: 40 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   content: {
     flex: 1, alignItems: 'center', justifyContent: 'center',
     paddingHorizontal: 32,
   },
   warningIcon: {
-    fontFamily: 'SUIT-Bold', fontSize: 32, color: '#E53030',
-    width: 60, height: 60, borderRadius: 30,
-    backgroundColor: 'rgba(229,48,48,0.12)',
-    textAlign: 'center', lineHeight: 60,
+    fontFamily: 'SUIT-Bold', fontSize: 32, color: T.warnText,
+    width: 64, height: 64, borderRadius: 32,
+    backgroundColor: T.warnSoft,
+    borderWidth: 1, borderColor: T.warnBorder,
+    textAlign: 'center', lineHeight: 62,
     marginBottom: 24, overflow: 'hidden',
   },
   mainText: {
-    fontFamily: 'SUIT-Bold', fontSize: 20, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 22, letterSpacing: -0.5, color: T.text,
     textAlign: 'center', marginBottom: 12,
   },
   subText: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.5)',
-    textAlign: 'center', lineHeight: 22,
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub,
+    textAlign: 'center', lineHeight: 23,
   },
-  bottomArea: { paddingHorizontal: 24, paddingVertical: 12 },
-  withdrawButton: {
-    height: 54, borderRadius: 14,
-    backgroundColor: '#E53030',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  withdrawText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
+  bottomArea: { paddingHorizontal: 20, paddingVertical: 12 },
 });

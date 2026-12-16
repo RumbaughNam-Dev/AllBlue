@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, AppState, Image, Modal, PanResponder, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PopupBackdrop from '@/components/PopupBackdrop';
+import Colors from '@/constants/Colors';
 import { PopupSlide } from './types';
 import { styles } from './ui';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
@@ -51,26 +52,26 @@ export default function PopupCarousel({ items, onClose, onHideToday }: Props) {
     return () => animation.stop();
   }, [transition, cardWidth, translation]);
   const slide = (item: PopupSlide) => <ScrollView key={item.id} contentContainerStyle={{ padding: 24, gap: 20 }} showsVerticalScrollIndicator={false}>
-    <Text style={styles.title}>{item.title}</Text>
+    <Text style={[styles.title, { fontSize: 22, lineHeight: 30 }]}>{item.title}</Text>
     {item.kind === 'image' && <Image accessibilityLabel={item.title} source={{ uri: item.imageUrl }} resizeMode="contain" style={{ width: '100%', height: cardHeight - 100 }} />}
     {!!item.content && <Text style={styles.body}>{item.content}</Text>}
   </ScrollView>;
   if (!items.length) return null;
   return <Modal transparent visible animationType="fade" statusBarTranslucent onRequestClose={onClose}>
     <PopupBackdrop />
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: 'rgba(0,15,35,0.4)' }}>
-      <View accessibilityViewIsModal style={[{ width: cardWidth, backgroundColor: '#144A84', borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' }, glassClear]}>
-        <GlassBackground radius={24} tintColor={PANEL_TINT} />
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right, backgroundColor: 'rgba(0,0,0,0.4)' }}>
+      <View accessibilityViewIsModal style={[{ width: cardWidth, backgroundColor: Colors.tide.sheet, borderRadius: 28, overflow: 'hidden', borderWidth: 1, borderColor: Colors.tide.cardBorder }, glassClear]}>
+        <GlassBackground radius={28} tintColor={PANEL_TINT} />
         <View {...pan.panHandlers} onTouchStart={() => setTouching(true)} onTouchEnd={() => setTouching(false)} onTouchCancel={() => setTouching(false)} style={{ height: cardHeight, overflow: 'hidden' }}>
           <Animated.View style={{ position: 'absolute', width: cardWidth, height: cardHeight, transform: [{ translateX: transition ? translation : 0 }] }}>{slide(items[index])}</Animated.View>
           {transition && <Animated.View style={{ position: 'absolute', width: cardWidth, height: cardHeight, left: -transition.direction * cardWidth, transform: [{ translateX: translation }] }}>{slide(items[transition.next])}</Animated.View>}
         </View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 16, gap: 7 }} accessibilityLabel={`${items.length}개 중 ${index + 1}번째`}>
-          {items.map((item, i) => <View key={item.id} style={{ width: i === index ? 22 : 5, height: 5, borderRadius: 3, backgroundColor: i === index ? 'white' : 'rgba(255,255,255,0.3)' }} />)}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', paddingHorizontal: 20, paddingTop: 4, paddingBottom: 16, gap: 7 }} accessibilityLabel={`${items.length}개 중 ${index + 1}번째`}>
+          {items.map((item, i) => <View key={item.id} style={{ width: i === index ? 22 : 5, height: 5, borderRadius: 3, backgroundColor: i === index ? Colors.tide.main : 'rgba(255,255,255,0.25)' }} />)}
         </View>
-        <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}>
-          <Pressable onPress={onHideToday} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56 }}><Text style={[styles.muted, { fontSize: 13 }]}>오늘 하루 보지 않기</Text></Pressable>
-          <Pressable onPress={onClose} style={{ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 56, borderLeftWidth: 1, borderColor: 'rgba(255,255,255,0.12)' }}><Text style={styles.buttonText}>닫기</Text></Pressable>
+        <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 20, paddingBottom: 20 }}>
+          <Pressable onPress={onHideToday} style={({ pressed }) => ({ flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, borderRadius: 24, backgroundColor: pressed ? Colors.tide.glass : 'transparent' })}><Text style={[styles.muted, { fontSize: 13 }]}>오늘 하루 보지 않기</Text></Pressable>
+          <Pressable onPress={onClose} style={({ pressed }) => [styles.button, { flex: 1 }, pressed && { backgroundColor: Colors.tide.glassPressed }]}><Text style={styles.buttonText}>닫기</Text></Pressable>
         </View>
       </View>
     </View>

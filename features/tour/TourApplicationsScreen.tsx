@@ -12,6 +12,8 @@ import { formatTourPeriod } from './ui';
 import { formatRequestedAt } from './requests';
 import { profileHref, TOURS_CHANGED, useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 
 // 7장 참여 신청 관리 (등록자): 신청 순, 한 줄에 하나 (한마디를 읽고 수락 · 거절). 프로필 사진을 크게, 누르면 프로필
@@ -76,7 +78,7 @@ export default function TourApplicationsScreen() {
           data={items}
           keyExtractor={item => String(item.id)}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }, !items.length && { flexGrow: 1 }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor={T.textSub} />}
           ListHeaderComponent={(
             <View style={styles.headerArea}>
               <View style={styles.summary}>
@@ -105,7 +107,7 @@ export default function TourApplicationsScreen() {
                 <View style={styles.button}><CardButton label="거절" kind="danger" disabled={busy !== null} onPress={() => void decide(item, 'reject')} /></View>
                 <View style={styles.button}><CardButton label="수락" disabled={busy !== null} onPress={() => accept(item)} /></View>
               </View>
-              {busy === item.id ? <ActivityIndicator style={styles.spinner} color="#FFFFFF" /> : null}
+              {busy === item.id ? <ActivityIndicator style={styles.spinner} color={T.text} /> : null}
             </View>
           )}
         />
@@ -115,20 +117,20 @@ export default function TourApplicationsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
   list: { paddingHorizontal: SIDE, gap: 10 },
   headerArea: { gap: 12, paddingBottom: 2 },
-  summary: { padding: 14, borderRadius: 12, backgroundColor: 'rgba(2,62,115,0.9)', gap: 4 },
-  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white },
-  summaryMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#B8D4F0' },
-  count: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#B8D4F0' },
-  card: { padding: 14, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.1)', gap: 10 },
+  summary: { padding: 18, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, gap: 4 },
+  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  summaryMeta: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  count: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  card: { padding: 18, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, gap: 10 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   whoBody: { flex: 1, gap: 3 },
-  name: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  sub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  time: { fontFamily: 'SUIT-Regular', fontSize: 11, color: 'rgba(255,255,255,0.5)' },
-  message: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 20, color: Colors.brand.white },
+  name: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
+  sub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
+  time: { fontFamily: 'SUIT-Regular', fontSize: 11, color: T.textMute },
+  message: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   button: { width: 88 },
   spinner: { position: 'absolute', right: 14, top: 14 },

@@ -14,6 +14,9 @@ import {
 import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Session} from '../storage/sessions';
 import SessionChart from '../components/SessionChart';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 const {width: SCREEN_W} = Dimensions.get('window');
 const SWIPE_THRESHOLD = SCREEN_W * 0.3;
@@ -178,7 +181,7 @@ function SlidePanel({
               : children}
           </SafeAreaView>
         )}
-        <View style={{height: insets.bottom, backgroundColor: '#0B1929'}} />
+        <View style={{height: insets.bottom, backgroundColor: T.bg}} />
       </Animated.View>
     </>
   );
@@ -442,7 +445,7 @@ export default function RecordsScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
   },
   header: {
     flexDirection: 'row',
@@ -451,7 +454,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 14,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.1)',
+    borderBottomColor: T.divider,
   },
   backButton: {
     width: 48,
@@ -460,12 +463,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   backText: {
-    color: '#0EA5E9',
+    color: T.text,
     fontSize: 24,
     fontWeight: '600',
   },
   headerTitle: {
-    color: '#ffffff',
+    color: T.text,
     fontSize: 18,
     fontWeight: '700',
     letterSpacing: 1,
@@ -484,20 +487,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 18,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: T.divider,
   },
   listItemLeft: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   listIndex: {
-    color: '#0EA5E9',
+    color: T.main,
     fontSize: 14,
     fontWeight: '700',
     width: 40,
   },
   listDate: {
-    color: '#E2E8F0',
+    color: T.text,
     fontSize: 16,
     fontWeight: '500',
     ...Platform.select({
@@ -506,12 +509,12 @@ const styles = StyleSheet.create({
     }),
   },
   listSub: {
-    color: '#64748B',
+    color: T.textSub,
     fontSize: 13,
     marginTop: 3,
   },
   listArrow: {
-    color: '#475569',
+    color: T.textMute,
     fontSize: 22,
     fontWeight: '300',
   },
@@ -521,7 +524,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: '#475569',
+    color: T.textMute,
     fontSize: 16,
   },
   backdrop: {
@@ -534,7 +537,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     width: SCREEN_W,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -561,7 +564,7 @@ const styles = StyleSheet.create({
   },
   chartFixed: {
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.08)',
+    borderTopColor: T.divider,
   },
   chartDivider: {
     height: 0,
@@ -574,27 +577,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
+    backgroundColor: T.card,
+    borderRadius: 22,
     paddingVertical: 18,
     paddingHorizontal: 22,
     borderWidth: 1,
-    borderColor: 'rgba(14, 165, 233, 0.15)',
+    borderColor: T.cardBorder,
   },
   infoLabel: {
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: T.textSub,
     fontSize: 14,
     fontWeight: '500',
     letterSpacing: 0.5,
   },
   infoValue: {
-    color: '#0EA5E9',
-    fontSize: 20,
-    fontWeight: '700',
+    color: T.text,
+    fontSize: 24,
+    fontFamily: 'SUIT-Regular',
     letterSpacing: 1,
   },
   deleteText: {
-    color: '#EF4444',
+    color: T.warnText,
     fontSize: 15,
     fontWeight: '600',
   },

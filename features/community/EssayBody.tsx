@@ -39,5 +39,5 @@ export default function EssayBody({ body, onOpenImage }: { body: EssayBlock[]; o
 
 const styles = StyleSheet.create({
   body: { gap: 14 },
-  image: { borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
+  image: { borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.05)' },
 });

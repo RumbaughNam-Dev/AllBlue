@@ -22,7 +22,7 @@ import GradeOverlay from '@/features/grade/GradeOverlay';
 export { ErrorBoundary } from 'expo-router';
 
 SplashScreen.preventAutoHideAsync();
-SystemUI.setBackgroundColorAsync('#144A84');
+SystemUI.setBackgroundColorAsync('#05080C');
 // 앱은 세로 고정. app.json orientation을 'default'로 연 건 ApneaTap 기록 차트 전체 화면(가로)만을 위해서라
 // 시작하자마자 세로로 잠금 (iOS는 expo-screen-orientation 플러그인의 PORTRAIT_UP으로 첫 화면부터 세로)
 ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => {});
@@ -42,8 +42,8 @@ function RootLayoutNav() {
   // 접은 듀오: 아래에서 올라오는 시트가 오른쪽 여백(카메라)까지 덮어서 프로필을 다른 화면처럼 전체 화면으로 (닫기는 여백의 상태 표시 아래)
   const { width: windowWidth } = useWindowDimensions();
   const profileSheet = hasStatusSideStrip(right, windowWidth, Platform.OS)
-    ? { presentation: 'fullScreenModal' as const, contentStyle: { ...side, backgroundColor: '#144A84' } }
-    : { presentation: 'modal' as const, gestureEnabled: true, animation: 'default' as const, contentStyle: { backgroundColor: '#144A84' } };
+    ? { presentation: 'fullScreenModal' as const, contentStyle: { ...side, backgroundColor: '#05080C' } }
+    : { presentation: 'modal' as const, gestureEnabled: true, animation: 'default' as const, contentStyle: { backgroundColor: '#05080C' } };
   const segments = useSegments();
   const linkParams = useGlobalSearchParams<{ id?: string; filter?: string }>();
   useScheduleLinkResume({
@@ -120,15 +120,15 @@ function RootLayoutNav() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#144A84' }}>
+    <View style={{ flex: 1, backgroundColor: '#05080C' }}>
       <StatusBar style="light" />
       <StripTabBarHost>
         <Stack screenOptions={{
           headerShown: false,
-          contentStyle: { ...side, backgroundColor: '#144A84' },
+          contentStyle: { ...side, backgroundColor: '#05080C' },
           gestureEnabled: false,
           animation: 'simple_push',
-          navigationBarColor: '#144A84',
+          navigationBarColor: '#05080C',
           freezeOnBlur: false,
         }}>
           <Stack.Screen name="onboarding" />
@@ -137,9 +137,9 @@ function RootLayoutNav() {
           <Stack.Screen name="(tabs)" />
           {/* 아래에서 올라오는 시트는 iOS가 이미 오른쪽 여백을 피해 놓으므로 여백 패딩을 넣지 않음 */}
           <Stack.Screen name="profile" options={profileSheet} />
-          <Stack.Screen name="profile-edit" options={{ presentation: 'fullScreenModal', contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="cert-upload" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="cert-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="profile-edit" options={{ presentation: 'fullScreenModal', contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="cert-upload" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="cert-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           <Stack.Screen name="schedule-daily" options={{ gestureEnabled: true }} />
           <Stack.Screen name="schedule-detail" options={{ gestureEnabled: true }} />
           <Stack.Screen name="schedule-add" options={{ gestureEnabled: true, headerBackButtonMenuEnabled: false }} />
@@ -155,24 +155,24 @@ function RootLayoutNav() {
           <Stack.Screen name="inquiry" options={{ gestureEnabled: true }} />
           <Stack.Screen name="inquiry-write" options={{ gestureEnabled: true }} />
           <Stack.Screen name="inquiry-detail" options={{ gestureEnabled: true }} />
-          <Stack.Screen name="inquiry-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="inquiry-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           <Stack.Screen name="inquiry-answer" options={{ gestureEnabled: true }} />
           <Stack.Screen name="withdraw" options={{ gestureEnabled: true }} />
           <Stack.Screen name="schedule-settings" options={{ gestureEnabled: true }} />
-          <Stack.Screen name="organization-register" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="organization-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="organization-members" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="organization-register" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="organization-manage" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="organization-members" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           <Stack.Screen name="community-posts" options={{ gestureEnabled: true }} />
           <Stack.Screen name="community-post" options={{ gestureEnabled: true }} />
-          <Stack.Screen name="community-essay-write" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="community-free-write" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="community-promo-edit" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="community-essay-write" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="community-free-write" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="community-promo-edit" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           {/* 가운데 좌우 밀기는 날짜 이동: iOS 26의 화면 전체 밀어서 닫기를 끄고 왼쪽 끝 밀기로만 닫음 */}
           <Stack.Screen name="community-greetings" options={{ gestureEnabled: true, fullScreenGestureEnabled: false }} />
-          <Stack.Screen name="community-reports" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="community-reports" options={{ gestureEnabled: true, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           {/* 투어: 등록 · 제안은 밀어서 닫으면 작성 중인 내용이 사라지므로 뒤로가기 버튼(확인 창)으로만 나감 */}
-          <Stack.Screen name="tour-register" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
-          <Stack.Screen name="tour-propose" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#144A84' } }} />
+          <Stack.Screen name="tour-register" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
+          <Stack.Screen name="tour-propose" options={{ ...EDIT_SWIPE, contentStyle: { ...side, backgroundColor: '#05080C' } }} />
           <Stack.Screen name="tour-detail" options={{ gestureEnabled: true }} />
           <Stack.Screen name="tour-list" options={{ gestureEnabled: true }} />
           <Stack.Screen name="tour-search" options={{ gestureEnabled: true }} />

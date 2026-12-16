@@ -7,7 +7,7 @@ import PopupBackdrop from '@/components/PopupBackdrop';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 import { LIMITS, REPORT_REASONS } from './ui';
 
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 // 사유를 골라야 신고할 수 있고, '기타'는 자세한 내용을 적어야 함
 export function canSubmitReport(reason: string | null, memo: string) {
@@ -23,7 +23,7 @@ export function Popup({ visible, title, onClose, children }: { visible: boolean;
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
       <KeyboardAvoidingView style={[styles.center, { paddingLeft: 24 + insets.left, paddingRight: 24 + insets.right }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} pointerEvents="box-none">
         <View style={[styles.panel, glassClear]}>
-          <GlassBackground radius={20} tintColor={PANEL_TINT} />
+          <GlassBackground radius={28} tintColor={PANEL_TINT} />
           <Text style={styles.title}>{title}</Text>
           {children}
         </View>
@@ -35,13 +35,12 @@ export function Popup({ visible, title, onClose, children }: { visible: boolean;
 export function PopupButtons({ confirm, onCancel, onConfirm, busy, disabled }: { confirm: string; onCancel: () => void; onConfirm: () => void; busy?: boolean; disabled?: boolean }) {
   return (
     <View style={styles.buttons}>
-      <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.cancel, pressed && { opacity: 0.6 }]}>
+      <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.cancel, pressed && { backgroundColor: T.glassPressed }]}>
         <Text style={styles.cancelText}>취소</Text>
       </Pressable>
       <Pressable accessibilityRole="button" disabled={busy || disabled} onPress={onConfirm}
-        style={({ pressed }) => [styles.confirm, glassClear, pressed && { opacity: 0.85 }, (busy || disabled) && { opacity: 0.5 }]}>
-        <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-        {busy ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.confirmText}>{confirm}</Text>}
+        style={({ pressed }) => [styles.confirm, pressed && { backgroundColor: 'rgba(255,60,109,0.2)' }, (busy || disabled) && { opacity: 0.5 }]}>
+        {busy ? <ActivityIndicator color={T.warnText} /> : <Text style={styles.confirmText}>{confirm}</Text>}
       </Pressable>
     </View>
   );
@@ -67,15 +66,15 @@ export default function ReportPopup({ visible, title, onClose, onSubmit }: {
         const selected = reason === option.code;
         return (
           <Pressable key={option.code} accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={() => setReason(option.code)}
-            style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && { opacity: 0.7 }]}>
-            <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18} color={selected ? '#00E5FF' : 'rgba(255,255,255,0.4)'} />
+            style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && !selected && { backgroundColor: T.glassPressed }]}>
+            <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18} color={selected ? T.main : T.textMute} />
             <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{option.label}</Text>
           </Pressable>
         );
       })}
       <TextInput style={[styles.memo, reason === 'ETC' && !memo.trim() && styles.memoRequired]} value={memo} onChangeText={setMemo}
         placeholder={reason === 'ETC' ? '기타 사유를 적어 주세요 (200자)' : '자세한 내용 (선택 · 200자)'}
-        placeholderTextColor="rgba(255,255,255,0.3)" maxLength={LIMITS.reportMemoMax} multiline />
+        placeholderTextColor={T.placeholder} maxLength={LIMITS.reportMemoMax} multiline />
       <PopupButtons confirm="신고하기" onCancel={onClose} onConfirm={submit} busy={busy} disabled={!canSubmitReport(reason, memo)} />
     </Popup>
   );
@@ -83,21 +82,25 @@ export default function ReportPopup({ visible, title, onClose, onSubmit }: {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
-  panel: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 20, padding: 20, backgroundColor: Colors.brand.deep },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, textAlign: 'center' },
-  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.55)', textAlign: 'center', marginTop: 6, marginBottom: 12 },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
-  optionSelected: { backgroundColor: 'rgba(0,229,255,0.12)' },
-  optionText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.85)' },
-  optionTextSelected: { fontFamily: 'SUIT-SemiBold', color: '#00E5FF' },
-  memo: {
-    minHeight: 72, marginTop: 4, padding: 12, borderRadius: 12, textAlignVertical: 'top', fontFamily: 'SUIT-Regular', fontSize: 14,
-    color: Colors.brand.white, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+  panel: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 28, padding: 24, backgroundColor: T.sheet, borderWidth: 1, borderColor: T.cardBorder },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, textAlign: 'center' },
+  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, textAlign: 'center', marginTop: 6, marginBottom: 14 },
+  option: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, paddingHorizontal: 18, marginBottom: 8, borderRadius: 24,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
-  memoRequired: { borderColor: '#FF6B6B' },
+  optionSelected: { backgroundColor: T.mainSoft, borderColor: T.main },
+  optionText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text },
+  optionTextSelected: { fontFamily: 'SUIT-Bold', color: T.main },
+  memo: {
+    minHeight: 80, marginTop: 4, paddingHorizontal: 16, paddingTop: 14, paddingBottom: 14, borderRadius: 20, textAlignVertical: 'top', fontFamily: 'SUIT-Regular', fontSize: 15,
+    color: T.text, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
+  },
+  memoRequired: { borderColor: T.warn },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  cancel: { flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
-  cancelText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  confirm: { flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.brand.white },
-  confirmText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.primary },
+  cancel: { flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  cancelText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  // 신고 = 주의 → warn 캡슐
+  confirm: { flex: 1, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: T.warnSoft, borderWidth: 1, borderColor: T.warnBorder },
+  confirmText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.warnText },
 });

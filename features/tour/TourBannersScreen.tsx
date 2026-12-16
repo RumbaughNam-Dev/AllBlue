@@ -12,6 +12,8 @@ import { BANNER_STATE, shortDay } from './banners';
 import { useSheetTop } from './useSheetTop';
 import { useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 type Banners = { liveCount: number; max: number; banners: TourBannerItem[]; ended: TourBannerItem[] };
 
@@ -66,7 +68,7 @@ export default function TourBannersScreen() {
       <TourHeader title="광고 배너 관리" onBack={() => router.back()} right={<HeaderButton label="추가" primary onPress={() => open()} />} />
       {!data ? <CenterMessage loading={!error} message="배너를 불러오지 못했어요." onRetry={() => void load()} /> : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }, empty && { flexGrow: 1 }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor="rgba(255,255,255,0.6)" />}>
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} tintColor={T.textSub} />}>
           {empty ? <TourEmpty message="등록한 배너가 없어요." /> : (
             <View onLayout={grid.onLayout}>
               <Text style={styles.summary}>노출 중 {data.liveCount}개 · 최대 {data.max}개 · 홈에서는 매번 순서 랜덤</Text>
@@ -86,14 +88,14 @@ export default function TourBannersScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
   scroll: { paddingHorizontal: SIDE, paddingTop: 4 },
-  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 12 },
-  section: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white, marginTop: 24, marginBottom: 10 },
-  card: { borderRadius: 14, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.1)' },
-  image: { width: '100%', height: '100%', backgroundColor: 'rgba(255,255,255,0.08)' },
+  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginBottom: 12 },
+  section: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text, marginTop: 28, marginBottom: 12 },
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
+  image: { width: '100%', height: '100%', backgroundColor: T.card },
   badge: { position: 'absolute', top: 8, left: 8 },
-  body: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, gap: 3 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.white },
-  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
+  body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 3 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
 });

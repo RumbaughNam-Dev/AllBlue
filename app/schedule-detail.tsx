@@ -27,6 +27,11 @@ import { NOTE_CATEGORIES, STUDENT_NOTES_CHANGED, type StudentNotesChanged } from
 import TrainingInviteSheet from '@/features/schedule/TrainingInviteSheet';
 import LinksPopup from '@/components/LinksPopup';
 import { formatWon } from '@/utils/format';
+import { TideButton, TideCard, TideTag } from '@/components/tide';
+
+// TIDE 리스킨 (2026-12-16): 큰 제목 영역 + 글래스 카드. 버튼 위계 — 참가 신청 · 수락/승인은 main,
+// URL 복사 · 서명하기 · 참가자 추가 · 디브리핑은 electric, 거절 · 요청 지우기 · 삭제는 warn, 나머지는 glass
+const T = Colors.tide;
 
 const STUDENT_CATEGORIES = ['EXPERIENCE', 'CERTIFICATION', 'LECTURE'];
 const DOCUMENT_CATEGORIES = ['EXPERIENCE', 'CERTIFICATION', 'TRAINING'];
@@ -299,22 +304,21 @@ export default function ScheduleDetailScreen() {
       <View style={styles.header}>
         {/* First screen in the unfolded right pane: nothing to go back to */}
         {isPaneRoot ? <View style={styles.backButton} /> : (
-          <StripBackSlot size={36}>
+          <StripBackSlot size={40}>
             <Pressable onPress={() => router.canGoBack() ? router.back() : router.replace('/(tabs)')} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-              <GlassCircle fallbackStyle={styles.backCircle}>
-                <Text style={styles.backArrow}>{'<'}</Text>
+              <GlassCircle size={40}>
+                <Ionicons name="chevron-back" size={20} color={T.text} />
               </GlassCircle>
             </Pressable>
           </StripBackSlot>
         )}
-        <Text style={styles.headerTitle} numberOfLines={1}>
-          {schedule?.title ?? ''}
-        </Text>
+        {/* TIDE: 제목은 아래 큰 제목에만 (위 머리줄은 비움) */}
+        <View style={styles.headerTitle} />
         <Pressable
           onPress={() => setMenuVisible(!menuVisible)}
           style={({ pressed }) => [styles.menuButton, pressed && { opacity: 0.6 }]}
         >
-          <GlassCircle fallbackStyle={styles.menuCircle}>
+          <GlassCircle size={40}>
             <View style={styles.menuLines}>
               <View style={styles.hamburgerLine} />
               <View style={styles.hamburgerLine} />
@@ -328,6 +332,15 @@ export default function ScheduleDetailScreen() {
         <View style={styles.loadingArea}><Spinner /></View>
       ) : schedule ? (
         <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+          {/* 큰 제목 영역 */}
+          <View style={styles.hero}>
+            <View style={styles.heroTags}>
+              <TideTag label={schedule.categoryName} tone={schedule.categoryCode === 'CERTIFICATION' ? 'electric' : 'neutral'} />
+              {training && <TideTag label={training.isFull ? '모집 마감' : '트레이닝'} tone={training.isFull ? 'warn' : 'main'} />}
+            </View>
+            <Text style={styles.heroTitle}>{schedule.title}</Text>
+          </View>
+
           {/* Creator */}
           {schedule.creator && (
             <>
@@ -349,12 +362,11 @@ export default function ScheduleDetailScreen() {
                   </View>
                 </View>
               </View>
-              <View style={styles.divider} />
             </>
           )}
 
           {/* Info rows */}
-          <View style={styles.infoSection}>
+          <TideCard style={styles.infoSection}>
             <View style={styles.infoRow}>
               <Text style={styles.infoLabel}>일정 구분</Text>
               <Text style={styles.infoValue}>{schedule.training && !isOwner && (filter === 'mine' || filter === 'notification') ? '트레이닝' : scheduleSource}</Text>
@@ -390,22 +402,18 @@ export default function ScheduleDetailScreen() {
                 </View>
               </>
             )}
-          </View>
-
-          <View style={styles.divider} />
+          </TideCard>
 
           {/* Participants */}
-          <View style={styles.sectionRow}>
+          <View style={[styles.sectionRow, styles.sectionGap]}>
             <Text style={styles.sectionLabel}>{participantLabel}</Text>
             <View style={styles.sectionActions}>
               {training && isOwner && (
-                <Pressable accessibilityRole="button" onPress={() => setInviteVisible(true)} style={({ pressed }) => [styles.addParticipantButton, pressed && { opacity: 0.6 }]}>
-                  <Ionicons name="person-add-outline" size={14} color={Colors.brand.warning} />
-                  <Text style={styles.addParticipantText}>참가자 추가</Text>
-                </Pressable>
+                <TideButton label="참가자 추가" variant="electric" size="sm" onPress={() => setInviteVisible(true)}
+                  icon={<Ionicons name="person-add-outline" size={14} color={T.onElectric} />} />
               )}
               <Pressable onPress={handleRefresh} disabled={refreshing} style={({ pressed }) => [styles.refreshButton, pressed && { opacity: 0.5 }]}>
-                <Text style={[styles.refreshIcon, refreshing && { opacity: 0.3 }]}>↻</Text>
+                <Ionicons name="refresh" size={16} color={T.text} style={refreshing && { opacity: 0.3 }} />
               </Pressable>
             </View>
           </View>
@@ -452,12 +460,12 @@ export default function ScheduleDetailScreen() {
                   </View>
                 )}
                 {p.canLinkTemporary && <Pressable accessibilityRole="button" onPress={() => { setLinkSource({ id: p.id, nickname: p.nickname }); setLinkVisible(true); }}
-                  style={{ padding: 12, marginTop: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)' }}>
-                  <Text style={{ color: 'white', textAlign: 'center' }}>가입 사용자로 연결</Text>
+                  style={({ pressed }) => [styles.glassAction, pressed && { backgroundColor: T.glassPressed }]}>
+                  <Text style={styles.glassActionText}>가입 사용자로 연결</Text>
                 </Pressable>}
                 {p.temporaryLink && <Pressable accessibilityRole="button" disabled={unlinkBusy} onPress={() => handleUnlink(p.temporaryLink!.auditId)}
-                  style={({ pressed }) => [{ padding: 12, marginTop: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)' }, (pressed || unlinkBusy) && { opacity: 0.6 }]}>
-                  <Text style={{ color: 'white', textAlign: 'center' }}>연결 해제 (미사용자 '{p.temporaryLink.sourceName}'로 되돌리기)</Text>
+                  style={({ pressed }) => [styles.glassAction, (pressed || unlinkBusy) && { opacity: 0.6 }]}>
+                  <Text style={styles.glassActionText}>연결 해제 (미사용자 '{p.temporaryLink.sourceName}'로 되돌리기)</Text>
                 </Pressable>}
                 {p.invitationStatus === 'pending' && (isOwner || isMe) && (
                   <View style={[styles.cardSection, styles.invitationSection]}>
@@ -466,11 +474,10 @@ export default function ScheduleDetailScreen() {
                       : (isOwner ? '일정등록 요청을 보냈어요!' : '일정 등록 요청')}</Text>
                     {isMe && !isOwner && <View style={styles.invitationActions}>
                       {(['accept', 'reject'] as const).map(action => (
-                        <Pressable key={action} accessibilityRole="button" disabled={invitationBusy}
-                          style={({ pressed }) => [styles.actionButton, styles.invitationButton, action === 'accept' && styles.actionButtonDone, (pressed || invitationBusy) && { opacity: 0.5 }]}
-                          onPress={() => handleInvitation(p.id, action, p.invitationToken)}>
-                          <Text style={[styles.actionButtonText, action === 'accept' && styles.actionButtonTextDone]}>{action === 'accept' ? (training ? '승낙' : '수락') : (training ? '거부' : '거절')}</Text>
-                        </Pressable>
+                        <TideButton key={action} size="md" disabled={invitationBusy} style={styles.flex1}
+                          variant={action === 'accept' ? 'main' : 'warn'}
+                          onPress={() => handleInvitation(p.id, action, p.invitationToken)}
+                          label={action === 'accept' ? (training ? '승낙' : '수락') : (training ? '거부' : '거절')} />
                       ))}
                     </View>}
                   </View>
@@ -481,23 +488,23 @@ export default function ScheduleDetailScreen() {
                     <Text style={styles.invitationStatus}>{isOwner ? '참가 신청이 왔어요!' : '참가 신청을 보냈어요. 승인을 기다리고 있어요.'}</Text>
                     {isOwner && <View style={styles.invitationActions}>
                       {(['accept', 'deny'] as const).map(action => (
-                        <Pressable key={action} accessibilityRole="button" disabled={trainingBusy}
-                          style={({ pressed }) => [styles.actionButton, styles.invitationButton, action === 'accept' && styles.actionButtonDone, (pressed || trainingBusy) && { opacity: 0.5 }]}
-                          onPress={() => decideTraining(p.id, action)}>
-                          <Text style={[styles.actionButtonText, action === 'accept' && styles.actionButtonTextDone]}>{action === 'accept' ? '신청 승인' : '신청 거절'}</Text>
-                        </Pressable>
+                        <TideButton key={action} size="md" disabled={trainingBusy} style={styles.flex1}
+                          variant={action === 'accept' ? 'main' : 'warn'}
+                          onPress={() => decideTraining(p.id, action)}
+                          label={action === 'accept' ? '신청 승인' : '신청 거절'} />
                       ))}
                     </View>}
                   </View>
                 )}
                 {p.invitationStatus === 'rejected' && isOwner && (
                   <View style={[styles.cardSection, styles.invitationSection]}>
-                    <Text style={[styles.invitationStatus, { color: '#FF9292' }]}>{training ? '추가 요청을 거부했어요. 😢' : '일정등록 요청을 거부했어요. 😢'}</Text>
+                    <Text style={[styles.invitationStatus, { color: T.warnText }]}>{training ? '추가 요청을 거부했어요. 😢' : '일정등록 요청을 거부했어요. 😢'}</Text>
                     <View style={styles.invitationActions}>
                     {(['remove', 'resend'] as const).map(action => (
-                      <Pressable key={action} disabled={invitationBusy} style={styles.actionButton} onPress={() => handleInvitation(p.id, action)}>
-                        <Text style={styles.actionButtonText}>{action === 'remove' ? '요청 지우기' : '다시 요청하기'}</Text>
-                      </Pressable>
+                      <TideButton key={action} size="md" disabled={invitationBusy} style={styles.flex1}
+                        variant={action === 'remove' ? 'warn' : 'electric'}
+                        onPress={() => handleInvitation(p.id, action)}
+                        label={action === 'remove' ? '요청 지우기' : '다시 요청하기'} />
                     ))}
                     </View>
                   </View>
@@ -508,24 +515,16 @@ export default function ScheduleDetailScreen() {
                   <View style={styles.docActions}>
                     {p.waiverSigned ? (
                       <Pressable onPress={() => openDocument(p.waiverUuid, p.id)}>
-                        <View style={[styles.docBadge, styles.docBadgeSigned]}>
-                          <Text style={[styles.docBadgeText, styles.docTextSigned]}>완료</Text>
-                        </View>
+                        <TideTag label="완료" tone="main" style={styles.docTag} />
                       </Pressable>
                     ) : (
                       <>
-                        <View style={[styles.docBadge, styles.docBadgeUnsigned]}>
-                          <Text style={[styles.docBadgeText, styles.docTextUnsigned]}>미제출</Text>
-                        </View>
+                        <TideTag label="미제출" tone="warn" style={styles.docTag} />
                         {p.waiverUuid && !p.waiverReused && showCopyUrl && (
-                          <Pressable onPress={() => copyFormUrl(p.waiverUuid, p.id)} style={({ pressed }) => [styles.copyButton, pressed && { opacity: 0.6 }]}>
-                            <Text style={styles.copyText}>URL 복사</Text>
-                          </Pressable>
+                          <TideButton label="URL 복사" variant="electric" size="sm" onPress={() => copyFormUrl(p.waiverUuid, p.id)} />
                         )}
                         {p.waiverUuid && !p.waiverReused && showSignButton && (
-                          <Pressable onPress={() => openFormForSign(p.waiverUuid)} style={({ pressed }) => [styles.signButton, pressed && { opacity: 0.6 }]}>
-                            <Text style={styles.signText}>서명하기</Text>
-                          </Pressable>
+                          <TideButton label="서명하기" variant="electric" size="sm" onPress={() => openFormForSign(p.waiverUuid)} />
                         )}
                       </>
                     )}
@@ -536,24 +535,16 @@ export default function ScheduleDetailScreen() {
                   <View style={styles.docActions}>
                     {p.medicalSigned ? (
                       <Pressable onPress={() => openDocument(p.medicalUuid, p.id)}>
-                        <View style={[styles.docBadge, styles.docBadgeSigned]}>
-                          <Text style={[styles.docBadgeText, styles.docTextSigned]}>완료</Text>
-                        </View>
+                        <TideTag label="완료" tone="main" style={styles.docTag} />
                       </Pressable>
                     ) : (
                       <>
-                        <View style={[styles.docBadge, styles.docBadgeUnsigned]}>
-                          <Text style={[styles.docBadgeText, styles.docTextUnsigned]}>미제출</Text>
-                        </View>
+                        <TideTag label="미제출" tone="warn" style={styles.docTag} />
                         {p.medicalUuid && !p.medicalReused && showCopyUrl && (
-                          <Pressable onPress={() => copyFormUrl(p.medicalUuid, p.id)} style={({ pressed }) => [styles.copyButton, pressed && { opacity: 0.6 }]}>
-                            <Text style={styles.copyText}>URL 복사</Text>
-                          </Pressable>
+                          <TideButton label="URL 복사" variant="electric" size="sm" onPress={() => copyFormUrl(p.medicalUuid, p.id)} />
                         )}
                         {p.medicalUuid && !p.medicalReused && showSignButton && (
-                          <Pressable onPress={() => openFormForSign(p.medicalUuid)} style={({ pressed }) => [styles.signButton, pressed && { opacity: 0.6 }]}>
-                            <Text style={styles.signText}>서명하기</Text>
-                          </Pressable>
+                          <TideButton label="서명하기" variant="electric" size="sm" onPress={() => openFormForSign(p.medicalUuid)} />
                         )}
                       </>
                     )}
@@ -585,7 +576,7 @@ export default function ScheduleDetailScreen() {
                               },
                             });
                           }}
-                          style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.6 }]}
+                          style={({ pressed }) => [styles.actionButton, pressed && { backgroundColor: T.glassPressed }]}
                         >
                           <Text style={styles.actionButtonText}>다이빙 로그</Text>
                         </Pressable>
@@ -605,9 +596,9 @@ export default function ScheduleDetailScreen() {
                               },
                             });
                           }}
-                          style={({ pressed }) => [styles.actionButton, pressed && { opacity: 0.6 }]}
+                          style={({ pressed }) => [styles.actionButton, styles.actionButtonElectric, pressed && { backgroundColor: T.electricPressed }]}
                         >
-                          <Text style={styles.actionButtonText}>디브리핑</Text>
+                          <Text style={[styles.actionButtonText, styles.actionButtonTextElectric]}>디브리핑</Text>
                         </Pressable>
                       )}
                     </View>
@@ -637,7 +628,7 @@ export default function ScheduleDetailScreen() {
                     })}
                     style={({ pressed }) => [styles.noteButton, pressed && { opacity: 0.6 }]}
                   >
-                    <Ionicons name="lock-closed" size={13} color={Colors.brand.accent} />
+                    <Ionicons name="lock-closed" size={13} color={T.electricText} />
                     <Text style={styles.noteButtonText}>강사간 수강생 정보 공유</Text>
                     {p.instructorNoteCount > 0 && (
                       <View style={styles.noteCount}><Text style={styles.noteCountText}>{p.instructorNoteCount}</Text></View>
@@ -657,11 +648,8 @@ export default function ScheduleDetailScreen() {
 
       {trainingAction && !loading && (
         <View style={styles.trainingBar}>
-          <Pressable accessibilityRole="button" disabled={trainingAction.disabled || trainingBusy} onPress={trainingAction.onPress}
-            style={({ pressed }) => [styles.trainingButton, trainingAction.secondary && styles.trainingButtonSecondary,
-              trainingAction.disabled && styles.trainingButtonDisabled, (pressed || trainingBusy) && { opacity: 0.6 }]}>
-            <Text style={[styles.trainingButtonText, (trainingAction.secondary || trainingAction.disabled) && styles.trainingButtonTextSecondary]}>{trainingAction.label}</Text>
-          </Pressable>
+          <TideButton label={trainingAction.label} onPress={trainingAction.onPress} disabled={trainingAction.disabled || trainingBusy}
+            variant={trainingAction.secondary ? 'glass' : trainingAction.onPress === openContact ? 'electric' : 'main'} />
         </View>
       )}
 
@@ -684,15 +672,15 @@ export default function ScheduleDetailScreen() {
           <View style={[styles.menuDropdown, { top: Platform.OS === 'ios' ? insets.top + 52 : 52, right: 20 + insets.right }]}>
             <Pressable
               disabled={!schedule}
-              style={({ pressed }) => [styles.menuItem, !schedule && { opacity: 0.4 }, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
+              style={({ pressed }) => [styles.menuItem, !schedule && { opacity: 0.4 }, pressed && { backgroundColor: T.glassPressed }]}
               onPress={copyScheduleUrl}
             >
-              <Ionicons name="copy-outline" size={20} color={Colors.brand.white} accessible={false} />
+              <Ionicons name="copy-outline" size={20} color={T.text} accessible={false} />
               <Text style={styles.menuItemText}>일정 URL 복사</Text>
             </Pressable>
             <View style={styles.menuDivider} />
             <Pressable
-              style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
+              style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: T.glassPressed }]}
               onPress={() => {
                 setMenuVisible(false);
                 if (!isOwner) {
@@ -704,12 +692,12 @@ export default function ScheduleDetailScreen() {
                 }
               }}
             >
-              <Ionicons name="create-outline" size={20} color={Colors.brand.white} accessible={false} />
+              <Ionicons name="create-outline" size={20} color={T.text} accessible={false} />
               <Text style={styles.menuItemText}>수정</Text>
             </Pressable>
             <View style={styles.menuDivider} />
             <Pressable
-              style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}
+              style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: T.glassPressed }]}
               onPress={() => {
                 setMenuVisible(false);
                 if (!isOwner) {
@@ -719,7 +707,7 @@ export default function ScheduleDetailScreen() {
                 handleDelete();
               }}
             >
-              <Ionicons name="trash-outline" size={20} color={'#FF6B6B'} accessible={false} />
+              <Ionicons name="trash-outline" size={20} color={T.warnText} accessible={false} />
               <Text style={[styles.menuItemText, styles.menuItemDelete]}>삭제</Text>
             </Pressable>
           </View>
@@ -732,7 +720,7 @@ export default function ScheduleDetailScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
   },
   header: {
     flexDirection: 'row',
@@ -740,27 +728,16 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
+  backButton: { width: 40, height: 40 },
   headerTitle: {
-    flex: 1, fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, textAlign: 'center',
+    flex: 1, fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, textAlign: 'center', marginHorizontal: 8,
   },
   menuButton: {
-    width: 36, height: 36,
-  },
-  menuCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center', gap: 4,
+    width: 40, height: 40,
   },
   menuLines: { alignItems: 'center', justifyContent: 'center', gap: 4 },
   hamburgerLine: {
-    width: 18, height: 2, borderRadius: 1, backgroundColor: 'rgba(255,255,255,0.7)',
+    width: 16, height: 2, borderRadius: 1, backgroundColor: T.text,
   },
   menuBackdrop: {
     flex: 1,
@@ -768,73 +745,62 @@ const styles = StyleSheet.create({
   },
   menuDropdown: {
     position: 'absolute', right: 20,
-    backgroundColor: Colors.brand.deep ?? '#022B4A',
-    borderRadius: 12, minWidth: 120,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 8,
-    elevation: 8, overflow: 'hidden',
+    backgroundColor: T.sheet,
+    borderRadius: 22, borderWidth: 1, borderColor: T.cardBorder, minWidth: 160,
+    overflow: 'hidden',
   },
   menuItem: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     paddingHorizontal: 20, paddingVertical: 14,
   },
   menuItemText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text,
   },
   menuItemDelete: {
-    color: '#FF6B6B',
+    color: T.warnText,
   },
   menuDivider: {
-    height: 1, backgroundColor: 'rgba(255,255,255,0.08)',
+    height: 1, backgroundColor: T.divider,
   },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  scrollContent: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40 },
-  infoSection: { gap: 16 },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
+
+  // 큰 제목 영역
+  hero: { marginBottom: 28 },
+  heroTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
+  heroTitle: { fontFamily: 'SUIT-Bold', fontSize: 28, lineHeight: 38, letterSpacing: -0.5, color: T.text },
+
+  infoSection: { gap: 14, marginTop: 16 },
   infoRow: { flexDirection: 'row', alignItems: 'flex-start' },
   infoLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)',
-    width: 60, marginRight: 16,
+    fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 21, color: T.textMute,
+    width: 64, marginRight: 14,
   },
   infoValue: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 21, color: T.text,
     flex: 1,
-  },
-  divider: {
-    height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 20,
   },
   sectionRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 12,
   },
+  sectionGap: { marginTop: 32 },
   sectionLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text,
   },
   sectionActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  addParticipantButton: {
-    flexDirection: 'row', alignItems: 'center', gap: 4,
-    backgroundColor: 'rgba(235,160,60,0.15)', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5,
-  },
-  addParticipantText: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: Colors.brand.warning },
-  trainingBar: { paddingHorizontal: 24, paddingTop: 10, paddingBottom: 10 },
-  trainingButton: {
-    backgroundColor: Colors.brand.white, borderRadius: 14, paddingVertical: 15, alignItems: 'center',
-  },
-  trainingButtonSecondary: { backgroundColor: 'rgba(255,255,255,0.12)' },
-  trainingButtonDisabled: { backgroundColor: 'rgba(255,255,255,0.06)' },
-  trainingButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
-  trainingButtonTextSecondary: { color: 'rgba(255,255,255,0.75)' },
+  trainingBar: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 10 },
   refreshButton: {
-    width: 28, height: 28, alignItems: 'center', justifyContent: 'center',
-  },
-  refreshIcon: {
-    fontSize: 20, color: 'rgba(255,255,255,0.5)',
+    width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
   emptyText: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute,
     textAlign: 'center', paddingVertical: 20,
   },
   participantCard: {
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
-    marginBottom: 8, paddingHorizontal: 16, paddingVertical: 14,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18,
+    marginBottom: 10, paddingHorizontal: 16, paddingVertical: 14,
   },
   participantHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   participantInfo: { flex: 1, minWidth: 0, minHeight: 40, justifyContent: 'center', gap: 2 },
@@ -842,96 +808,67 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 6,
   },
   participantName: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 15, lineHeight: 20, color: Colors.brand.white, flexShrink: 1,
+    fontFamily: 'SUIT-Bold', fontSize: 15, lineHeight: 20, color: T.text, flexShrink: 1,
   },
   cardSection: {
-    marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)',
+    marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: T.divider,
   },
   invitationSection: { gap: 10 },
   invitationStatus: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 20, color: '#FFD166',
+    fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 20, color: T.warnText,
   },
   invitationActions: { flexDirection: 'row', gap: 8 },
-  invitationButton: { minHeight: 40, justifyContent: 'center' },
+  flex1: { flex: 1 },
+  glassAction: {
+    minHeight: 44, marginTop: 10, paddingHorizontal: 16, paddingVertical: 11, borderRadius: 22, justifyContent: 'center',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
+  },
+  glassActionText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text, textAlign: 'center' },
   actionRow: {
-    flexDirection: 'row', gap: 8, marginTop: 10,
+    flexDirection: 'row', gap: 8, marginTop: 12,
   },
+  // 다이빙 로그(일반) · 디브리핑(보조 행동) 캡슐
   actionButton: {
-    flex: 1, backgroundColor: 'rgba(235,160,60,0.15)', borderRadius: 8,
-    paddingVertical: 8, alignItems: 'center',
+    flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
+  actionButtonElectric: { backgroundColor: T.electric, borderColor: T.electric },
   actionButtonText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.warning,
+    fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text,
   },
+  actionButtonTextElectric: { color: T.onElectric },
   noteButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 8,
-    backgroundColor: 'rgba(0,180,216,0.15)', borderRadius: 8, paddingVertical: 8,
+    backgroundColor: T.electricSoft, borderRadius: 20, height: 40,
   },
   noteButtonText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.accent,
+    fontFamily: 'SUIT-Bold', fontSize: 13, color: T.electricText,
   },
   noteCount: {
     minWidth: 18, height: 18, paddingHorizontal: 5, borderRadius: 9,
-    backgroundColor: Colors.brand.accent, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.electric, alignItems: 'center', justifyContent: 'center',
   },
   noteCountText: {
-    fontFamily: 'SUIT-Bold', fontSize: 11, color: '#032A36',
-  },
-  actionButtonDone: {
-    backgroundColor: 'rgba(52,199,89,0.15)',
-  },
-  actionButtonTextDone: {
-    color: Colors.brand.success,
+    fontFamily: 'SUIT-Bold', fontSize: 11, color: T.onElectric,
   },
   participantMetaText: {
-    fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.55)',
+    fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute,
   },
   licenseList: { gap: 4, marginLeft: 52, marginTop: 8 },
   licenseRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
-  licenseDot: { width: 3, height: 3, borderRadius: 2, marginTop: 8, backgroundColor: 'rgba(255,255,255,0.45)' },
+  licenseDot: { width: 3, height: 3, borderRadius: 2, marginTop: 8, backgroundColor: T.textMute },
   licenseText: {
-    flex: 1, minWidth: 0, fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 19, color: 'rgba(255,255,255,0.7)',
+    flex: 1, minWidth: 0, fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 19, color: T.textSub,
   },
   docRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 6,
+    minHeight: 42, paddingVertical: 4,
   },
   docLabel: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.6)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textSub,
   },
   docActions: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
   },
-  copyButton: {
-    backgroundColor: 'rgba(235,160,60,0.15)', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 4,
-  },
-  copyText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11, color: Colors.brand.warning,
-  },
-  signButton: {
-    backgroundColor: 'rgba(235,160,60,0.15)', borderRadius: 8,
-    paddingHorizontal: 10, paddingVertical: 4,
-  },
-  signText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11, color: Colors.brand.warning,
-  },
-  docBadge: {
-    borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3,
-  },
-  docBadgeSigned: {
-    backgroundColor: 'rgba(52,199,89,0.15)',
-  },
-  docBadgeUnsigned: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  docBadgeText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 12,
-  },
-  docTextSigned: {
-    color: Colors.brand.success,
-  },
-  docTextUnsigned: {
-    color: 'rgba(255,255,255,0.3)',
-  },
+  docTag: { alignSelf: 'center', height: 24, borderRadius: 12, paddingHorizontal: 10 },
 });

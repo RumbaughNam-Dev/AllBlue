@@ -15,6 +15,9 @@ import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
 import LinksPopup from '@/components/LinksPopup';
 import PopupBackdrop from '@/components/PopupBackdrop';
+import { TideButton, TideCard } from '@/components/tide';
+
+const T = Colors.tide;
 
 // 캘린더 '버디 찾기' 상세 (2026-11-23).
 // 남이 만든 모집: 참가 신청 · 신청 취소 · 문의(만든 사람 프로필 링크). 마감되거나 다이빙 시각이 지나면 신청 · 문의 버튼이 사라짐
@@ -119,7 +122,7 @@ export default function BuddyDetailScreen() {
   const showBottom = !!post && (post.isOwner ? post.canManage : (post.canInquire && post.myStatus !== 'ACCEPTED') || post.myStatus === 'APPLIED');
 
   const PersonRow = ({ p, children }: { p: BuddyPerson; children?: React.ReactNode }) => (
-    <View style={styles.personCard}>
+    <TideCard style={styles.personCard}>
       <View style={styles.personHeader}>
         <ProfileLink userId={p.userId} label={p.nickname}>
           <ProfileAvatar userId={p.userId} profileImage={p.profileImage} nickname={p.nickname} level={p.badgeLevel ?? p.level} />
@@ -129,7 +132,7 @@ export default function BuddyDetailScreen() {
         </ProfileLink>
       </View>
       {children}
-    </View>
+    </TideCard>
   );
 
   return (
@@ -137,16 +140,16 @@ export default function BuddyDetailScreen() {
       <StatusBar style="light" />
       <View style={styles.header}>
         {isPaneRoot ? <View style={styles.circleSlot} /> : (
-          <StripBackSlot size={36}>
+          <StripBackSlot size={40}>
             <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))} style={({ pressed }) => [styles.circleSlot, pressed && { opacity: 0.6 }]}>
-              <GlassCircle fallbackStyle={styles.circle}><Text style={styles.backArrow}>{'<'}</Text></GlassCircle>
+              <GlassCircle size={40}><Ionicons name="chevron-back" size={20} color={T.text} /></GlassCircle>
             </Pressable>
           </StripBackSlot>
         )}
         <Text style={styles.headerTitle} numberOfLines={1}>{post?.title ?? '버디 찾기'}</Text>
         {post?.canManage ? (
           <Pressable onPress={() => setMenuVisible(true)} style={({ pressed }) => [styles.circleSlot, pressed && { opacity: 0.6 }]} accessibilityLabel="메뉴">
-            <GlassCircle fallbackStyle={styles.circle}><Ionicons name="ellipsis-horizontal" size={18} color={Colors.brand.white} /></GlassCircle>
+            <GlassCircle size={40}><Ionicons name="ellipsis-horizontal" size={18} color={T.text} /></GlassCircle>
           </Pressable>
         ) : <View style={styles.circleSlot} />}
       </View>
@@ -158,29 +161,27 @@ export default function BuddyDetailScreen() {
           <Text style={styles.sectionLabel}>만든 사람</Text>
           <PersonRow p={post.author} />
 
-          <View style={styles.divider} />
-          <View style={styles.infoSection}>
+          <TideCard style={styles.infoSection}>
             <Info label="상태" value={statusText} highlight={post.status === 'OPEN' && !post.expired} />
             <Info label="일시" value={date} />
             <Info label="장소" value={post.place || '-'} />
             <Info label="찾는 인원" value={`${post.maxMembers}명 (함께 ${post.acceptedCount}명)`} />
             {!!post.content && <Info label="내용" value={post.content} />}
-          </View>
+          </TideCard>
           {post.scheduleId != null && (
             <Pressable onPress={() => openSchedule(post.scheduleId!)} style={({ pressed }) => [styles.scheduleLink, pressed && { opacity: 0.6 }]} accessibilityRole="button">
-              <Ionicons name="calendar-outline" size={16} color={Colors.brand.accent} />
+              <Ionicons name="calendar-outline" size={16} color={T.electricText} />
               <Text style={styles.scheduleLinkText}>만들어진 다이빙 일정 보기</Text>
             </Pressable>
           )}
 
-          <View style={styles.divider} />
-          <Text style={styles.sectionLabel}>함께하는 버디</Text>
+          <Text style={[styles.sectionLabel, styles.sectionGap]}>함께하는 버디</Text>
           {post.members.length === 0 ? <Text style={styles.empty}>아직 함께하는 버디가 없어요</Text>
             : post.members.map((m) => <PersonRow key={m.id} p={m} />)}
 
           {post.isOwner && post.applications.length > 0 && (
             <>
-              <Text style={[styles.sectionLabel, { marginTop: 20 }]}>참가 신청</Text>
+              <Text style={[styles.sectionLabel, styles.sectionGap]}>참가 신청</Text>
               {post.applications.map((a) => (
                 <PersonRow key={a.id} p={a}>
                   <View style={styles.cardSection}>
@@ -188,10 +189,9 @@ export default function BuddyDetailScreen() {
                     {post.canManage && (
                       <View style={styles.actions}>
                         {(['accept', 'deny'] as const).map((action) => (
-                          <Pressable key={action} accessibilityRole="button" disabled={busy} onPress={() => decide(a, action)}
-                            style={({ pressed }) => [styles.actionButton, action === 'accept' && styles.actionButtonDone, (pressed || busy) && { opacity: 0.5 }]}>
-                            <Text style={[styles.actionText, action === 'accept' && styles.actionTextDone]}>{action === 'accept' ? '신청 승인' : '신청 거절'}</Text>
-                          </Pressable>
+                          <TideButton key={action} size="md" disabled={busy} onPress={() => decide(a, action)}
+                            variant={action === 'accept' ? 'main' : 'warn'} style={styles.actionButton}
+                            label={action === 'accept' ? '신청 승인' : '신청 거절'} />
                         ))}
                       </View>
                     )}
@@ -209,25 +209,17 @@ export default function BuddyDetailScreen() {
         <View style={styles.bottomBar}>
           {post.isOwner ? (
             <View style={styles.bottomRow}>
-              <Pressable onPress={close} disabled={busy} style={({ pressed }) => [styles.primary, (pressed || busy) && { opacity: 0.6 }]} accessibilityRole="button">
-                <Text style={styles.primaryText}>모집 마감</Text>
-              </Pressable>
+              <TideButton label="모집 마감" onPress={close} disabled={busy} style={styles.flex1} />
             </View>
           ) : (
             <View style={styles.bottomRow}>
               {post.canInquire && (
-                <Pressable onPress={inquire} style={({ pressed }) => [styles.secondary, pressed && { opacity: 0.6 }]} accessibilityRole="button">
-                  <Text style={styles.secondaryText}>문의</Text>
-                </Pressable>
+                <TideButton label="문의" variant="glass" onPress={inquire} style={styles.flex1} />
               )}
               {post.myStatus === 'APPLIED' ? (
-                <Pressable onPress={cancel} disabled={busy} style={({ pressed }) => [styles.secondary, { flex: 2 }, (pressed || busy) && { opacity: 0.6 }]} accessibilityRole="button">
-                  <Text style={styles.secondaryText}>신청 취소</Text>
-                </Pressable>
+                <TideButton label="신청 취소" variant="glass" onPress={cancel} disabled={busy} style={styles.flex2} />
               ) : post.canApply ? (
-                <Pressable onPress={apply} disabled={busy} style={({ pressed }) => [styles.primary, { flex: 2 }, (pressed || busy) && { opacity: 0.6 }]} accessibilityRole="button">
-                  <Text style={styles.primaryText}>참가 신청</Text>
-                </Pressable>
+                <TideButton label="참가 신청" onPress={apply} disabled={busy} style={styles.flex2} />
               ) : null}
             </View>
           )}
@@ -257,57 +249,50 @@ function Info({ label, value, highlight }: { label: string; value: string; highl
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={[styles.infoValue, highlight && { color: Colors.brand.accent }]}>{value}</Text>
+      <Text style={[styles.infoValue, highlight && { color: T.main, fontFamily: 'SUIT-Bold' }]}>{value}</Text>
     </View>
   );
 }
 
 function MenuItem({ icon, label, onPress, danger }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; danger?: boolean }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
-      <Ionicons name={icon} size={20} color={danger ? '#FF6B6B' : Colors.brand.white} accessible={false} />
-      <Text style={[styles.menuText, danger && { color: '#FF6B6B' }]}>{label}</Text>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.menuItem, pressed && { backgroundColor: T.glassPressed }]}>
+      <Ionicons name={icon} size={20} color={danger ? T.warnText : T.text} accessible={false} />
+      <Text style={[styles.menuText, danger && { color: T.warnText }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: { flexDirection: 'row', alignItems: 'center', height: 52, paddingHorizontal: 20 },
-  circleSlot: { width: 36, height: 36 },
-  circle: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)', alignItems: 'center', justifyContent: 'center' },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { flex: 1, fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, textAlign: 'center' },
+  circleSlot: { width: 40, height: 40 },
+  headerTitle: { flex: 1, fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, textAlign: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  scroll: { paddingHorizontal: 24, paddingTop: 20, paddingBottom: 40 },
-  sectionLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)', marginBottom: 12 },
-  empty: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.35)', textAlign: 'center', paddingVertical: 20 },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 20 },
-  infoSection: { gap: 16 },
+  scroll: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 40 },
+  sectionLabel: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text, marginBottom: 12 },
+  sectionGap: { marginTop: 28 },
+  empty: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute, textAlign: 'center', paddingVertical: 20 },
+  infoSection: { gap: 16, marginTop: 16 },
   infoRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  infoLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)', width: 70, marginRight: 12 },
-  infoValue: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: Colors.brand.white, flex: 1 },
-  scheduleLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 18, paddingVertical: 10, borderRadius: 8, backgroundColor: 'rgba(0,180,216,0.15)' },
-  scheduleLinkText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.accent },
-  personCard: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, marginBottom: 8, paddingHorizontal: 16, paddingVertical: 14 },
+  infoLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 22, color: T.textMute, width: 70, marginRight: 12 },
+  infoValue: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.text, flex: 1 },
+  scheduleLink: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 12, height: 44, borderRadius: 22, backgroundColor: T.electricSoft },
+  scheduleLinkText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.electricText },
+  personCard: { borderRadius: 18, marginBottom: 10, paddingHorizontal: 16, paddingVertical: 14 },
   personHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  personName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  cardSection: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)', gap: 10 },
-  invitationStatus: { fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 20, color: '#FFD166' },
+  personName: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  cardSection: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: T.divider, gap: 10 },
+  invitationStatus: { fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 20, color: T.warnText },
   actions: { flexDirection: 'row', gap: 8 },
-  actionButton: { flex: 1, minHeight: 40, justifyContent: 'center', backgroundColor: 'rgba(235,160,60,0.15)', borderRadius: 8, paddingVertical: 8, alignItems: 'center' },
-  actionButtonDone: { backgroundColor: 'rgba(52,199,89,0.15)' },
-  actionText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.warning },
-  actionTextDone: { color: Colors.brand.success },
-  notice: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#FFD166', textAlign: 'center', marginTop: 16 },
-  bottomBar: { paddingHorizontal: 24, paddingVertical: 10 },
+  actionButton: { flex: 1 },
+  notice: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.warnText, textAlign: 'center', marginTop: 16 },
+  bottomBar: { paddingHorizontal: 20, paddingVertical: 10 },
   bottomRow: { flexDirection: 'row', gap: 10 },
-  primary: { flex: 1, backgroundColor: Colors.brand.white, borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  primaryText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
-  secondary: { flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 14, paddingVertical: 15, alignItems: 'center' },
-  secondaryText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'rgba(255,255,255,0.85)' },
-  menu: { position: 'absolute', backgroundColor: Colors.brand.deep ?? '#022B4A', borderRadius: 12, minWidth: 140, overflow: 'hidden' },
+  flex1: { flex: 1 },
+  flex2: { flex: 2 },
+  menu: { position: 'absolute', backgroundColor: T.sheet, borderRadius: 22, borderWidth: 1, borderColor: T.cardBorder, minWidth: 160, overflow: 'hidden' },
   menuItem: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingVertical: 14 },
-  menuText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  menuDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)' },
+  menuText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
+  menuDivider: { height: 1, backgroundColor: T.divider },
 });

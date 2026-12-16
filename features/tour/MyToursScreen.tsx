@@ -4,7 +4,6 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import BottomSheet from '@/components/BottomSheet';
-import GlassChip from '@/components/GlassChip';
 import { CenterMessage } from '@/features/community/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { api, type MyTourItem, type MyTourTab } from '@/services/api';
@@ -13,6 +12,8 @@ import { Badge, CardButton, TourEmpty, TourPhotoCard } from './TourCards';
 import { type MineAction, type MineGo, mineCard, mineConfirm, mineTabs } from './mine';
 import { AFTER_SHEET_MS, GRID_GAP, gridColumns } from './ui';
 import { TOURS_CHANGED, useTourRouter } from './nav';
+
+const T = Colors.tide;
 
 const SIDE = 20;
 const INSTRUCTOR_LEVELS = ['5', 'A'];
@@ -202,9 +203,9 @@ export default function MyToursScreen() {
         {tabs.map(t => (
           <Pressable key={t.tab} accessibilityRole="tab" accessibilityState={{ selected: tab === t.tab }} onPress={() => switchTab(t.tab)}
             style={({ pressed }) => pressed && { opacity: 0.7 }}>
-            <GlassChip active={tab === t.tab} fallbackStyle={[styles.tabFallback, tab === t.tab && styles.tabActive]}>
+            <View style={[styles.tabFallback, tab === t.tab && styles.tabActive]}>
               <Text style={[styles.tabText, tab === t.tab && styles.tabTextActive]}>{t.label}</Text>
-            </GlassChip>
+            </View>
           </Pressable>
         ))}
       </View>
@@ -215,12 +216,12 @@ export default function MyToursScreen() {
           data={cardWidth ? rows : []}
           keyExtractor={row => row.key}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }, !items.length && { flexGrow: 1 }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor={T.textSub} />}
           onEndReached={() => void loadMore()}
           onEndReachedThreshold={0.5}
           windowSize={7}
           ListEmptyComponent={<TourEmpty message={empty} />}
-          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.more} color="rgba(255,255,255,0.6)" /> : undefined}
+          ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.more} color={T.textMute} /> : undefined}
           renderItem={({ item: row }) => row.kind === 'ended' ? (
             <View style={styles.endedHeader}>
               <Text style={styles.endedText}>{tab === 'PROPOSED' ? '끝난 제안' : '끝난 투어'}</Text>
@@ -240,16 +241,16 @@ export default function MyToursScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
   tabs: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SIDE, paddingTop: 4, paddingBottom: 12 },
-  tabFallback: { paddingVertical: 8, paddingHorizontal: 16, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.08)' },
-  tabActive: { backgroundColor: 'rgba(255,255,255,0.22)' },
-  tabText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.6)' },
-  tabTextActive: { color: Colors.brand.white },
+  tabFallback: { height: 38, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 19, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  tabActive: { backgroundColor: T.main, borderColor: T.main },
+  tabText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
+  tabTextActive: { color: T.onMain },
   list: { paddingHorizontal: SIDE, paddingTop: 4, gap: GRID_GAP },
   row: { flexDirection: 'row', gap: GRID_GAP },
   more: { paddingVertical: 14 },
   endedHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 14, paddingBottom: 2 },
-  endedText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.55)' },
-  endedLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.2)' },
+  endedText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.textMute },
+  endedLine: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: T.divider },
 });

@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import GlassCircle from '@/components/GlassCircle';
 import { LiquidGlassView } from '@/utils/liquidGlass';
+import Colors from '@/constants/Colors';
 import { openQuests, useDailyLeft } from './store';
 
 // 홈 위쪽 종 아이콘 왼쪽 퀘스트 아이콘 (트로피). 오늘 남은 일간 퀘스트가 있으면 빨간 점
@@ -38,6 +39,6 @@ function QuestGlyph({ size }: { size: number }) {
 
 const styles = StyleSheet.create({
   button: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  icon: { width: 38, height: 38, alignItems: 'center', justifyContent: 'center' },
-  dot: { position: 'absolute', top: 5, right: 5, width: 9, height: 9, borderRadius: 4.5, backgroundColor: '#EF4444', borderWidth: 1.5, borderColor: '#144A84' },
+  icon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.tide.glass, borderWidth: 1, borderColor: Colors.tide.glassBorder },
+  dot: { position: 'absolute', top: 5, right: 5, width: 9, height: 9, borderRadius: 4.5, backgroundColor: Colors.tide.warn, borderWidth: 1.5, borderColor: Colors.tide.bg },
 });

@@ -13,10 +13,8 @@ import { useFriends, FIXED_TABS } from './useFriends';
 import { styles } from './styles';
 import type { ViewInstance } from 'react-native';
 import { usePaneDefault } from '@/features/split/SplitPane';
-import GlassChip from '@/components/GlassChip';
 import GlassCircle from '@/components/GlassCircle';
-import { useAiFabLift } from '@/features/ai/fabLift';
-import FloatingActionButton from '@/components/FloatingActionButton';
+import { TideButton } from '@/components/tide';
 import { LiquidGlassView } from '@/utils/liquidGlass';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 
@@ -42,7 +40,6 @@ export default function FriendsScreen() {
   const scrollOffset = useRef(0);
   const viewport = useRef({ top: 0, height: 0, contentHeight: 0 });
   const [dragging, setDragging] = useState(false);
-  useAiFabLift(54, activeTab === 'close'); // 친한친구 탭의 '친한친구 등록' 위로 AI 버튼을 올림
   const pinnedFriends = activeTab === 'close' ? sortedFriends.filter(friend => friend.pinned) : [];
   const listFriends = activeTab === 'close' ? sortedFriends.filter(friend => !friend.pinned) : sortedFriends;
   const autoScroll = (pageY: number, elapsedMs: number) => {
@@ -70,13 +67,15 @@ export default function FriendsScreen() {
           {item.memo || '메모를 남겨주세요.'}
         </Text>
       </View>
-      {item.pinned && <MaterialIcons name="push-pin" size={18} color={Colors.brand.white} style={styles.pinIcon} accessibilityLabel="상단 고정" />}
+      {item.pinned && <MaterialIcons name="push-pin" size={18} color={Colors.tide.main} style={styles.pinIcon} accessibilityLabel="상단 고정" />}
       {handle}
     </Pressable>
   );
 
   return (
     <View style={styles.container}>
+      {/* TIDE: 배경 없이 큰 제목 */}
+      <Text style={styles.hero} accessibilityRole="header">함께 다이빙하는{'\n'}사람들</Text>
       {/* 탭 세그먼트 (가로 스크롤) */}
       <View style={styles.tabRow}>
         <ScrollView
@@ -92,9 +91,9 @@ export default function FriendsScreen() {
                 key={tab.key}
                 onPress={() => switchTab(tab.key)}
               >
-                <GlassChip active={isActive} fallbackStyle={[styles.segmentItem, isActive && styles.segmentItemActive]}>
+                <View style={[styles.segmentItem, isActive && styles.segmentItemActive]}>
                 <View style={styles.segmentInner}>
-                  <Text style={[styles.segmentText, !!LiquidGlassView && styles.segmentTextOnGlass, isActive && styles.segmentTextActive]}>
+                  <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
                     {tab.label}
                   </Text>
                   {isActive && isCustomGroup && (
@@ -124,11 +123,11 @@ export default function FriendsScreen() {
                       }}
                       hitSlop={4}
                     >
-                      <Ionicons name="settings-outline" size={14} color="rgba(255,255,255,0.5)" style={{ marginLeft: 4 }} />
+                      <Ionicons name="settings-outline" size={14} color={Colors.tide.onMain} style={{ marginLeft: 6 }} />
                     </Pressable>
                   )}
                 </View>
-                </GlassChip>
+                </View>
               </Pressable>
             );
           })}
@@ -136,9 +135,9 @@ export default function FriendsScreen() {
             style={({ pressed }) => pressed && { opacity: 0.6 }}
             onPress={() => setGroupModalVisible(true)}
           >
-            <GlassCircle size={34} fallbackStyle={styles.segmentAddButton}>
+            <View style={styles.segmentAddButton} accessibilityLabel="그룹 추가">
               <Text style={styles.segmentAddText}>+</Text>
-            </GlassCircle>
+            </View>
           </Pressable>
         </ScrollView>
       </View>
@@ -182,26 +181,16 @@ export default function FriendsScreen() {
             </Text>
           </View>
         )}
-        contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace + (activeTab === 'close' ? 70 : 20) }]}
+        ListFooterComponent={activeTab === 'close' && !loading ? (
+          <TideButton label="친한친구 등록" onPress={openSearchModal} style={styles.addButtonInline} />
+        ) : undefined}
+        contentContainerStyle={[styles.listContent, { paddingBottom: bottomSpace + 100 }]}
         showsVerticalScrollIndicator={false}
         windowSize={7}
         maxToRenderPerBatch={15}
         removeClippedSubviews={false}
       />
       </View>
-
-      {/* 친한친구 등록 버튼 */}
-      {activeTab === 'close' && (
-        <View style={[styles.bottomButtonArea, { bottom: bottomSpace }]}>
-          <FloatingActionButton
-            label="친한친구 등록"
-            onPress={openSearchModal}
-            fallbackStyle={styles.addButton}
-            fallbackPressedStyle={styles.addButtonPressed}
-            fallbackTextStyle={styles.addButtonText}
-          />
-        </View>
-      )}
 
       {/* 컨텍스트 메뉴 */}
       <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={closeMenu}>
@@ -242,7 +231,7 @@ export default function FriendsScreen() {
                 value={memoText}
                 onChangeText={setMemoText}
                 placeholder="메모를 입력해주세요"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={Colors.tide.placeholder}
                 multiline
                 maxLength={200}
                 autoFocus
@@ -278,7 +267,7 @@ export default function FriendsScreen() {
                 value={groupName}
                 onChangeText={setGroupName}
                 placeholder="그룹명을 입력해주세요"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={Colors.tide.placeholder}
                 maxLength={20}
                 autoFocus
               />
@@ -295,7 +284,7 @@ export default function FriendsScreen() {
                   disabled={groupCreating}
                 >
                   {groupCreating ? (
-                    <ActivityIndicator size="small" color={Colors.brand.primary} />
+                    <ActivityIndicator size="small" color={Colors.tide.onMain} />
                   ) : (
                     <Text style={styles.memoSaveText}>확인</Text>
                   )}
@@ -377,7 +366,7 @@ export default function FriendsScreen() {
                 value={searchQuery}
                 onChangeText={onSearchChange}
                 placeholder="이름, 전화번호, 닉네임으로 검색"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={Colors.tide.placeholder}
               />
 
               {/* 검색 결과 */}

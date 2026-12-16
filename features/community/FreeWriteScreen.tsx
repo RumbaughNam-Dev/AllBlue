@@ -11,6 +11,8 @@ import { api } from '@/services/api';
 import { MentionSuggestions, useMentions } from './mentions';
 import { CenterMessage, CommunityHeader, LIMITS, TextHeaderButton, styles as ui } from './ui';
 
+const T = Colors.tide;
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 // 해시태그 입력 한 개: '#'과 띄어쓰기를 빼고 20자까지 (띄어쓰기를 치면 태그로 넣음)
@@ -118,13 +120,13 @@ export default function FreeWriteScreen() {
         <ScrollView contentContainerStyle={[styles.form, { paddingBottom: insets.bottom + 40 }]} keyboardShouldPersistTaps="handled">
           <View>
             <TextInput value={title} onChangeText={text => { setTitle(text); setDirty(true); }} maxLength={LIMITS.titleMax}
-              placeholder="제목 (2~40자)" placeholderTextColor="rgba(255,255,255,0.4)" style={[ui.input, styles.title, titleError && ui.inputError]} />
+              placeholder="제목 (2~40자)" placeholderTextColor={T.placeholder} style={[ui.input, styles.title, titleError && ui.inputError]} />
             {titleError && <Text style={ui.error}>{titleError}</Text>}
           </View>
           <View>
             <TextInput onChangeText={text => { setContent(text); setDirty(true); }} {...mentions.inputProps}
               multiline maxLength={LIMITS.freeContentMax} textAlignVertical="top"
-              placeholder="내용을 입력하세요. @를 치면 사용자를 태그할 수 있어요." placeholderTextColor="rgba(255,255,255,0.4)"
+              placeholder="내용을 입력하세요. @를 치면 사용자를 태그할 수 있어요." placeholderTextColor={T.placeholder}
               style={[ui.input, styles.content, contentError && ui.inputError]}>{mentions.styled}</TextInput>
             {mentions.open && <View style={styles.suggestions}><MentionSuggestions users={mentions.users} loading={mentions.loading} onPick={mentions.pick} /></View>}
             {contentError && <Text style={ui.error}>{contentError}</Text>}
@@ -140,7 +142,7 @@ export default function FreeWriteScreen() {
               </Pressable>
             </View>
           ) : (
-            <Pressable onPress={pickPhoto} style={({ pressed }) => [styles.addPhoto, pressed && { opacity: 0.7 }]}>
+            <Pressable onPress={pickPhoto} style={({ pressed }) => [styles.addPhoto, pressed && { backgroundColor: T.glassPressed }]}>
               <Ionicons name="add" size={24} color="white" />
               <Text style={ui.meta}>사진</Text>
             </Pressable>
@@ -152,7 +154,7 @@ export default function FreeWriteScreen() {
               {tags.map(tag => (
                 <Pressable key={tag} accessibilityLabel={`#${tag} 지우기`} onPress={() => { setTags(tags.filter(t => t !== tag)); setDirty(true); }} style={styles.tagChip}>
                   <Text style={styles.tagText}>#{tag}</Text>
-                  <Ionicons name="close" size={13} color="#032A36" />
+                  <Ionicons name="close" size={13} color={T.electricText} />
                 </Pressable>
               ))}
             </View>
@@ -162,7 +164,7 @@ export default function FreeWriteScreen() {
               <View style={[ui.input, styles.tagInput]}>
                 <Text style={styles.hash}>#</Text>
                 <TextInput value={tagDraft} onChangeText={changeTagDraft} onSubmitEditing={() => addTag(tagDraft)} submitBehavior="submit"
-                  returnKeyType="done" autoCapitalize="none" placeholder="태그명" placeholderTextColor="rgba(255,255,255,0.4)" style={styles.tagField} />
+                  returnKeyType="done" autoCapitalize="none" placeholder="태그명" placeholderTextColor={T.placeholder} style={styles.tagField} />
               </View>
               <Text style={styles.hint}>엔터를 누르면 태그로 추가돼요 · 띄어쓰기 없이 {LIMITS.tagLength}자, {LIMITS.tagMax}개까지</Text>
             </View>
@@ -177,18 +179,19 @@ export default function FreeWriteScreen() {
 const styles = StyleSheet.create({
   form: { paddingHorizontal: 20, paddingTop: 8, gap: 12 },
   title: { fontFamily: 'SUIT-SemiBold' },
-  content: { minHeight: 180 },
-  counter: { alignSelf: 'flex-end', fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)', marginTop: 4 },
+  // 여러 줄 입력은 radius 20
+  content: { minHeight: 180, borderRadius: 20, paddingTop: 16 },
+  counter: { alignSelf: 'flex-end', fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: 4 },
   suggestions: { marginTop: 6 },
-  addPhoto: { width: 84, height: 84, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  addPhoto: { width: 84, height: 84, borderRadius: 20, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center', gap: 2 },
   photoWrap: { width: 120, height: 120 },
-  photo: { width: 120, height: 120, borderRadius: 14 },
+  photo: { width: 120, height: 120, borderRadius: 20 },
   photoRemove: { position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  tagChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: Colors.brand.accent },
-  tagText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#032A36' },
+  tagChip: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: T.electricSoft },
+  tagText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.electricText },
   tagInput: { flexDirection: 'row', alignItems: 'center', paddingVertical: 0 },
-  hash: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.accent, marginRight: 4 },
-  tagField: { flex: 1, height: 46, fontFamily: 'SUIT-Regular', fontSize: 15, color: 'white' },
-  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)', marginTop: 6 },
+  hash: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.electricText, marginRight: 4 },
+  tagField: { flex: 1, height: 50, fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text },
+  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: 6, paddingHorizontal: 4 },
 });

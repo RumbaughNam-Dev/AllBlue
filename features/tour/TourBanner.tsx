@@ -3,6 +3,8 @@ import { AppState, FlatList, Image, NativeScrollEvent, NativeSyntheticEvent, Pre
 import type { TourBanner as Banner } from '@/services/api';
 import Colors from '@/constants/Colors';
 
+const T = Colors.tide;
+
 // Values mirror common_code TOUR_CONFIG BANNER_ROLL_SECONDS.
 const ROLL_MS = 3000;
 
@@ -73,9 +75,11 @@ export default function TourBanner({ banners, width, height, onPress }: Props) {
 
 const styles = StyleSheet.create({
   frame: {
-    borderRadius: 16,
+    borderRadius: 22,
     overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
   },
   ad: {
     position: 'absolute',
@@ -83,14 +87,14 @@ const styles = StyleSheet.create({
     left: 10,
     paddingHorizontal: 7,
     paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    borderRadius: 9,
+    backgroundColor: 'rgba(5,8,12,0.55)',
   },
   adText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 10,
     letterSpacing: 1,
-    color: 'rgba(255,255,255,0.9)',
+    color: T.text,
   },
   counter: {
     position: 'absolute',
@@ -98,12 +102,12 @@ const styles = StyleSheet.create({
     bottom: 10,
     paddingHorizontal: 9,
     paddingVertical: 3,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    borderRadius: 11,
+    backgroundColor: 'rgba(5,8,12,0.55)',
   },
   counterText: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 11,
-    color: Colors.brand.white,
+    color: T.text,
   },
 });

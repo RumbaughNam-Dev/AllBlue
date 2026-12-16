@@ -14,6 +14,7 @@ import { useAppRouter, useScreenParams } from '@/features/split/SplitPane';
 import { dayLabel, monthCells, shiftDay, shiftMonth, WEEKDAYS } from './greetingDates';
 
 // 6장 출석인사: 하루 단위로 인사 건수와 한 줄 목록만 (상세 없음). 날짜를 누르면 달력, 오늘만 입력 · 하루 1번 · 삭제만
+const T = Colors.tide;
 const EDGE_BACK_WIDTH = 30; // 왼쪽 끝 (뒤로가기 밀기 영역)
 const SWIPE_DISTANCE = 50; // 이만큼 밀면 넘어감 (아니면 제자리로)
 const FLICK_VELOCITY = 500; // 짧게 휙 밀어도 넘어감
@@ -203,7 +204,7 @@ export default function GreetingsScreen() {
                     data={data.items}
                     keyExtractor={g => String(g.id)}
                     contentContainerStyle={[styles.list, !data.items.length && { flexGrow: 1 }]}
-                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor="rgba(255,255,255,0.6)" />}
+                    refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={T.textSub} />}
                     ListEmptyComponent={<CenterMessage message={isToday ? '오늘 첫 인사를 남겨 보세요.' : '이 날은 인사가 없어요.'} />}
                     renderItem={({ item }) => <GreetingRow greeting={item} onLongPress={openMenu} onOpenUser={openUser} />}
                   />
@@ -218,9 +219,9 @@ export default function GreetingsScreen() {
               {data?.greetedToday ? <Text style={styles.done}>오늘 인사 완료 · 내 인사는 길게 눌러 지울 수 있어요</Text> : (
                 <View style={styles.inputRow}>
                   <TextInput onChangeText={value => setText(value.replace(/\n/g, ' '))} {...mentions.inputProps} maxLength={LIMITS.greetingMax}
-                    onSubmitEditing={send} returnKeyType="send" placeholder={`오늘 인사 한 줄 (${LIMITS.greetingMax}자)`} placeholderTextColor="rgba(255,255,255,0.4)" style={styles.input}>{mentions.styled}</TextInput>
-                  <Pressable accessibilityRole="button" onPress={send} disabled={!text.trim() || sending} style={({ pressed }) => [styles.send, (!text.trim() || pressed) && { opacity: 0.5 }]}>
-                    {sending ? <ActivityIndicator color="#032A36" /> : <Text style={styles.sendText}>등록</Text>}
+                    onSubmitEditing={send} returnKeyType="send" placeholder={`오늘 인사 한 줄 (${LIMITS.greetingMax}자)`} placeholderTextColor={T.placeholder} style={styles.input}>{mentions.styled}</TextInput>
+                  <Pressable accessibilityRole="button" onPress={send} disabled={!text.trim() || sending} style={({ pressed }) => [styles.send, pressed && { backgroundColor: T.mainPressed }, !text.trim() && styles.sendOff]}>
+                    {sending ? <ActivityIndicator color={T.onMain} /> : <Text style={[styles.sendText, !text.trim() && { color: T.textMute }]}>등록</Text>}
                   </Pressable>
                 </View>
               )}
@@ -265,7 +266,7 @@ function GreetingCalendar({ day, today, onPick }: { day: string; today: string; 
         <Pressable accessibilityLabel="다음 달" disabled={month >= today.slice(0, 7)} onPress={() => setMonth(shiftMonth(month, 1))} hitSlop={10}
           style={month >= today.slice(0, 7) && { opacity: 0.25 }}><Ionicons name="chevron-forward" size={22} color="white" /></Pressable>
       </View>
-      <View style={styles.week}>{WEEKDAYS.map(w => <Text key={w} style={styles.weekday}>{w}</Text>)}</View>
+      <View style={styles.week}>{WEEKDAYS.map((w, i) => <Text key={w} style={[styles.weekday, i === 0 && { color: T.sunday }, i === 6 && { color: T.saturday }]}>{w}</Text>)}</View>
       <View style={styles.grid}>
         {monthCells(month).map((cell, i) => {
           if (!cell) return <View key={`e${i}`} style={styles.cell} />;
@@ -281,7 +282,7 @@ function GreetingCalendar({ day, today, onPick }: { day: string; today: string; 
           );
         })}
       </View>
-      {!counts && <ActivityIndicator color="rgba(255,255,255,0.5)" style={{ marginTop: 12 }} />}
+      {!counts && <ActivityIndicator color={T.textMute} style={{ marginTop: 12 }} />}
       <Text style={styles.calendarHint}>날짜마다 그날 인사 건수예요. 누르면 그날 목록으로 가요.</Text>
     </View>
   );
@@ -290,28 +291,35 @@ function GreetingCalendar({ day, today, onPick }: { day: string; today: string; 
 const styles = StyleSheet.create({
   slideArea: { flex: 1, overflow: 'hidden' },
   slideRow: { flex: 1, flexDirection: 'row' },
-  dayBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 20, marginBottom: 10, padding: 12, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.08)' },
+  dayBar: {
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginHorizontal: 20, marginBottom: 12,
+    paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+  },
   dayCenter: { alignItems: 'center', gap: 2 },
-  dayText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'white' },
-  count: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.accent },
-  list: { paddingHorizontal: 20, paddingBottom: 16, gap: 8 },
-  inputArea: { paddingHorizontal: 16, paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)' },
+  dayText: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  count: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.main },
+  list: { paddingHorizontal: 20, paddingBottom: 16, gap: 10 },
+  inputArea: { paddingHorizontal: 16, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   suggestions: { marginBottom: 8 },
-  input: { flex: 1, height: 44, borderRadius: 14, backgroundColor: '#0F3D6E', color: 'white', paddingHorizontal: 14, fontFamily: 'SUIT-Regular', fontSize: 14 },
-  send: { height: 44, paddingHorizontal: 16, borderRadius: 14, backgroundColor: Colors.brand.accent, alignItems: 'center', justifyContent: 'center' },
-  sendText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: '#032A36' },
-  done: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.6)', textAlign: 'center', paddingVertical: 12 },
-  calendar: { marginHorizontal: 20, padding: 14, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.08)' },
+  input: {
+    flex: 1, height: 48, borderRadius: 24, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, color: T.text,
+    paddingHorizontal: 18, fontFamily: 'SUIT-Regular', fontSize: 15,
+  },
+  send: { height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  sendOff: { backgroundColor: T.glass },
+  sendText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.onMain },
+  done: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub, textAlign: 'center', paddingVertical: 12 },
+  calendar: { marginHorizontal: 20, padding: 18, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
   week: { flexDirection: 'row' },
-  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)', paddingBottom: 6 },
+  weekday: { width: `${100 / 7}%`, textAlign: 'center', fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, paddingBottom: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 4, minHeight: 50 },
-  dateCircle: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: Colors.brand.accent },
-  date: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white' },
-  selectedText: { color: '#032A36' },
-  cellCount: { fontFamily: 'SUIT-Regular', fontSize: 10, color: Colors.brand.accent, marginTop: 2 },
-  calendarHint: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 10, textAlign: 'center' },
+  dateCircle: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  selected: { backgroundColor: T.main },
+  date: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.text },
+  selectedText: { fontFamily: 'SUIT-Bold', color: T.onMain },
+  cellCount: { fontFamily: 'SUIT-Regular', fontSize: 10, color: T.main, marginTop: 2 },
+  calendarHint: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: 12, textAlign: 'center' },
 });

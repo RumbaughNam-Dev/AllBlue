@@ -10,6 +10,8 @@ import FreedivingView from './freediving/FreedivingView';
 import { ambientAt, createGame, DiveState } from './freediving/sim';
 import { GAME_NAMES } from './games';
 
+const T = Colors.tide;
+
 // 게임 고르기 (전체 화면): 위쪽 막대 프로필 사진 옆 게임 아이콘을 누르면 열림.
 // 상자 없이 게임 화면(캡처)과 이름만 가로로 넘겨 고르고, 누르면 그 게임으로. 닫기는 오른쪽 위 X 하나 (사용자 2026-11-12)
 type Game = {
@@ -123,17 +125,17 @@ function ATapPreview({ width, height }: { width: number; height: number }) {
 
 const styles = StyleSheet.create({
   // 상자 없이 화면 전체: 뒤 화면을 흐리게 깔고 짙은 바다색으로 덮음 (오른쪽 위 닫기는 사진 크게 보기와 같은 모양)
-  root: { flex: 1, justifyContent: 'center', backgroundImage: 'linear-gradient(to bottom, rgba(6,42,77,0.86), rgba(2,14,30,0.97))' },
+  root: { flex: 1, justifyContent: 'center', backgroundImage: 'linear-gradient(to bottom, rgba(5,8,12,0.82), rgba(5,8,12,0.96))' },
   scroller: { flexGrow: 0 },
   shot: { borderRadius: 22, boxShadow: '0 18px 44px rgba(0,0,0,0.5)' },
   shotClip: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 22, overflow: 'hidden',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', backgroundColor: '#062A4D',
+    borderWidth: 1, borderColor: T.cardBorder, backgroundColor: T.sheet,
   },
   pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  name: { fontFamily: 'SUIT-Bold', fontSize: 20, color: Colors.brand.white, textAlign: 'center', marginTop: 16 },
+  name: { fontFamily: 'SUIT-Bold', fontSize: 20, color: T.text, textAlign: 'center', marginTop: 16 },
   close: {
     position: 'absolute', width: 44, height: 44, alignItems: 'center', justifyContent: 'center',
-    borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 22, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
 });

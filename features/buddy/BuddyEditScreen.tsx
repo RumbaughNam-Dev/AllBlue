@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,8 @@ import BottomSheet from '@/components/BottomSheet';
 import DatePickerSheet from '@/components/DatePickerSheet';
 import Spinner from '@/components/Spinner';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
 import StripBackSlot from '@/components/StripBackSlot';
 import { styles } from '@/features/schedule/styles';
 import { DoneCard, EnteringCard, StepBadge, flowStyles } from '@/features/schedule/EditorFlow';
@@ -20,7 +21,7 @@ import { CUSTOM_LOCATION_POOL, HOURS, MINUTES, type Pool } from '@/features/sche
 type Key = 'title' | 'place' | 'date' | 'time' | 'members' | 'content';
 const ORDER: Key[] = ['title', 'place', 'date', 'time', 'members', 'content'];
 const LABELS: Record<Key, string> = { title: '제목', place: '장소', date: '날짜', time: '시간', members: '찾는 인원', content: '내용 (선택)' };
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 export default function BuddyEditScreen() {
   const insets = useSafeAreaInsets();
@@ -129,7 +130,7 @@ export default function BuddyEditScreen() {
     switch (active) {
       case 'title': return (
         <TextInput style={styles.input} value={title} onChangeText={setTitle} autoFocus={!isEdit} maxLength={100}
-          placeholder="예: 토요일 아침 펀다이빙 같이 가요" placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholder="예: 토요일 아침 펀다이빙 같이 가요" placeholderTextColor={T.placeholder}
           returnKeyType="next" submitBehavior="submit" onSubmitEditing={next} />
       );
       case 'place': return (
@@ -140,7 +141,7 @@ export default function BuddyEditScreen() {
           </Pressable>
           {isCustom && (
             <TextInput style={[styles.input, { marginTop: 8 }]} value={customLocation} onChangeText={setCustomLocation} autoFocus maxLength={100}
-              placeholder="어디에서 다이빙하나요? (예: 제주 서귀포 문섬)" placeholderTextColor="rgba(255,255,255,0.25)"
+              placeholder="어디에서 다이빙하나요? (예: 제주 서귀포 문섬)" placeholderTextColor={T.placeholder}
               returnKeyType="next" submitBehavior="submit" onSubmitEditing={next} />
           )}
         </>
@@ -168,7 +169,7 @@ export default function BuddyEditScreen() {
           <View style={styles.trainingRow}>
             <TextInput style={[styles.input, styles.trainingInput]} value={members} autoFocus keyboardType="number-pad" maxLength={2}
               onChangeText={(t) => setMembers(t.replace(/\D/g, '').replace(/^0+/, ''))}
-              placeholder="예: 3" placeholderTextColor="rgba(255,255,255,0.25)" accessibilityLabel="찾는 인원" />
+              placeholder="예: 3" placeholderTextColor={T.placeholder} accessibilityLabel="찾는 인원" />
             <Text style={styles.timeLabel}>명</Text>
           </View>
           <Text style={flowStyles.hint}>나를 빼고 함께할 사람 수예요. 승인한 사람이 이만큼 모이면 모집이 마감되고 다이빙 일정이 만들어져요.</Text>
@@ -176,7 +177,7 @@ export default function BuddyEditScreen() {
       );
       case 'content': return (
         <TextInput style={[styles.input, { minHeight: 110, textAlignVertical: 'top' }]} value={content} onChangeText={setContent} autoFocus multiline maxLength={1000}
-          placeholder="어떤 버디를 찾는지 적어 주세요. (예: 수심 20m 이상, 매주 같이 다닐 분)" placeholderTextColor="rgba(255,255,255,0.25)" />
+          placeholder="어떤 버디를 찾는지 적어 주세요. (예: 수심 20m 이상, 매주 같이 다닐 분)" placeholderTextColor={T.placeholder} />
       );
     }
   };
@@ -185,13 +186,13 @@ export default function BuddyEditScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
       <View style={styles.header}>
-        <StripBackSlot size={36}>
-          <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}><Text style={styles.backArrow}>{'<'}</Text></GlassCircle>
+        <StripBackSlot size={40}>
+          <Pressable onPress={() => router.back()} style={({ pressed }) => [{ width: 40, height: 40 }, pressed && { opacity: 0.6 }]}>
+            <GlassCircle size={40}><Ionicons name="chevron-back" size={20} color={T.text} /></GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>{isEdit ? '버디 찾기 수정' : '버디 찾기 만들기'}</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
       {loading ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><Spinner /></View> : (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
@@ -208,11 +209,7 @@ export default function BuddyEditScreen() {
             ))}
           </ScrollView>
           <View style={styles.bottomArea}>
-            <Pressable style={({ pressed }) => [styles.primaryButton, glassClear, pressed && { opacity: 0.85 }]} onPress={isLast ? save : next} disabled={saving}>
-              <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-              {saving ? <ActivityIndicator color={Colors.brand.primary} />
-                : <Text style={styles.primaryButtonText}>{isLast ? (isEdit ? '수정하기' : '모집 올리기') : '다음'}</Text>}
-            </Pressable>
+            <TideButton label={isLast ? (isEdit ? '수정하기' : '모집 올리기') : '다음'} onPress={isLast ? save : next} busy={saving} />
           </View>
         </KeyboardAvoidingView>
       )}

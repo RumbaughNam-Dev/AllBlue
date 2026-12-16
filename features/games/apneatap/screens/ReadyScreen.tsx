@@ -10,6 +10,9 @@ import {
 } from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {AppSettings} from '../storage/sessions';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 interface Props {
   onStart: () => void;
@@ -96,9 +99,9 @@ export default function ReadyScreen({
             onValueChange={val =>
               onSettingsChange({...settings, showTimer: val})
             }
-            trackColor={{false: 'rgba(255,255,255,0.1)', true: 'rgba(14,165,233,0.4)'}}
-            thumbColor={settings.showTimer ? '#38BDF8' : '#64748B'}
-            ios_backgroundColor="rgba(255,255,255,0.1)"
+            trackColor={{false: T.glass, true: T.main}}
+            thumbColor={settings.showTimer ? '#FFFFFF' : T.textSub}
+            ios_backgroundColor={T.glass}
           />
         </View>
         <View style={styles.toggleRow}>
@@ -108,9 +111,9 @@ export default function ReadyScreen({
             onValueChange={val =>
               onSettingsChange({...settings, hapticSound: val})
             }
-            trackColor={{false: 'rgba(255,255,255,0.1)', true: 'rgba(14,165,233,0.4)'}}
-            thumbColor={settings.hapticSound ? '#38BDF8' : '#64748B'}
-            ios_backgroundColor="rgba(255,255,255,0.1)"
+            trackColor={{false: T.glass, true: T.main}}
+            thumbColor={settings.hapticSound ? '#FFFFFF' : T.textSub}
+            ios_backgroundColor={T.glass}
           />
         </View>
       </View>
@@ -121,7 +124,7 @@ export default function ReadyScreen({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -135,7 +138,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   backText: {
-    color: '#0EA5E9',
+    color: T.text,
     fontSize: 28,
     fontWeight: '600',
   },
@@ -186,7 +189,7 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   toggleLabel: {
-    color: '#94A3B8',
+    color: T.textSub,
     fontSize: 16,
     fontWeight: '600',
     ...Platform.select({

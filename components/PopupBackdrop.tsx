@@ -23,7 +23,7 @@ export default function PopupBackdrop() {
     return <View pointerEvents="none" style={[StyleSheet.absoluteFill, {
       backdropFilter: 'blur(12px)',
       WebkitBackdropFilter: 'blur(12px)',
-      backgroundColor: 'rgba(8, 30, 53, 0.06)',
+      backgroundColor: 'rgba(5, 8, 12, 0.35)',
     } as ViewStyle]} />;
   }
   return (
@@ -32,7 +32,7 @@ export default function PopupBackdrop() {
         pointerEvents="none"
         style={StyleSheet.absoluteFill}
         intensity={Platform.OS === 'android' ? 24 : 65}
-        tint={Platform.OS === 'android' ? 'default' : 'systemUltraThinMaterialLight'}
+        tint={Platform.OS === 'android' ? 'dark' : 'systemUltraThinMaterialDark'}
         {...(Platform.OS === 'android' ? {
           blurMethod: 'dimezisBlurView' as const,
           blurTarget: target,
@@ -40,7 +40,8 @@ export default function PopupBackdrop() {
           blurReductionFactor: 2,
         } : {})}
       />
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8, 30, 53, 0.06)' }]} />
+      {/* TIDE: 블랙 바탕에 맞춰 어두운 유리 + 옅은 검정 */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(5, 8, 12, 0.35)' }]} />
     </View>
   );
 }

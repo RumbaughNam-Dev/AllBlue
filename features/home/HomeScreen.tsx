@@ -10,7 +10,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { api, type CommunityCard, type HomeData, type HomeRequest, type HomeRequestKind, type Schedule } from '@/services/api';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
 import { TourPhotoCard } from '@/features/tour/TourCards';
-import { CYAN, GRID_GAP, gridColumns } from '@/features/tour/ui';
+import { GRID_GAP, gridColumns } from '@/features/tour/ui';
+import { TideTag } from '@/components/tide';
 import { TOURS_CHANGED } from '@/features/tour/nav';
 import { EssayCard } from '@/features/community/Cards';
 import { timeAgo } from '@/features/community/ui';
@@ -24,6 +25,8 @@ import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
 // 인사 → 다가오는 다이빙 3 → 각종 요청 3 → 최근 등록된 투어 3 → 최근 한 달 인기 에세이 3. 다이빙 · 요청 · 투어는 없으면 숨김.
 // 카드 · 글자 · 여백은 다이빙 목록 · 투어 홈 · 커뮤니티 홈과 같게
 const SIDE = 20;
+const T = Colors.tide;
+const CYAN = T.main;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 const localDate = (ymd: string) => {
@@ -128,14 +131,14 @@ export default function HomeScreen() {
   return (
     <View style={styles.container} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
       {state === 'loading' && !home ? (
-        <View style={styles.center}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>
       ) : state === 'error' && !home ? (
         <Pressable onPress={() => void load('first')} style={styles.center}>
           <Text style={styles.emptyText}>홈을 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
         </Pressable>
       ) : home ? (
         <ScrollView
-          contentContainerStyle={{ paddingTop: 4, paddingBottom: bottomSpace + 24 }}
+          contentContainerStyle={{ paddingTop: 4, paddingBottom: bottomSpace + 100 }}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}
         >
@@ -211,8 +214,8 @@ function SectionHeader({ title, count, onSeeAll }: { title: string; count?: numb
         {count ? <View style={styles.countPill}><Text style={styles.countText}>{count > 99 ? '99+' : count}</Text></View> : null}
       </View>
       {onSeeAll ? (
-        <Pressable onPress={onSeeAll} hitSlop={8} style={({ pressed }) => pressed && { opacity: 0.6 }}>
-          <Text style={styles.seeAll}>전체보기 ›</Text>
+        <Pressable accessibilityRole="button" onPress={onSeeAll} hitSlop={8} style={({ pressed }) => [styles.seeAllPill, pressed && { backgroundColor: T.glassPressed }]}>
+          <Text style={styles.seeAll}>전체보기</Text>
         </Pressable>
       ) : null}
     </View>
@@ -226,19 +229,17 @@ function ScheduleCard({ schedule, onPress }: { schedule: Schedule; onPress: () =
   const soon = day === '오늘' || day === '내일';
   const meta = [schedule.categoryName, schedule.poolName, names.length ? names.join(', ') : null].filter(Boolean).join(' · ');
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.scheduleCard, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.scheduleCard, pressed && styles.cardPressed]}>
       <View style={[styles.levelBar, { backgroundColor: getScheduleMarkerColor(schedule) }]} />
       <View style={styles.cardBody}>
         <View style={styles.cardTop}>
           <Text style={styles.when} numberOfLines={1}>{whenLabel(schedule)}</Text>
-          <View style={[styles.dayPill, soon && styles.dayPillSoon]}>
-            <Text style={[styles.dayText, soon && styles.dayTextSoon]}>{day}</Text>
-          </View>
+          <TideTag label={day} tone={soon ? 'main' : 'neutral'} />
         </View>
         <Text style={styles.cardTitle} numberOfLines={1}>{schedule.title}</Text>
         {meta ? <Text style={styles.cardMeta} numberOfLines={1}>{meta}</Text> : null}
       </View>
-      <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.35)" />
+      <Ionicons name="chevron-forward" size={16} color={T.textMute} />
     </Pressable>
   );
 }
@@ -247,9 +248,9 @@ function ScheduleCard({ schedule, onPress }: { schedule: Schedule; onPress: () =
 function RequestRow({ request, onPress }: { request: HomeRequest; onPress: () => void }) {
   const admin = request.kind.startsWith('ADMIN_');
   const tour = request.kind.startsWith('TOUR_');
-  const tint = admin ? Colors.brand.warning : tour ? CYAN : Colors.brand.white;
+  const tint = admin ? T.electricText : tour ? CYAN : Colors.brand.white;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.requestCard, pressed && { opacity: 0.7 }]}>
+    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.requestCard, pressed && styles.cardPressed]}>
       <View style={[styles.requestIcon, admin ? styles.requestIconAdmin : tour ? styles.requestIconTour : null]}>
         <Ionicons name={REQUEST_ICONS[request.kind]} size={18} color={tint} />
       </View>
@@ -260,57 +261,55 @@ function RequestRow({ request, onPress }: { request: HomeRequest; onPress: () =>
         </View>
         <Text style={styles.requestText} numberOfLines={2}>{request.body}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.35)" />
+      <Ionicons name="chevron-forward" size={16} color={T.textMute} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: 'transparent' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute, textAlign: 'center' },
 
-  greeting: { paddingHorizontal: SIDE, paddingTop: 12, paddingBottom: 6, gap: 4 },
-  greetingDate: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.55)' },
-  greetingTitle: { fontFamily: 'SUIT-Bold', fontSize: 22, lineHeight: 30, color: Colors.brand.white },
+  // TIDE: 배경 없이 큰 글
+  greeting: { paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 4, gap: 6 },
+  greetingDate: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  greetingTitle: { fontFamily: 'SUIT-Bold', fontSize: 28, lineHeight: 38, letterSpacing: -0.5, color: Colors.brand.white },
   greetingName: { color: CYAN },
-  greetingText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.75)' },
+  greetingText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub },
 
-  // 투어 홈 · 커뮤니티 홈과 같은 칸 머리
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, paddingTop: 22, paddingBottom: 12 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, paddingTop: 30, paddingBottom: 12 },
   sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  countPill: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: '#FF3B30', alignItems: 'center', justifyContent: 'center' },
+  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.white },
+  countPill: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: T.warn, alignItems: 'center', justifyContent: 'center' },
   countText: { fontFamily: 'SUIT-Bold', fontSize: 11, color: Colors.brand.white },
-  seeAll: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  rowEmpty: { paddingHorizontal: SIDE, fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.4)' },
-  list: { paddingHorizontal: SIDE, gap: 8 },
+  seeAllPill: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  seeAll: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.text },
+  rowEmpty: { paddingHorizontal: SIDE, fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  list: { paddingHorizontal: SIDE, gap: 10 },
   cardList: { paddingHorizontal: SIDE, gap: GRID_GAP },
 
-  // 다이빙 목록(다이빙 탭) 카드와 같은 바탕 · 모서리 · 색 막대
+  // 일정 탭 타임라인 카드와 같은 글래스 카드 + 색 막대
   scheduleCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingLeft: 12, paddingRight: 14, paddingVertical: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 20, paddingLeft: 14, paddingRight: 14, paddingVertical: 14,
   },
-  levelBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
-  cardBody: { flex: 1, minWidth: 0, gap: 3 },
+  cardPressed: { backgroundColor: T.cardStrong },
+  levelBar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
+  cardBody: { flex: 1, minWidth: 0, gap: 4 },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  when: { flexShrink: 1, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.7)' },
-  dayPill: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.12)' },
-  dayPillSoon: { backgroundColor: 'rgba(0,229,255,0.16)' },
-  dayText: { fontFamily: 'SUIT-SemiBold', fontSize: 11, color: 'rgba(255,255,255,0.75)' },
-  dayTextSoon: { color: CYAN },
-  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white },
-  cardMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)' },
+  when: { flexShrink: 1, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub },
+  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
+  cardMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
 
   requestCard: {
     flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 14,
   },
-  requestIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
-  requestIconTour: { backgroundColor: 'rgba(0,229,255,0.14)' },
-  requestIconAdmin: { backgroundColor: 'rgba(235,160,60,0.18)' },
+  requestIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass },
+  requestIconTour: { backgroundColor: T.mainSoft },
+  requestIconAdmin: { backgroundColor: T.electricSoft },
   requestTitle: { flexShrink: 1, fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.white },
-  requestTime: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)' },
-  requestText: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.7)' },
+  requestTime: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  requestText: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: T.textSub },
 });

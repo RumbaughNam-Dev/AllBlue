@@ -15,8 +15,10 @@ import { confirmDismissReports, formatRequestedAt, sendTakeDown } from './reques
 import { useSheetTop } from './useSheetTop';
 import { useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
-const REPORT_BADGE = { color: '#FF8A75', text: '#FFFFFF' };
+const REPORT_BADGE = { color: T.warn, text: '#FFFFFF' };
 
 // 20장 투어 신고 처리 (admin): 투어별로 묶어 신고 수 · 사유, 신고 많은 순. 한 줄에 2개 (펼친 화면 4개), 누르면 투어 상세
 export default function TourReportsScreen() {
@@ -79,7 +81,7 @@ export default function TourReportsScreen() {
             <TourPhotoCard tour={item.tour} width={cardWidth} stretch badge={<Badge label={`신고 ${item.count}건`} {...REPORT_BADGE} small />}
               lines={{
                 meta: item.reasons.map(r => `${r.name} ${r.count}`).join(' · '), lead: '', count: null,
-                note: { text: `등록: ${item.tour.registrant.nickname} · ${formatRequestedAt(item.latestAt)}`, color: 'rgba(255,255,255,0.55)' },
+                note: { text: `등록: ${item.tour.registrant.nickname} · ${formatRequestedAt(item.latestAt)}`, color: T.textSub },
               }}
               onPress={() => router.push({ pathname: '/tour-detail', params: { id: String(item.tour.id), inSheet } })}
               footer={(
@@ -99,7 +101,7 @@ export default function TourReportsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
-  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 2 },
-  memo: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 17, color: 'rgba(255,255,255,0.75)' },
+  screen: { flex: 1, backgroundColor: T.bg },
+  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginBottom: 2 },
+  memo: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 17, color: T.text },
 });

@@ -3,6 +3,8 @@ import { Text, TextInput, StyleSheet, View } from 'react-native';
 import Colors from '@/constants/Colors';
 import { Buttons, Popup } from './Popup';
 
+const T = Colors.tide;
+
 export const REVIEW_NOTE_MAX = 500;
 
 // 17 · 20장 '보완 요청': 관리자가 등록자에게 보완할 점을 적어 보냄 (필수 · 500자)
@@ -32,7 +34,7 @@ export default function ReviewNotePopup({ visible, title, subtitle, confirm = '�
         value={note}
         onChangeText={setNote}
         placeholder="예) 일정표 이미지를 추가해 주세요"
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={REVIEW_NOTE_MAX}
         multiline
         autoFocus
@@ -46,12 +48,12 @@ export default function ReviewNotePopup({ visible, title, subtitle, confirm = '�
 }
 
 const styles = StyleSheet.create({
-  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginTop: 6, marginBottom: 14 },
+  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: T.textSub, textAlign: 'center', marginTop: 6, marginBottom: 14 },
   input: {
-    minHeight: 110, maxHeight: 200, padding: 12, borderRadius: 12, textAlignVertical: 'top',
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)',
+    minHeight: 110, maxHeight: 200, paddingHorizontal: 16, paddingVertical: 14, borderRadius: 20, textAlignVertical: 'top',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
   },
-  count: { alignSelf: 'flex-end', marginTop: 6, fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  count: { alignSelf: 'flex-end', marginTop: 6, fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
   spacer: { height: 2 },
 });

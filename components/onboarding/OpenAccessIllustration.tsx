@@ -2,13 +2,15 @@ import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Easing } from 'react-native';
 import Colors from '@/constants/Colors';
 
+const T = Colors.tide;
+
 const PERSON_COLORS = [
-  Colors.brand.primary,
-  Colors.brand.accent,
-  '#7DD3E8',
-  '#FF9800',
-  '#22C55E',
-  '#9C27B0',
+  T.electric,
+  T.main,
+  T.electricText,
+  T.warn,
+  '#7FB2FF',
+  '#FFFFFF',
 ];
 
 const PERSON_ANGLES = [-90, -30, 30, 90, 150, 210];
@@ -79,20 +81,20 @@ export default function OpenAccessIllustration() {
 const styles = StyleSheet.create({
   container: { width: 260, height: 220, alignItems: 'center', justifyContent: 'center' },
   globe: {
-    width: 80, height: 80, borderRadius: 40, backgroundColor: Colors.brand.surface,
+    width: 80, height: 80, borderRadius: 40, backgroundColor: T.cardStrong, borderWidth: 1, borderColor: T.cardBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  globeRing1: { position: 'absolute', width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: Colors.brand.primary, opacity: 0.2 },
-  globeRing2: { position: 'absolute', width: 50, height: 80, borderRadius: 25, borderWidth: 2, borderColor: Colors.brand.primary, opacity: 0.15 },
-  globeCenter: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.brand.primary },
+  globeRing1: { position: 'absolute', width: 80, height: 80, borderRadius: 40, borderWidth: 2, borderColor: T.main, opacity: 0.3 },
+  globeRing2: { position: 'absolute', width: 50, height: 80, borderRadius: 25, borderWidth: 2, borderColor: T.main, opacity: 0.2 },
+  globeCenter: { width: 8, height: 8, borderRadius: 4, backgroundColor: T.main },
   personDot: { position: 'absolute', alignItems: 'center' },
   miniHead: { width: 20, height: 20, borderRadius: 10 },
   miniBody: { width: 24, height: 14, borderRadius: 7, marginTop: 2 },
   unlockBadge: { position: 'absolute', bottom: 20, right: 40 },
-  lockBody: { width: 22, height: 16, borderRadius: 4, backgroundColor: Colors.brand.accent, alignItems: 'center' },
+  lockBody: { width: 22, height: 16, borderRadius: 4, backgroundColor: T.main, alignItems: 'center' },
   lockShackle: {
     position: 'absolute', top: -10, right: -2, width: 14, height: 12,
     borderTopLeftRadius: 7, borderTopRightRadius: 7, borderWidth: 2.5,
-    borderBottomWidth: 0, borderColor: Colors.brand.accent, transform: [{ rotate: '15deg' }],
+    borderBottomWidth: 0, borderColor: T.main, transform: [{ rotate: '15deg' }],
   },
 });

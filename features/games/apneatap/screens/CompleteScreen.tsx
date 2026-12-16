@@ -10,6 +10,9 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import SparkleEffect from '../components/SparkleEffect';
 import {Session} from '../storage/sessions';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 interface Props {
   session: Session;
@@ -173,7 +176,7 @@ export default function CompleteScreen({session, onFinish}: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#1A1A2E',
+    backgroundColor: T.bg,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -225,37 +228,36 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderRadius: 14,
+    backgroundColor: T.card,
+    borderRadius: 22,
     paddingVertical: 18,
     paddingHorizontal: 22,
     borderWidth: 1,
-    borderColor: 'rgba(255, 215, 0, 0.1)',
+    borderColor: T.cardBorder,
   },
   infoLabel: {
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: T.textSub,
     fontSize: 14,
     fontWeight: '500',
     letterSpacing: 0.5,
   },
   infoValue: {
-    color: '#FFD700',
-    fontSize: 20,
-    fontWeight: '700',
+    color: T.text,
+    fontSize: 28,
+    fontFamily: 'SUIT-Regular',
     letterSpacing: 1,
   },
   homeButton: {
-    backgroundColor: 'rgba(255, 215, 0, 0.15)',
-    paddingVertical: 16,
+    backgroundColor: T.main,
+    height: 54,
+    justifyContent: 'center',
     paddingHorizontal: 40,
-    borderRadius: 30,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 215, 0, 0.3)',
+    borderRadius: 27,
   },
   homeButtonText: {
-    color: '#FFD700',
+    color: T.onMain,
     fontSize: 16,
-    fontWeight: '600',
+    fontFamily: 'SUIT-Bold',
     letterSpacing: 1,
   },
 });

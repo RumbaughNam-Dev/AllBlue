@@ -17,6 +17,8 @@ import { HeaderButton, TourHeader } from './FormParts';
 import { formatTourPeriod } from './ui';
 import { useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const EMPTY: BannerForm = { imageUri: '', remote: false, mimeType: 'image/jpeg', tourId: null, startDate: '', endDate: '', isEnabled: true };
@@ -115,17 +117,17 @@ export default function TourBannerEditScreen() {
   return (
     <View style={[styles.container, { paddingTop: sheetTop }]}>
       <TourHeader title={bannerId ? '배너 수정' : '배너 추가'} onBack={goBack}
-        right={saving ? <ActivityIndicator color={Colors.brand.white} /> : <HeaderButton label="저장" primary disabled={!!error} onPress={save} />} />
+        right={saving ? <ActivityIndicator color={T.text} /> : <HeaderButton label="저장" primary disabled={!!error} onPress={save} />} />
 
       {loading ? (
-        <View style={styles.center}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>
       ) : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}>
           <Text style={styles.label}>배너 이미지 <Text style={styles.required}>*</Text>  <Text style={styles.note}>(가로 16:9)</Text></Text>
           <Pressable accessibilityRole="button" accessibilityLabel={form.imageUri ? '배너 이미지 바꾸기' : '배너 이미지 올리기'} onPress={pickImage} style={[styles.image, { height: (imageWidth * 9) / 16 }]}>
             {form.imageUri ? <Image source={{ uri: form.imageUri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : (
               <View style={styles.imageEmpty}>
-                <Ionicons name="image-outline" size={28} color="rgba(255,255,255,0.5)" />
+                <Ionicons name="image-outline" size={28} color={T.textMute} />
                 <Text style={styles.imageEmptyText}>배너 이미지 올리기 (16:9)</Text>
               </View>
             )}
@@ -136,7 +138,7 @@ export default function TourBannerEditScreen() {
           <Text style={styles.label}>연결할 투어 <Text style={styles.required}>*</Text></Text>
           <Pressable accessibilityRole="button" onPress={() => setSheet('tour')} style={({ pressed }) => [styles.field, pressed && { opacity: 0.7 }]}>
             <Text style={[styles.fieldText, !tourName && styles.placeholder]} numberOfLines={1}>{tourName || '모집중인 투어 고르기'}</Text>
-            <Ionicons name="chevron-down" size={16} color="rgba(255,255,255,0.5)" />
+            <Ionicons name="chevron-down" size={16} color={T.textMute} />
           </Pressable>
           <Text style={styles.guide}>참여자 · 인솔자 모집중 투어에서 골라요. 배너를 누르면 이 투어 상세로 가요. 투어가 모집 마감 · 만료 · 비공개되면 배너도 자동으로 내려가요.</Text>
 
@@ -144,19 +146,19 @@ export default function TourBannerEditScreen() {
           <View style={styles.row}>
             <Pressable accessibilityRole="button" onPress={() => setSheet('start')} style={({ pressed }) => [styles.field, styles.half, pressed && { opacity: 0.7 }]}>
               <Text style={[styles.fieldText, !form.startDate && styles.placeholder]}>{form.startDate.replace(/-/g, '.') || '시작일'}</Text>
-              <Ionicons name="calendar-outline" size={16} color="rgba(255,255,255,0.5)" />
+              <Ionicons name="calendar-outline" size={16} color={T.textMute} />
             </Pressable>
             <Text style={styles.tilde}>~</Text>
             <Pressable accessibilityRole="button" onPress={() => setSheet('end')} style={({ pressed }) => [styles.field, styles.half, pressed && { opacity: 0.7 }]}>
               <Text style={[styles.fieldText, !form.endDate && styles.placeholder]}>{form.endDate.replace(/-/g, '.') || '종료일'}</Text>
-              <Ionicons name="calendar-outline" size={16} color="rgba(255,255,255,0.5)" />
+              <Ionicons name="calendar-outline" size={16} color={T.textMute} />
             </Pressable>
           </View>
           <Text style={styles.guide}>끝나면 자동으로 '지난 광고'로 가요. 지난 광고는 기간만 바꿔 다시 쓸 수 있어요. 같은 기간에 노출 중이 5개를 넘으면 저장되지 않아요.</Text>
 
           <View style={styles.toggleRow}>
             <Text style={styles.label}>노출</Text>
-            <Switch value={form.isEnabled} onValueChange={value => update({ isEnabled: value })} trackColor={{ true: '#00B4D8' }} accessibilityLabel="배너 노출" />
+            <Switch value={form.isEnabled} onValueChange={value => update({ isEnabled: value })} trackColor={{ true: T.main }} accessibilityLabel="배너 노출" />
           </View>
 
           {error && form.imageUri && <Text style={styles.error}>{error}</Text>}
@@ -197,30 +199,30 @@ export default function TourBannerEditScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { paddingHorizontal: SIDE, paddingTop: 8 },
-  label: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white, marginTop: 20, marginBottom: 8 },
-  required: { color: '#00E5FF' },
-  note: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)' },
-  guide: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)', marginTop: 8 },
-  image: { borderRadius: 14, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.08)' },
+  label: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text, marginTop: 24, marginBottom: 10 },
+  required: { color: T.main },
+  note: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  guide: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute, marginTop: 8 },
+  image: { borderRadius: 20, overflow: 'hidden', backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
   imageEmpty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  imageEmptyText: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  imageChange: { position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 14, backgroundColor: 'rgba(3,20,40,0.75)' },
-  imageChangeText: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: Colors.brand.white },
+  imageEmptyText: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  imageChange: { position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 14, height: 32, justifyContent: 'center', borderRadius: 16, backgroundColor: 'rgba(5,8,12,0.7)', borderWidth: 1, borderColor: T.glassBorder },
+  imageChangeText: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: T.text },
   field: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8,
-    paddingHorizontal: 14, paddingVertical: 14, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    paddingHorizontal: 20, height: 52, borderRadius: 26,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
   },
-  fieldText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white },
-  placeholder: { color: 'rgba(255,255,255,0.35)' },
+  fieldText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text },
+  placeholder: { color: T.placeholder },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   half: { flex: 1 },
-  tilde: { fontFamily: 'SUIT-Regular', fontSize: 16, color: 'rgba(255,255,255,0.5)' },
+  tilde: { fontFamily: 'SUIT-Regular', fontSize: 16, color: T.textMute },
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
-  error: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#FF6B6B', marginTop: 12 },
-  delete: { marginTop: 32, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.22)' },
-  deleteText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#FF8A7A' },
+  error: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.warnText, marginTop: 12 },
+  delete: { marginTop: 32, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: T.warnSoft, borderWidth: 1, borderColor: T.warnBorder },
+  deleteText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.warnText },
 });

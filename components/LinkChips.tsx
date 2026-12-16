@@ -5,6 +5,8 @@ import Colors from '@/constants/Colors';
 import LinkIcon from '@/components/LinkIcon';
 import LinksPopup from '@/components/LinksPopup';
 
+const T = Colors.tide;
+
 // 프로필 링크 칩에 바로 보이는 개수 (2026-11-08): 3개부터는 '더보기' 칩 → 팝업에 전부
 export const VISIBLE_LINKS = 2;
 
@@ -24,7 +26,7 @@ export default function LinkChips({ links }: { links: { name: string; url: strin
           accessibilityRole="link"
           accessibilityLabel={`${link.name} 열기`}
           onPress={() => open(link.url)}
-          style={({ pressed }) => [styles.chip, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.chip, pressed && { backgroundColor: T.glassPressed }]}
         >
           <LinkIcon url={link.url} />
           <Text style={styles.text} numberOfLines={1}>{link.name}</Text>
@@ -35,9 +37,9 @@ export default function LinkChips({ links }: { links: { name: string; url: strin
           accessibilityRole="button"
           accessibilityLabel={`링크 ${links.length}개 모두 보기`}
           onPress={() => setShowAll(true)}
-          style={({ pressed }) => [styles.chip, pressed && { opacity: 0.6 }]}
+          style={({ pressed }) => [styles.chip, pressed && { backgroundColor: T.glassPressed }]}
         >
-          <Ionicons name="ellipsis-horizontal" size={15} color={Colors.brand.white} />
+          <Ionicons name="ellipsis-horizontal" size={15} color={T.text} />
           <Text style={styles.text}>더보기</Text>
         </Pressable>
       ) : null}
@@ -50,8 +52,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 20 },
   chip: {
     flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%',
-    paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)',
+    height: 38, paddingHorizontal: 16, borderRadius: 19,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
-  text: { flexShrink: 1, fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white },
+  text: { flexShrink: 1, fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
 });

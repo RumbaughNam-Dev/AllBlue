@@ -6,10 +6,11 @@ import GlassCircle from '@/components/GlassCircle';
 import GlassChip from '@/components/GlassChip';
 import ProfileAvatar from '@/components/ProfileAvatar';
 import StripBackSlot from '@/components/StripBackSlot';
-import { LiquidGlassView } from '@/utils/liquidGlass';
 import { useAppRouter, useIsPaneRoot } from '@/features/split/SplitPane';
 import type { CommunityAuthor, CommunityBoard } from '@/services/api';
 import { useUserGrade } from '@/features/grade/store';
+
+const T = Colors.tide;
 import GradePill from '@/features/grade/GradePill';
 
 export const BOARD_NAME: Record<CommunityBoard | 'GREETING', string> = {
@@ -58,7 +59,7 @@ export function CommunityHeader({ title, left, right, onBack }: { title: string;
         {paneRoot ? (left ? null : <View style={styles.headerBack} />) : (
           <StripBackSlot size={44} collapse={!!left}>
             <Pressable accessibilityLabel="뒤로가기" onPress={onBack ?? (() => router.back())} style={styles.headerBack} hitSlop={8}>
-              <GlassCircle><Ionicons name="chevron-back" size={LiquidGlassView ? 20 : 26} color="white" /></GlassCircle>
+              <GlassCircle size={40} fallbackStyle={styles.headerCircle}><Ionicons name="chevron-back" size={20} color="white" /></GlassCircle>
             </Pressable>
           </StripBackSlot>
         )}
@@ -70,18 +71,28 @@ export function CommunityHeader({ title, left, right, onBack }: { title: string;
   );
 }
 
-export function HeaderButton({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+// electric: 보조 행동(글쓰기 등) → 일렉트릭 원
+export function HeaderButton({ icon, label, onPress, electric }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; electric?: boolean }) {
+  if (electric) {
+    return (
+      <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8}
+        style={({ pressed }) => [styles.headerCircle, styles.headerCircleElectric, pressed && { backgroundColor: T.electricPressed }]}>
+        <Ionicons name={icon} size={20} color={T.onElectric} />
+      </Pressable>
+    );
+  }
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={8} style={({ pressed }) => pressed && { opacity: 0.6 }}>
-      <GlassCircle><Ionicons name={icon} size={20} color="white" /></GlassCircle>
+      <GlassCircle size={40} fallbackStyle={styles.headerCircle}><Ionicons name={icon} size={20} color="white" /></GlassCircle>
     </Pressable>
   );
 }
 
 export function TextHeaderButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} hitSlop={8} style={({ pressed }) => (pressed || disabled) && { opacity: 0.5 }}>
-      {disabled ? <ActivityIndicator color={Colors.brand.accent} /> : <Text style={styles.headerAction}>{label}</Text>}
+    <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled} hitSlop={8}
+      style={({ pressed }) => [styles.headerActionPill, pressed && { backgroundColor: T.mainPressed }]}>
+      {disabled ? <ActivityIndicator size="small" color={T.onMain} /> : <Text style={styles.headerAction}>{label}</Text>}
     </Pressable>
   );
 }
@@ -89,10 +100,10 @@ export function TextHeaderButton({ label, onPress, disabled }: { label: string; 
 export function ActionChip({ icon, label, onPress, active }: { icon?: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void; active?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>
-      <GlassChip fallbackStyle={[styles.chipFallback, active && styles.chipActive]}>
+      <GlassChip active={active} fallbackStyle={[styles.chipFallback, active && styles.chipActive]}>
         <View style={styles.chipContent}>
-          {icon && <Ionicons name={icon} size={15} color={Colors.brand.white} />}
-          <Text style={styles.chipText}>{label}</Text>
+          {icon && <Ionicons name={icon} size={15} color={active ? T.onMain : T.text} />}
+          <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
         </View>
       </GlassChip>
     </Pressable>
@@ -125,7 +136,7 @@ export function LikeButton({ liked, count, onPress, small }: { liked: boolean; c
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={liked ? '좋아요 취소' : '좋아요'} accessibilityState={{ selected: liked }}
       onPress={onPress} hitSlop={10} style={({ pressed }) => [styles.like, pressed && { opacity: 0.6 }]}>
-      <Ionicons name={liked ? 'heart' : 'heart-outline'} size={small ? 14 : 20} color={liked ? '#FF6B8A' : 'rgba(255,255,255,0.7)'} />
+      <Ionicons name={liked ? 'heart' : 'heart-outline'} size={small ? 14 : 20} color={liked ? T.warnText : T.textSub} />
       <Text style={[small ? styles.metaStrong : styles.likeText]}>{small ? count : `좋아요 ${count}`}</Text>
     </Pressable>
   );
@@ -134,10 +145,10 @@ export function LikeButton({ liked, count, onPress, small }: { liked: boolean; c
 export function Counts({ likeCount, commentCount, showComments = true }: { likeCount: number; commentCount: number; showComments?: boolean }) {
   return (
     <View style={styles.counts}>
-      <Ionicons name="heart-outline" size={12} color="rgba(255,255,255,0.5)" />
+      <Ionicons name="heart-outline" size={12} color={T.textMute} />
       <Text style={styles.meta}>{likeCount}</Text>
       {showComments && <>
-        <Ionicons name="chatbubble-outline" size={12} color="rgba(255,255,255,0.5)" style={{ marginLeft: 6 }} />
+        <Ionicons name="chatbubble-outline" size={12} color={T.textMute} style={{ marginLeft: 6 }} />
         <Text style={styles.meta}>{commentCount}</Text>
       </>}
     </View>
@@ -145,7 +156,7 @@ export function Counts({ likeCount, commentCount, showComments = true }: { likeC
 }
 
 export function CenterMessage({ message, onRetry, loading }: { message?: string; onRetry?: () => void; loading?: boolean }) {
-  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>;
+  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>;
   return (
     <Pressable disabled={!onRetry} onPress={onRetry} style={styles.center}>
       <Text style={styles.emptyText}>{message}</Text>
@@ -155,42 +166,52 @@ export function CenterMessage({ message, onRetry, loading }: { message?: string;
 }
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
   header: { height: 56, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
   headerSide: { width: 84, height: 44, justifyContent: 'center' },
   headerRight: { alignItems: 'flex-end' },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   headerBack: { width: 44, height: 44, justifyContent: 'center' },
-  headerTitle: { flex: 1, textAlign: 'center', fontFamily: 'SUIT-SemiBold', fontSize: 18, color: 'white' },
-  headerAction: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.accent },
-  chipFallback: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.12)' },
-  chipActive: { backgroundColor: Colors.brand.accent },
+  // 뒤로가기 · 머리 아이콘 원 (리퀴드 글래스가 없을 때)
+  headerCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center' },
+  headerCircleElectric: { backgroundColor: T.electric, borderColor: T.electric },
+  headerTitle: { flex: 1, textAlign: 'center', fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  // 머리 오른쪽 '등록' · '저장': 화면의 핵심 행동 → 작은 메인 캡슐
+  headerActionPill: { height: 34, minWidth: 58, paddingHorizontal: 16, borderRadius: 17, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  headerAction: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.onMain },
+  chipFallback: { height: 34, paddingHorizontal: 14, borderRadius: 17, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, justifyContent: 'center' },
+  chipActive: { backgroundColor: T.main, borderColor: T.main },
   chipContent: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  chipText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.white },
+  chipText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.text },
+  chipTextActive: { color: T.onMain },
   authorLine: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   authorNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  authorName: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white', flexShrink: 1 },
-  instructorTag: { fontFamily: 'SUIT-SemiBold', fontSize: 11, color: Colors.brand.accent },
-  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)' },
-  metaStrong: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.7)' },
+  authorName: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text, flexShrink: 1 },
+  instructorTag: { fontFamily: 'SUIT-Bold', fontSize: 11, color: T.main },
+  meta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  metaStrong: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: T.textSub },
   like: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  likeText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
+  likeText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
   counts: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 8 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.45)', textAlign: 'center' },
-  retry: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.35)' },
-  card: { backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 14 },
-  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'white' },
-  label: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: '#A8BFD6', marginBottom: 8 },
-  error: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#FF6B4A', marginTop: 6 },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute, textAlign: 'center' },
+  retry: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textFaint },
+  // 글래스 목록 카드 (행 카드 radius 18)
+  card: { backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18 },
+  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  label: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.textSub, marginBottom: 8 },
+  error: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.warnText, marginTop: 6 },
+  // 한 줄 입력: 높이 52 캡슐 (여러 줄은 화면에서 radius 20으로 덮어씀)
   input: {
-    backgroundColor: '#20558B', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)', borderRadius: 14, color: 'white',
-    paddingHorizontal: 16, paddingVertical: 12, fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, borderRadius: 26, color: T.text, minHeight: 52,
+    paddingHorizontal: 20, paddingVertical: 14, fontFamily: 'SUIT-Regular', fontSize: 16, lineHeight: 22,
   },
-  inputError: { borderColor: '#FF6B4A' },
-  primaryButton: { minHeight: 50, borderRadius: 14, backgroundColor: Colors.brand.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  primaryButtonText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#032A36' },
-  secondaryButton: { minHeight: 50, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
-  secondaryButtonText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
-  tag: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.accent },
+  inputError: { borderColor: T.warn },
+  primaryButton: { minHeight: 54, borderRadius: 27, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  primaryButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.onMain },
+  secondaryButton: { minHeight: 54, borderRadius: 27, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  secondaryButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
+  warnButton: { minHeight: 54, borderRadius: 27, backgroundColor: T.warnSoft, borderWidth: 1, borderColor: T.warnBorder, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  warnButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.warnText },
+  tag: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.electricText },
 });

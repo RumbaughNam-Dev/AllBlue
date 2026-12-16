@@ -16,6 +16,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import GlassCircle from '@/components/GlassCircle';
 import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+
+const T = Colors.tide;
 
 type Section = {
   group: AchievementRequirement;
@@ -188,7 +191,7 @@ export default function AchievementScreen() {
               </Text>
             </View>
           </View>
-          <Text style={[styles.expandArrow, isExpanded && styles.expandArrowOpen]}>▼</Text>
+          <Ionicons name="chevron-down" size={16} color={T.textMute} style={[styles.expandArrow, isExpanded && styles.expandArrowOpen]} />
         </Pressable>
 
         {isExpanded && (
@@ -236,7 +239,7 @@ export default function AchievementScreen() {
     if (debriefingLoading && debriefingPage > 1) {
       return (
         <View style={styles.loadMoreArea}>
-          <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+          <ActivityIndicator size="small" color={T.textSub} />
         </View>
       );
     }
@@ -249,12 +252,12 @@ export default function AchievementScreen() {
 
       <View style={styles.header}>
         {isModal ? (
-          <View style={{ width: 36 }} />
+          <View style={{ width: 40 }} />
         ) : (
-          <StripBackSlot size={36}>
+          <StripBackSlot size={40}>
             <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-              <GlassCircle fallbackStyle={styles.backCircle}>
-                <Text style={styles.backArrow}>{'<'}</Text>
+              <GlassCircle size={40}>
+                <Ionicons name="chevron-back" size={20} color={T.text} />
               </GlassCircle>
             </Pressable>
           </StripBackSlot>
@@ -265,11 +268,11 @@ export default function AchievementScreen() {
         </View>
         {isModal ? (
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.closeButton, glassClear, pressed && { opacity: 0.6 }]}>
-            <GlassBackground radius={18} interactive />
-            <Text style={styles.closeX}>✕</Text>
+            <GlassBackground radius={20} interactive />
+            <Ionicons name="close" size={20} color={T.text} />
           </Pressable>
         ) : (
-          <View style={{ width: 36 }} />
+          <View style={{ width: 40 }} />
         )}
       </View>
 
@@ -332,58 +335,54 @@ export default function AchievementScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  closeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
-  closeX: { fontSize: 20, color: Colors.brand.white },
+  backButton: { width: 40, height: 40 },
+  closeButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center' },
   headerCenter: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   emptyArea: { alignItems: 'center', justifyContent: 'center', paddingTop: 40 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.35)' },
-  mainContent: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute },
+  mainContent: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
   licenseSectionHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 12,
   },
   licenseSectionTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text,
   },
   segmentWrap: {
-    flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 8, overflow: 'hidden',
+    flexDirection: 'row', backgroundColor: T.glass,
+    borderWidth: 1, borderColor: T.glassBorder,
+    borderRadius: 17, padding: 3, overflow: 'hidden',
   },
   segmentItem: {
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 8,
+    paddingHorizontal: 12, height: 26, justifyContent: 'center',
+    borderRadius: 13,
   },
   segmentItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.main,
   },
   segmentText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Bold', fontSize: 12, color: T.textSub,
   },
   segmentTextActive: {
-    color: Colors.brand.white,
+    color: T.onMain,
   },
   licenseSection: { marginBottom: 8 },
-  expandedContainer: { flex: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 16 },
+  expandedContainer: { flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
 
   // License card
   licenseCard: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12,
-    marginBottom: 12,
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    borderRadius: 20,
+    marginBottom: 10,
     overflow: 'hidden',
   },
   licenseCardExpanded: {
@@ -392,35 +391,35 @@ const styles = StyleSheet.create({
   },
   licenseHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingHorizontal: 16, paddingVertical: 14,
+    paddingHorizontal: 18, paddingVertical: 16,
   },
   licenseHeaderLeft: {
     flexDirection: 'row', alignItems: 'center', flex: 1, gap: 10,
   },
   licenseName: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text,
     flexShrink: 1,
   },
   statusBadge: {
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
+    paddingHorizontal: 9, height: 22, justifyContent: 'center', borderRadius: 11,
   },
   statusCompleted: {
-    backgroundColor: 'rgba(52,199,89,0.15)',
+    backgroundColor: T.mainSoft,
   },
   statusInProgress: {
-    backgroundColor: 'rgba(235,160,60,0.15)',
+    backgroundColor: T.electricSoft,
   },
   statusText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11,
+    fontFamily: 'SUIT-Bold', fontSize: 11,
   },
   statusTextCompleted: {
-    color: Colors.brand.success,
+    color: T.main,
   },
   statusTextInProgress: {
-    color: Colors.brand.warning,
+    color: T.electricText,
   },
   expandArrow: {
-    fontSize: 12, color: 'rgba(255,255,255,0.4)', marginLeft: 8,
+    marginLeft: 8,
   },
   expandArrowOpen: {
     transform: [{ rotate: '180deg' }],
@@ -428,17 +427,17 @@ const styles = StyleSheet.create({
 
   // License body (expanded)
   licenseBody: {
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)',
+    borderTopWidth: 1, borderTopColor: T.divider,
   },
   licenseBodyContent: {
-    paddingHorizontal: 16, paddingBottom: 16,
+    paddingHorizontal: 18, paddingBottom: 18,
   },
   groupRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 10, marginTop: 4,
   },
   groupName: {
-    fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, flex: 1,
+    fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text, flex: 1,
   },
   groupedItem: { paddingLeft: 28 },
   skillRow: {
@@ -446,7 +445,7 @@ const styles = StyleSheet.create({
     paddingVertical: 7, paddingLeft: 16,
   },
   skillName: {
-    fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.75)', flex: 1,
+    fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, flex: 1,
   },
   measureRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
@@ -454,49 +453,49 @@ const styles = StyleSheet.create({
   },
   measureInfo: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   measureLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub,
   },
-  completedText: { color: 'rgba(255,255,255,0.35)', textDecorationLine: 'line-through' },
+  completedText: { color: T.textMute, textDecorationLine: 'line-through' },
   measureValue: {
-    fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.4)',
+    fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute,
   },
   checkCircle: {
     width: 22, height: 22, borderRadius: 11,
     alignItems: 'center', justifyContent: 'center', marginLeft: 10,
   },
-  checkDone: { backgroundColor: Colors.brand.success },
-  checkUndone: { backgroundColor: 'rgba(255,255,255,0.15)' },
+  checkDone: { backgroundColor: T.main },
+  checkUndone: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
   checkMark: { fontSize: 12, fontWeight: 'bold' },
-  checkMarkDone: { color: '#FFFFFF' },
-  checkMarkUndone: { color: 'rgba(255,255,255,0.3)' },
+  checkMarkDone: { color: T.onMain },
+  checkMarkUndone: { color: T.textFaint },
 
   // Debriefing
   debriefingSectionTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white,
-    marginTop: 20, marginBottom: 12,
+    fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text,
+    marginTop: 24, marginBottom: 12,
   },
   debriefingCard: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12, padding: 16, marginBottom: 10,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+    borderRadius: 20, padding: 16, marginBottom: 10,
   },
   debriefingTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text,
     marginBottom: 6,
   },
   debriefingMeta: {
-    fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)',
+    fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute,
     marginBottom: 10,
   },
   debriefingContent: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.7)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textSub,
     lineHeight: 20,
   },
   debriefingEmpty: {
-    fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.25)',
+    fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textFaint,
     fontStyle: 'italic',
   },
   debriefingEmptyList: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.3)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute,
     textAlign: 'center', paddingTop: 20,
   },
   loadMoreArea: {

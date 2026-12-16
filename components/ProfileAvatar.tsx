@@ -6,6 +6,8 @@ import { useUserGrade } from '@/features/grade/store';
 import { gradeColor } from '@/features/grade/grade';
 import GradePill from '@/features/grade/GradePill';
 
+const T = Colors.tide;
+
 type Props = {
   profileImage?: string | null;
   nickname?: string | null;
@@ -41,17 +43,17 @@ export default function ProfileAvatar({ profileImage, nickname, level, count, sh
 }
 
 const styles = StyleSheet.create({
-  frame: { width: 40, height: 40, flexShrink: 0, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.25)', borderRadius: 20, padding: 1 },
+  frame: { width: 40, height: 40, flexShrink: 0, borderWidth: 1.5, borderColor: T.glassBorder, borderRadius: 20, padding: 1 },
   image: { width: 35, height: 35, borderRadius: 17.5 },
   imageInRing: { width: 34, height: 34, borderRadius: 17 },
-  placeholder: { backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  badge: { position: 'absolute', bottom: -3, right: -3, borderWidth: 1.5, borderColor: Colors.brand.primary, borderRadius: 10 },
+  placeholder: { backgroundColor: T.cardStrong, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
+  badge: { position: 'absolute', bottom: -3, right: -3, borderWidth: 1.5, borderColor: T.bg, borderRadius: 10 },
   grade: { position: 'absolute', top: -7, right: -12 },
   // 관리자 건수는 오른쪽 아래 (오른쪽 위는 활동 등급 레벨, 툴바엔 자격증 배지가 없음)
   count: {
     position: 'absolute', bottom: -5, right: -7, minWidth: 18, height: 18, paddingHorizontal: 4, borderRadius: 9,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: '#E53935', borderWidth: 1.5, borderColor: Colors.brand.primary,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: T.warn, borderWidth: 1.5, borderColor: T.bg,
   },
-  countText: { fontFamily: 'SUIT-Bold', fontSize: 10, color: Colors.brand.white },
+  countText: { fontFamily: 'SUIT-Bold', fontSize: 10, color: T.text },
 });

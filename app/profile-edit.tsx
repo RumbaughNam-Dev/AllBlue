@@ -21,6 +21,10 @@ import BottomSheet from '@/components/BottomSheet';
 import type { TextInputInstance } from 'react-native';
 import GlassCircle from '@/components/GlassCircle';
 import ProfileLinksEditor from '@/components/ProfileLinksEditor';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
+
+const T = Colors.tide;
 
 export default function ProfileEditScreen() {
   const insets = useSafeAreaInsets();
@@ -224,17 +228,9 @@ export default function ProfileEditScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <Pressable onPress={cancel} style={({ pressed }) => [pressed && { opacity: 0.6 }]}>
-          <Text style={styles.headerCancel}>취소</Text>
-        </Pressable>
+        <TideButton label="취소" variant="glass" size="sm" onPress={cancel} />
         <Text style={styles.headerTitle}>프로필 편집</Text>
-        <Pressable onPress={handleSave} disabled={saving} style={({ pressed }) => [pressed && { opacity: 0.6 }]}>
-          {saving ? (
-            <ActivityIndicator size="small" color={Colors.brand.white} />
-          ) : (
-            <Text style={styles.headerSave}>저장</Text>
-          )}
-        </Pressable>
+        <TideButton label="저장" variant="main" size="sm" onPress={handleSave} busy={saving} style={styles.headerSaveButton} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -255,7 +251,7 @@ export default function ProfileEditScreen() {
             </Pressable>
             <Pressable onPress={pickImage} disabled={pickingImage} style={({ pressed }) => [pressed && { opacity: 0.6 }]}>
               {pickingImage ? (
-                <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" style={{ paddingVertical: 2 }} />
+                <ActivityIndicator size="small" color={T.textSub} style={{ paddingVertical: 2 }} />
               ) : (
                 <Text style={styles.changePhotoText}>사진 변경</Text>
               )}
@@ -269,7 +265,7 @@ export default function ProfileEditScreen() {
             value={nicknameTxt}
             onChangeText={setNicknameTxt}
             placeholder="닉네임을 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
           />
 
           {/* Name */}
@@ -279,7 +275,7 @@ export default function ProfileEditScreen() {
             value={nameTxt}
             onChangeText={setNameTxt}
             placeholder="실명을 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
           />
 
           {/* Organization - 강사만 */}
@@ -296,7 +292,7 @@ export default function ProfileEditScreen() {
                       {selectedOrg.name}{selectedOrg.status === 'pending' ? ' (등록요청)' : selectedOrg.membershipStatus === 'pending' ? ' (소속 등록 요청중)' : ''}
                     </Text>
                     <Pressable onPress={() => setSelectedOrg(null)} style={styles.orgClearButton}>
-                      <Text style={styles.orgClearText}>✕</Text>
+                      <Ionicons name="close" size={16} color={T.textMute} />
                     </Pressable>
                   </View>
                 ) : (
@@ -313,7 +309,7 @@ export default function ProfileEditScreen() {
             value={description}
             onChangeText={setDescription}
             placeholder="자기소개를 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
             multiline
             numberOfLines={3}
           />
@@ -333,7 +329,7 @@ export default function ProfileEditScreen() {
                 value={shoesSize}
                 onChangeText={setShoesSize}
                 placeholder="280"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={T.placeholder}
                 keyboardType="number-pad"
               />
             </View>
@@ -344,7 +340,7 @@ export default function ProfileEditScreen() {
                 value={finSize}
                 onChangeText={setFinSize}
                 placeholder="43-44"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={T.placeholder}
                 keyboardType="default"
               />
             </View>
@@ -360,7 +356,7 @@ export default function ProfileEditScreen() {
                 value={staMin}
                 onChangeText={(t) => setStaMin(t.replace(/\D/g, '').slice(0, 2))}
                 placeholder="분"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={T.placeholder}
                 keyboardType="number-pad"
                 maxLength={2}
               />
@@ -370,7 +366,7 @@ export default function ProfileEditScreen() {
                 value={staSec}
                 onChangeText={(t) => setStaSec(t.replace(/\D/g, '').slice(0, 2))}
                 placeholder="초"
-                placeholderTextColor="rgba(255,255,255,0.25)"
+                placeholderTextColor={T.placeholder}
                 keyboardType="number-pad"
                 maxLength={2}
               />
@@ -379,15 +375,15 @@ export default function ProfileEditScreen() {
           <View style={styles.rowInputs}>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>DYNB (m)</Text>
-              <TextInput style={styles.input} value={dynb} onChangeText={setDynb} placeholder="90" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={dynb} onChangeText={setDynb} placeholder="90" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>DYN (m)</Text>
-              <TextInput style={styles.input} value={dyn} onChangeText={setDyn} placeholder="--" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={dyn} onChangeText={setDyn} placeholder="--" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>DNF (m)</Text>
-              <TextInput style={styles.input} value={dnf} onChangeText={setDnf} placeholder="50" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={dnf} onChangeText={setDnf} placeholder="50" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
           </View>
 
@@ -395,20 +391,20 @@ export default function ProfileEditScreen() {
           <Text style={styles.sectionLabel}>수심 기록</Text>
           <View style={styles.inputGroup}>
             <Text style={styles.inputLabel}>FIM (m)</Text>
-            <TextInput style={styles.input} value={fim} onChangeText={setFim} placeholder="41.7" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+            <TextInput style={styles.input} value={fim} onChangeText={setFim} placeholder="41.7" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
           </View>
           <View style={styles.rowInputs}>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>CWTB (m)</Text>
-              <TextInput style={styles.input} value={cwtb} onChangeText={setCwtb} placeholder="42" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={cwtb} onChangeText={setCwtb} placeholder="42" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>CWT (m)</Text>
-              <TextInput style={styles.input} value={cwt} onChangeText={setCwt} placeholder="--" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={cwt} onChangeText={setCwt} placeholder="--" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
             <View style={styles.thirdInput}>
               <Text style={styles.inputLabel}>CNF (m)</Text>
-              <TextInput style={styles.input} value={cnf} onChangeText={setCnf} placeholder="20" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="decimal-pad" />
+              <TextInput style={styles.input} value={cnf} onChangeText={setCnf} placeholder="20" placeholderTextColor={T.placeholder} keyboardType="decimal-pad" />
             </View>
           </View>
 
@@ -425,8 +421,8 @@ export default function ProfileEditScreen() {
             <View style={styles.orgModalHeader}>
               <Text style={styles.orgModalTitle}>소속단체 선택</Text>
               <Pressable onPress={closeOrgPicker}>
-                <GlassCircle size={32}>
-                  <Text style={styles.orgModalClose}>✕</Text>
+                <GlassCircle size={36} fallbackStyle={styles.glassCircleFallback}>
+                  <Ionicons name="close" size={18} color={T.text} />
                 </GlassCircle>
               </Pressable>
             </View>
@@ -436,13 +432,13 @@ export default function ProfileEditScreen() {
               value={orgSearchQuery}
               onChangeText={setOrgSearchQuery}
               placeholder="단체명으로 검색"
-              placeholderTextColor="rgba(255,255,255,0.25)"
+              placeholderTextColor={T.placeholder}
             />
             <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled">
-              {orgSearchError && <Text style={{ color: 'white', padding: 16 }}>검색 결과를 불러오지 못했습니다. 다시 검색해주세요.</Text>}
+              {orgSearchError && <Text style={{ color: T.textSub, padding: 16 }}>검색 결과를 불러오지 못했습니다. 다시 검색해주세요.</Text>}
               {orgSearching && (
                 <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                  <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+                  <ActivityIndicator size="small" color={T.textSub} />
                 </View>
               )}
               {orgSearchResults.map((org) => (
@@ -469,7 +465,7 @@ export default function ProfileEditScreen() {
                   }}
                 >
                   <Text style={styles.orgRegisterText}>단체 등록요청</Text>
-                  <Text style={styles.orgRegisterArrow}>{'>'}</Text>
+                  <Ionicons name="chevron-forward" size={16} color={T.textMute} />
                 </Pressable>
               )}
             </ScrollView>
@@ -484,7 +480,7 @@ export default function ProfileEditScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
   },
   loadingArea: {
     flex: 1,
@@ -495,26 +491,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    height: 48,
+    height: 56,
     paddingHorizontal: 20,
-  },
-  headerCancel: {
-    fontFamily: 'SUIT-Regular',
-    fontSize: 16,
-    color: 'rgba(255,255,255,0.6)',
   },
   headerTitle: {
     fontFamily: 'SUIT-Bold',
     fontSize: 18,
-    color: Colors.brand.white,
+    color: T.text,
   },
-  headerSave: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 16,
-    color: '#00E5FF',
-  },
+  headerSaveButton: { minWidth: 64 },
   scrollContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingBottom: 40,
   },
   avatarSection: {
@@ -523,7 +510,7 @@ const styles = StyleSheet.create({
   },
   avatarWrap: {
     borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.25)',
+    borderColor: T.glassBorder,
     borderRadius: 46,
     padding: 2,
     marginBottom: 12,
@@ -537,33 +524,33 @@ const styles = StyleSheet.create({
     width: 84,
     height: 84,
     borderRadius: 42,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.cardStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 34,
-    color: Colors.brand.white,
+    color: T.text,
   },
   changePhotoText: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 14,
-    color: '#00E5FF',
+    color: T.main,
   },
-  optional: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  linkGuide: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: -4, marginBottom: 10 },
+  optional: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  linkGuide: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: -4, marginBottom: 10 },
   sectionLabel: {
     fontFamily: 'SUIT-Bold',
-    fontSize: 15,
-    color: Colors.brand.white,
-    marginTop: 24,
+    fontSize: 17,
+    color: T.text,
+    marginTop: 28,
     marginBottom: 12,
   },
   optionalHint: {
     fontFamily: 'SUIT-Regular',
     fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
+    color: T.textMute,
   },
   inputGroup: {
     marginBottom: 12,
@@ -571,27 +558,32 @@ const styles = StyleSheet.create({
   inputLabel: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 12,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textMute,
     marginBottom: 6,
+    marginLeft: 4,
   },
   input: {
     fontFamily: 'SUIT-Regular',
     fontSize: 16,
-    color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    color: T.text,
+    backgroundColor: T.input,
+    height: 52,
+    borderRadius: 26,
+    paddingHorizontal: 18,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: T.inputBorder,
   },
   inputMultiline: {
-    minHeight: 80,
+    height: undefined,
+    minHeight: 96,
+    borderRadius: 20,
+    paddingTop: 14,
+    paddingBottom: 14,
     textAlignVertical: 'top',
   },
   rowInputs: {
     flexDirection: 'row',
-    gap: 12,
+    gap: 10,
     marginBottom: 12,
   },
   halfInput: {
@@ -612,52 +604,51 @@ const styles = StyleSheet.create({
   staColon: {
     fontFamily: 'SUIT-Bold',
     fontSize: 20,
-    color: Colors.brand.white,
+    color: T.textSub,
   },
   // Organization styles
   orgPickerButton: {
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: T.input, borderRadius: 26, height: 52, justifyContent: 'center',
+    paddingHorizontal: 18,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
   orgSelectedRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
   },
   orgSelectedText: {
-    fontFamily: 'SUIT-Regular', fontSize: 16, color: Colors.brand.white, flex: 1,
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text, flex: 1,
   },
   orgClearButton: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
-  orgClearText: { fontSize: 14, color: 'rgba(255,255,255,0.5)' },
   orgPlaceholder: {
-    fontFamily: 'SUIT-Regular', fontSize: 16, color: 'rgba(255,255,255,0.25)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.placeholder,
   },
   orgModalWrap: {
     flex: 1, justifyContent: 'flex-end',
   },
   orgModalContent: {
-    backgroundColor: Colors.brand.primary, borderTopLeftRadius: 20, borderTopRightRadius: 20,
-    paddingTop: 16, paddingHorizontal: 24, minHeight: 300, maxHeight: '70%',
+    backgroundColor: T.sheet, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderWidth: 1, borderBottomWidth: 0, borderColor: T.cardBorder,
+    paddingTop: 20, paddingHorizontal: 24, minHeight: 300, maxHeight: '70%',
   },
   orgModalHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16,
   },
-  orgModalTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
-  orgModalClose: { fontSize: 18, color: 'rgba(255,255,255,0.6)' },
+  orgModalTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  glassCircleFallback: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
   orgSearchInput: {
-    fontFamily: 'SUIT-Regular', fontSize: 16, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 12,
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, borderRadius: 26, height: 52,
+    paddingHorizontal: 18,
+    borderWidth: 1, borderColor: T.inputBorder, marginBottom: 12,
   },
   orgSearchItem: {
     paddingHorizontal: 4, paddingVertical: 14,
-    borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomWidth: 1, borderBottomColor: T.divider,
   },
-  orgSearchName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
+  orgSearchName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
   orgRegisterEntry: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     paddingVertical: 14, paddingHorizontal: 4, marginTop: 4,
   },
-  orgRegisterText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.warning },
-  orgRegisterArrow: { fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.warning },
+  orgRegisterText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.electricText },
 });

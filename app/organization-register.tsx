@@ -11,11 +11,11 @@ import Colors from '@/constants/Colors';
 import { api } from '@/services/api';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 export default function OrganizationRegisterScreen() {
   const insets = useSafeAreaInsets();
@@ -82,15 +82,15 @@ export default function OrganizationRegisterScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>단체 등록요청</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -99,7 +99,7 @@ export default function OrganizationRegisterScreen() {
           <Text style={styles.label}>단체 로고</Text>
           <Pressable onPress={pickLogo} disabled={pickingLogo} style={({ pressed }) => [styles.logoBox, pressed && { opacity: 0.7 }]}>
             {pickingLogo ? (
-              <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+              <ActivityIndicator size="small" color={T.textSub} />
             ) : logoUri ? (
               <Image source={{ uri: logoUri }} style={styles.logoImage} />
             ) : (
@@ -114,7 +114,7 @@ export default function OrganizationRegisterScreen() {
             value={name}
             onChangeText={setName}
             placeholder="단체명을 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
           />
 
           {/* Phone */}
@@ -124,7 +124,7 @@ export default function OrganizationRegisterScreen() {
             value={phone}
             onChangeText={(t) => setPhone(formatPhone(t))}
             placeholder="010-0000-0000"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
             keyboardType="phone-pad"
             maxLength={13}
           />
@@ -136,23 +136,12 @@ export default function OrganizationRegisterScreen() {
             value={address}
             onChangeText={setAddress}
             placeholder="주소를 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
           />
         </ScrollView>
 
         <View style={styles.bottomArea}>
-          <Pressable
-            style={({ pressed }) => [styles.submitButton, glassClear, pressed && { opacity: 0.85 }]}
-            onPress={handleSubmit}
-            disabled={saving}
-          >
-            <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-            {saving ? (
-              <ActivityIndicator color={Colors.brand.primary} />
-            ) : (
-              <Text style={styles.submitText}>등록요청</Text>
-            )}
-          </Pressable>
+          <TideButton label="등록요청" variant="main" onPress={handleSubmit} busy={saving} />
         </View>
       </KeyboardAvoidingView>
       <UploadProgressPopup {...uploads.popup} />
@@ -161,44 +150,33 @@ export default function OrganizationRegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
-  scrollContent: { paddingHorizontal: 24, paddingBottom: 20 },
+  backButton: { width: 40, height: 40 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  scrollContent: { paddingHorizontal: 20, paddingBottom: 20 },
   label: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white,
-    marginTop: 20, marginBottom: 8,
+    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.text,
+    marginTop: 24, marginBottom: 8, marginLeft: 4,
   },
   input: {
-    fontFamily: 'SUIT-Regular', fontSize: 16, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, height: 52, borderRadius: 26,
+    paddingHorizontal: 18,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
   logoBox: {
-    width: 80, height: 80, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    width: 80, height: 80, borderRadius: 22,
+    backgroundColor: T.input,
+    borderWidth: 1, borderColor: T.inputBorder,
     alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
   },
   logoImage: { width: 80, height: 80 },
   logoPlaceholder: {
-    fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.3)',
+    fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute,
   },
-  bottomArea: { paddingHorizontal: 24, paddingVertical: 12 },
-  submitButton: {
-    height: 54, borderRadius: 14, backgroundColor: Colors.brand.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  bottomArea: { paddingHorizontal: 20, paddingVertical: 12 },
 });

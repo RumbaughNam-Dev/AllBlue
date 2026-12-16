@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import Spinner from '@/components/Spinner';
 
+const T = Colors.tide;
+
 const YEAR_RANGE_START = 2020;
 const YEAR_RANGE_END = 2035;
 
@@ -123,14 +125,15 @@ const styles = StyleSheet.create({
     height: HEADER_HEIGHT,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: T.divider,
   },
   sectionHeaderText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 22,
-    color: Colors.brand.white,
+    color: T.text,
+    letterSpacing: -0.3,
   },
   monthRow: {
     flexDirection: 'row',
@@ -141,21 +144,22 @@ const styles = StyleSheet.create({
     height: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
+    borderRadius: 26,
   },
   monthCellSelected: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.main,
   },
   monthText: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 17,
-    color: 'rgba(255,255,255,0.6)',
+    color: T.textSub,
   },
   monthTextSelected: {
     fontFamily: 'SUIT-Bold',
-    color: Colors.brand.white,
+    color: T.onMain,
   },
   monthTextToday: {
-    color: '#00E5FF',
+    fontFamily: 'SUIT-Bold',
+    color: T.main,
   },
 });

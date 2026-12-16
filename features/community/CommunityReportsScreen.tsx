@@ -4,8 +4,10 @@ import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppRouter } from '@/features/split/SplitPane';
 import { api, type CommunityReportItem } from '@/services/api';
+import Colors from '@/constants/Colors';
 import { BOARD_NAME, CenterMessage, CommunityHeader, reportReasonLabel, styles as ui, timeAgo } from './ui';
 
+const T = Colors.tide;
 const TARGET_NAME = { POST: '글', COMMENT: '댓글', GREETING: '출석인사' } as const;
 
 // 11장 admin 커뮤니티 신고 처리: 대상별로 묶어 신고 수 · 사유, '문제 없음' 또는 '내리기'(지우고 작성자에게 알림)
@@ -52,7 +54,7 @@ export default function CommunityReportsScreen() {
           data={items}
           keyExtractor={item => `${item.targetType}:${item.targetId}`}
           contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }, !items.length && { flexGrow: 1 }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor="rgba(255,255,255,0.6)" />}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={T.textSub} />}
           ListEmptyComponent={<CenterMessage message="처리할 신고가 없어요." />}
           renderItem={({ item }) => {
             const key = `${item.targetType}:${item.targetId}`;
@@ -69,12 +71,12 @@ export default function CommunityReportsScreen() {
                 <Text style={styles.reasons}>{item.reasons.map(r => `${reportReasonLabel(r.code)} ${r.count}`).join(' · ')}</Text>
                 {!!item.memo && <Text style={styles.memo} numberOfLines={3}>“{item.memo}”{item.moreMemos ? ` 외 ${item.moreMemos}건` : ''}</Text>}
                 <View style={styles.buttons}>
-                  <Pressable disabled={busy === key} onPress={() => process(item, 'dismiss')} style={({ pressed }) => [ui.secondaryButton, styles.button, pressed && { opacity: 0.7 }]}>
-                    <Text style={ui.secondaryButtonText}>문제 없음</Text>
+                  <Pressable disabled={busy === key} onPress={() => process(item, 'dismiss')} style={({ pressed }) => [ui.secondaryButton, styles.button, pressed && { backgroundColor: T.glassPressed }]}>
+                    <Text style={[ui.secondaryButtonText, styles.buttonText]}>문제 없음</Text>
                   </Pressable>
                   <Pressable disabled={busy === key || !item.exists} onPress={() => process(item, 'take-down')}
-                    style={({ pressed }) => [ui.primaryButton, styles.button, styles.danger, (pressed || !item.exists) && { opacity: 0.6 }]}>
-                    <Text style={[ui.primaryButtonText, { color: 'white' }]}>내리기</Text>
+                    style={({ pressed }) => [ui.warnButton, styles.button, (pressed || !item.exists) && { opacity: 0.6 }]}>
+                    <Text style={[ui.warnButtonText, styles.buttonText]}>내리기</Text>
                   </Pressable>
                 </View>
               </View>
@@ -88,14 +90,14 @@ export default function CommunityReportsScreen() {
 
 const styles = StyleSheet.create({
   list: { paddingHorizontal: 20, paddingTop: 4, gap: 12 },
-  card: { padding: 16, gap: 6 },
+  card: { padding: 18, gap: 6, borderRadius: 22 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  kind: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  count: { fontFamily: 'SUIT-Bold', fontSize: 13, color: '#FF6B4A' },
-  preview: { fontFamily: 'SUIT-SemiBold', fontSize: 15, lineHeight: 22, color: 'white' },
-  reasons: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.8)' },
-  memo: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.6)' },
-  buttons: { flexDirection: 'row', gap: 10, marginTop: 8 },
-  button: { flex: 1, minHeight: 44 },
-  danger: { backgroundColor: '#C53030' },
+  kind: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: T.textSub },
+  count: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.warnText },
+  preview: { fontFamily: 'SUIT-Bold', fontSize: 16, lineHeight: 23, color: T.text },
+  reasons: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  memo: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  buttons: { flexDirection: 'row', gap: 10, marginTop: 10 },
+  button: { flex: 1, minHeight: 44, borderRadius: 22 },
+  buttonText: { fontSize: 15 },
 });

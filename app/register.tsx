@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   View, Text, TextInput, StyleSheet, Pressable, Alert,
   Animated, Easing, KeyboardAvoidingView, Platform,
-  ActivityIndicator, BackHandler,
+  BackHandler,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,10 +10,9 @@ import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
+import { TideButton, TideBackground } from '@/components/tide';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 type Step = 'name' | 'phone' | 'verify';
 
@@ -207,6 +206,7 @@ export default function RegisterScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top + 16, paddingBottom: insets.bottom }]}>
+      <TideBackground />
       <StatusBar style="light" />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
 
@@ -224,7 +224,7 @@ export default function RegisterScreen() {
                   value={nicknameTxt}
                   onChangeText={setNicknameTxt}
                   placeholder="이름"
-                  placeholderTextColor="rgba(255,255,255,0.25)"
+                  placeholderTextColor={T.placeholder}
                   autoFocus
                   returnKeyType="next"
                   onSubmitEditing={handleNameNext}
@@ -239,7 +239,7 @@ export default function RegisterScreen() {
                   value={phone}
                   onChangeText={(t) => setPhone(formatPhone(t))}
                   placeholder="010-0000-0000"
-                  placeholderTextColor="rgba(255,255,255,0.25)"
+                  placeholderTextColor={T.placeholder}
                   keyboardType="phone-pad"
                   maxLength={13}
                   autoFocus
@@ -255,7 +255,7 @@ export default function RegisterScreen() {
                     value={verifyCode}
                     onChangeText={setVerifyCode}
                     placeholder="인증번호 입력"
-                    placeholderTextColor="rgba(255,255,255,0.25)"
+                    placeholderTextColor={T.placeholder}
                     keyboardType="number-pad"
                     maxLength={6}
                     autoFocus
@@ -278,42 +278,33 @@ export default function RegisterScreen() {
         </Animated.View>
 
         <View style={styles.bottomArea}>
-          <Pressable
-            style={({ pressed }) => [
-              styles.nextButton, glassClear,
+          {/* 입력이 모자라도 눌리게 둠 (누르면 안내) — 흐리게만 */}
+          <TideButton
+            label={step === 'verify' ? '가입 완료' : step === 'phone' ? '인증번호 받기' : '다음'}
+            variant="main"
+            busy={loading}
+            style={[
               (step === 'name' && !nicknameTxt.trim()) && styles.nextButtonDisabled,
               (step === 'phone' && !isValidPhone) && styles.nextButtonDisabled,
               (step === 'verify' && verifyCode.trim().length < 4) && styles.nextButtonDisabled,
-              pressed && { opacity: 0.85 },
             ]}
             onPress={() => {
               if (step === 'name') handleNameNext();
               else if (step === 'phone') handleSendCode();
               else handleVerifyAndRegister();
             }}
-            disabled={loading}
-          >
-            <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-            {loading ? (
-              <ActivityIndicator color={Colors.brand.primary} />
-            ) : (
-              <Text style={styles.nextText}>
-                {step === 'verify' ? '가입 완료' : step === 'phone' ? '인증번호 받기' : '다음'}
-              </Text>
-            )}
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}
+          />
+          <TideButton
+            label={step === 'name' ? '돌아가기' : '이전'}
+            variant="ghost"
+            size="md"
+            style={styles.backButton}
             onPress={() => {
               if (step === 'verify') animateStep(() => setStep('phone'));
               else if (step === 'phone') animateStep(() => setStep('name'));
               else confirmGoBack();
             }}
-          >
-            <Text style={styles.backButtonText}>
-              {step === 'name' ? '돌아가기' : '이전'}
-            </Text>
-          </Pressable>
+          />
         </View>
       </KeyboardAvoidingView>
     </View>
@@ -321,35 +312,29 @@ export default function RegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
-  content: { flex: 1, paddingHorizontal: 24 },
+  container: { flex: 1, backgroundColor: T.bg },
+  content: { flex: 1, paddingHorizontal: 20 },
   title: {
-    fontFamily: 'SUIT-Bold', fontSize: 26, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 28, letterSpacing: -0.5, color: T.text,
     marginTop: 24, marginBottom: 36,
   },
   stepTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 20, color: Colors.brand.white, marginBottom: 8,
+    fontFamily: 'SUIT-Bold', fontSize: 20, color: T.text, marginBottom: 8,
   },
   stepDescription: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub,
     lineHeight: 22, marginBottom: 24,
   },
   inputGroup: { marginBottom: 16 },
   input: {
-    fontFamily: 'SUIT-Regular', fontSize: 18, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 16,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 18, color: T.text,
+    backgroundColor: T.input, height: 56, borderRadius: 28,
+    paddingHorizontal: 20,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
-  resendButton: { alignSelf: 'flex-start', paddingVertical: 8 },
-  resendText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.warning },
-  bottomArea: { paddingHorizontal: 24, paddingVertical: 12 },
-  nextButton: {
-    height: 54, borderRadius: 14, backgroundColor: Colors.brand.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
+  resendButton: { alignSelf: 'flex-start', paddingVertical: 8, paddingHorizontal: 4 },
+  resendText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.electricText },
+  bottomArea: { paddingHorizontal: 20, paddingVertical: 12 },
   nextButtonDisabled: { opacity: 0.4 },
-  nextText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
-  backButton: { height: 48, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
-  backButtonText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.5)' },
+  backButton: { marginTop: 4 },
 });

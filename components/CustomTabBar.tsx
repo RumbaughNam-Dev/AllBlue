@@ -1,6 +1,7 @@
 import { getTabBarBottomPadding, getSideStripBottomGap, SIDE_STRIP_CENTER_SHIFT, TAB_BAR_HEIGHT } from '@/utils/tabBarLayout';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, Image, Pressable, StyleSheet, Platform, Animated, Easing, LayoutChangeEvent } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Platform, Animated, Easing, LayoutChangeEvent } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
 import { LiquidGlassView } from '@/utils/liquidGlass';
@@ -9,58 +10,55 @@ import Colors from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 
 type TabIconConfig = {
-  pack: 'ionicons' | 'image';
   icon: string;
   iconOutline: string;
-  image?: any;
+  label: string;
 };
 
-// By route name, so a tab that is shown only to some users (투어: admin) doesn't shift the others' icons.
+// By route name, so a tab that is shown only to some users doesn't shift the others' icons.
+// TIDE 리스킨 (2026-12-16): 캘린더와 다이빙(타임라인)을 '일정' 탭(b) 하나로 합쳐 탭 4개.
+// calendar 탭은 주소로만 열리고 탭 바엔 칸이 없음 (홈처럼)
 const TAB_ICONS: Record<string, TabIconConfig> = {
-  calendar: { pack: 'ionicons', icon: 'calendar', iconOutline: 'calendar-outline' },
-  b: { pack: 'image', icon: '', iconOutline: '', image: require('@/assets/images/icon-snorkel-tab.png') },
-  c: { pack: 'ionicons', icon: 'people', iconOutline: 'people-outline' },
-  community: { pack: 'ionicons', icon: 'chatbubbles', iconOutline: 'chatbubbles-outline' },
-  tour: { pack: 'ionicons', icon: 'airplane', iconOutline: 'airplane-outline' },
+  b: { icon: 'calendar', iconOutline: 'calendar-outline', label: '일정' },
+  c: { icon: 'people', iconOutline: 'people-outline', label: '친구' },
+  community: { icon: 'chatbubble', iconOutline: 'chatbubble-outline', label: '커뮤니티' },
+  tour: { icon: 'paper-plane', iconOutline: 'paper-plane-outline', label: '투어' },
 };
 
-function TabIcon({ focused, tab }: { focused: boolean; tab: TabIconConfig }) {
-  const { pack, icon, iconOutline } = tab;
-  const scale = useRef(new Animated.Value(focused ? 1 : 0.9)).current;
-  const opacity = useRef(new Animated.Value(focused ? 1 : 0.45)).current;
+// 탭은 모노톤: 활성 탭만 흰색 · 밝은 글래스, 비활성은 중간 회색
+function TabIcon({ focused, tab, showLabel }: { focused: boolean; tab: TabIconConfig; showLabel: boolean }) {
+  const opacity = useRef(new Animated.Value(focused ? 1 : 0.5)).current;
 
   useEffect(() => {
-    Animated.parallel([
-      Animated.spring(scale, {
-        toValue: focused ? 1 : 0.9,
-        damping: 12,
-        useNativeDriver: true,
-      }),
-      Animated.timing(opacity, {
-        toValue: focused ? 1 : 0.45,
-        duration: 200,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
+    Animated.timing(opacity, {
+      toValue: focused ? 1 : 0.5,
+      duration: 200,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: true,
+    }).start();
   }, [focused]);
 
   return (
-    <Animated.View style={{ transform: [{ scale }], opacity }}>
-      {pack === 'image' ? (
-        <Image
-          source={tab.image}
-          style={{ width: 24, height: 24, tintColor: Colors.brand.white }}
-          resizeMode="contain"
-        />
-      ) : (
-        <Ionicons
-          name={(focused ? icon : iconOutline) as any}
-          size={22}
-          color={Colors.brand.white}
-        />
-      )}
+    <Animated.View style={{ opacity, alignItems: 'center' }}>
+      <Ionicons name={(focused ? tab.icon : tab.iconOutline) as any} size={21} color={Colors.brand.white} />
+      {showLabel && <Text style={styles.tabLabel} numberOfLines={1}>{tab.label}</Text>}
     </Animated.View>
+  );
+}
+
+// 일정 탭에서만 탭 캡슐 오른쪽에 같은 높이로 떠 있는 '일정추가' (핵심 행동이라 메인 색)
+function AddScheduleButton({ size }: { size: number }) {
+  const router = useRouter();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="일정 만들기"
+      onPress={() => router.push({ pathname: '/schedule-add', params: { date: '' } })}
+      style={({ pressed }) => [styles.addButton, { width: size, height: size, borderRadius: size / 2 }, pressed && { backgroundColor: Colors.tide.mainPressed }]}
+    >
+      <Ionicons name="add" size={22} color={Colors.tide.onMain} />
+      <Text style={styles.addLabel}>일정추가</Text>
+    </Pressable>
   );
 }
 
@@ -83,6 +81,7 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   // Only shown tabs with an icon get a slot; the highlight and slot sizes follow them, not state.routes.
   const routes = state.routes.filter((route) => !descriptors[route.key]?.options.hidden && TAB_ICONS[route.name]);
   const focusedKey = state.routes[state.index]?.key;
+  const showAdd = state.routes[state.index]?.name === 'b';
   const focusedIndex = routes.findIndex((route) => route.key === focusedKey);
   const tabCount = routes.length;
   const slideX = useRef(new Animated.Value(0)).current;
@@ -156,10 +155,24 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
 
         return (
           <Pressable key={route.key} onPress={onPress} style={[styles.tab, vertical && { flex: 0, width: tabSize, height: tabSize }]}>
-            <TabIcon focused={isFocused} tab={tab} />
+            <TabIcon focused={isFocused} tab={tab} showLabel={!vertical} />
           </Pressable>
         );
       })}
+    </View>
+  );
+
+  const glass = LiquidGlassView ? (
+    <LiquidGlassView glassEffectStyle="regular" colorScheme="dark" style={[styles.blurContainer, vertical ? { width: barSize, borderRadius: STRIP_RADIUS } : styles.barFlex]}>
+      {content}
+    </LiquidGlassView>
+  ) : Platform.OS === 'ios' ? (
+    <BlurView intensity={60} tint="dark" style={[styles.blurContainer, vertical ? { width: barSize, borderRadius: STRIP_RADIUS } : styles.barFlex]}>
+      {content}
+    </BlurView>
+  ) : (
+    <View style={[styles.androidContainer, vertical ? { width: barSize, borderRadius: STRIP_RADIUS } : styles.barFlex]}>
+      {content}
     </View>
   );
 
@@ -167,19 +180,10 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
     <View style={vertical
       ? [styles.stripContainer, { width: stripWidth, right: 0, paddingRight: SIDE_STRIP_CENTER_SHIFT * 2, paddingBottom: getSideStripBottomGap(insets.bottom) }]
       : [styles.container, { paddingBottom: getTabBarBottomPadding(insets.bottom, Platform.OS) }]}>
-      {LiquidGlassView ? (
-        <LiquidGlassView glassEffectStyle="regular" colorScheme="dark" style={[styles.blurContainer, vertical && { width: barSize, borderRadius: STRIP_RADIUS }]}>
-          {content}
-        </LiquidGlassView>
-      ) : Platform.OS === 'ios' ? (
-        <BlurView intensity={60} tint="dark" style={[styles.blurContainer, vertical && { width: barSize, borderRadius: STRIP_RADIUS }]}>
-          {content}
-        </BlurView>
-      ) : (
-        <View style={[styles.androidContainer, vertical && { width: barSize, borderRadius: STRIP_RADIUS }]}>
-          {content}
-        </View>
-      )}
+      <View style={vertical ? styles.columnWithAdd : styles.rowWithAdd}>
+        {glass}
+        {showAdd && <AddScheduleButton size={barSize} />}
+      </View>
     </View>
   );
 }
@@ -191,8 +195,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
-    paddingHorizontal: 40,
+    paddingHorizontal: 16,
   },
+  rowWithAdd: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%' },
+  columnWithAdd: { alignItems: 'center', gap: 10 },
+  barFlex: { flex: 1 },
   // Fills the right safe-area strip of the window (drawn by StripTabBarHost above all screens);
   // the bar sits at its bottom, level with the screens' bottom content.
   stripContainer: {
@@ -203,36 +210,50 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   blurContainer: {
-    width: '100%',
-    borderRadius: 28,
+    borderRadius: TAB_BAR_HEIGHT / 2,
     overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   androidContainer: {
-    width: '100%',
-    borderRadius: 28,
-    backgroundColor: 'rgba(2, 50, 90, 0.95)',
+    borderRadius: TAB_BAR_HEIGHT / 2,
+    backgroundColor: 'rgba(22, 28, 36, 0.96)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
     overflow: 'hidden',
   },
+  addButton: {
+    backgroundColor: Colors.tide.main,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#00D6C9',
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6,
+  },
+  addLabel: { fontFamily: 'SUIT-Bold', fontSize: 10, color: Colors.tide.onMain, marginTop: -1 },
+  tabLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 10, color: Colors.brand.white, marginTop: 3 },
   tabRow: {
     flexDirection: 'row',
     height: TAB_BAR_HEIGHT,
     alignItems: 'center',
     padding: 4,
     overflow: 'hidden',
-    borderRadius: 24,
+    borderRadius: TAB_BAR_HEIGHT / 2,
   },
   highlight: {
     position: 'absolute',
     top: 4,
     left: 4,
-    height: 48,
-    borderRadius: 22,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    height: TAB_BAR_HEIGHT - 8,
+    borderRadius: (TAB_BAR_HEIGHT - 8) / 2,
+    backgroundColor: 'rgba(255,255,255,0.16)',
   },
   tab: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: 48,
+    height: TAB_BAR_HEIGHT - 8,
   },
 });

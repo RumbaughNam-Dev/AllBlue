@@ -3,11 +3,14 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, St
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
+import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 import PopupBackdrop from '@/components/PopupBackdrop';
 import ProfileAvatar from '@/components/ProfileAvatar';
 import Spinner from '@/components/Spinner';
 import { useUserSearch } from '@/hooks/useSearch';
 import { api } from '@/services/api';
+
+const T = Colors.tide;
 
 // 트레이닝 상세 '참가자 추가' (만든 사람): 사람을 검색해 추가 요청 → 받은 사람은 푸시 · 종 알림, 상세 참석자 카드에서 승낙/거부
 export default function TrainingInviteSheet({ visible, scheduleId, excludeUserIds, onClose, onInvited }: {
@@ -46,21 +49,22 @@ export default function TrainingInviteSheet({ visible, scheduleId, excludeUserId
       <PopupBackdrop />
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.center} pointerEvents="box-none">
-        <View style={[styles.panel, { marginLeft: 20 + insets.left, marginRight: 20 + insets.right }]}>
+        <View style={[styles.panel, glassClear, { marginLeft: 20 + insets.left, marginRight: 20 + insets.right }]}>
+          <GlassBackground radius={28} tintColor={PANEL_TINT} />
           <View style={styles.header}>
             <Text style={styles.title}>참가자 추가</Text>
             <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel="닫기">
-              <Ionicons name="close" size={22} color="rgba(255,255,255,0.7)" />
+              <Ionicons name="close" size={22} color={T.textSub} />
             </Pressable>
           </View>
           <View style={styles.searchBox}>
-            <Ionicons name="search" size={16} color="rgba(255,255,255,0.45)" />
+            <Ionicons name="search" size={16} color={T.textMute} />
             <TextInput
               style={styles.searchInput}
               value={query}
               onChangeText={setQuery}
               placeholder="닉네임 · 이름 · 전화번호로 검색"
-              placeholderTextColor="rgba(255,255,255,0.3)"
+              placeholderTextColor={T.placeholder}
               autoFocus
               returnKeyType="search"
             />
@@ -77,7 +81,7 @@ export default function TrainingInviteSheet({ visible, scheduleId, excludeUserId
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={styles.name} numberOfLines={1}>{user.nickname}{user.name && user.name !== user.nickname ? ` (${user.name})` : ''}</Text>
                   </View>
-                  <Text style={styles.add}>추가 요청</Text>
+                  <View style={styles.addPill}><Text style={styles.add}>추가 요청</Text></View>
                 </Pressable>
               ))}
           </ScrollView>
@@ -89,18 +93,19 @@ export default function TrainingInviteSheet({ visible, scheduleId, excludeUserId
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center' },
-  panel: { backgroundColor: Colors.brand.deep ?? '#022B4A', borderRadius: 20, padding: 20, maxHeight: '75%' },
+  panel: { backgroundColor: T.sheet, borderRadius: 28, borderWidth: 1, borderColor: T.cardBorder, padding: 22, maxHeight: '75%' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.white },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   searchBox: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, borderRadius: 12,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, height: 52, borderRadius: 26,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
   },
-  searchInput: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white, paddingVertical: 12 },
+  searchInput: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text, paddingVertical: 12 },
   list: { marginTop: 10, minHeight: 120 },
   message: { paddingVertical: 24, alignItems: 'center' },
-  messageText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.4)', textAlign: 'center', paddingVertical: 24 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10 },
-  name: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  add: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.warning },
+  messageText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute, textAlign: 'center', paddingVertical: 24 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: T.divider },
+  name: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
+  addPill: { height: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: 'center', backgroundColor: T.electric },
+  add: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.onElectric },
 });

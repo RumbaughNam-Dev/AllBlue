@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable,
   Animated,
   LayoutChangeEvent,
 } from 'react-native';
@@ -15,6 +14,9 @@ import PageIndicator from '@/components/onboarding/PageIndicator';
 import ClassManagementIllustration from '@/components/onboarding/ClassManagementIllustration';
 import TransparentManagementIllustration from '@/components/onboarding/TransparentManagementIllustration';
 import OpenAccessIllustration from '@/components/onboarding/OpenAccessIllustration';
+import { TideButton, TideBackground } from '@/components/tide';
+
+const T = Colors.tide;
 
 const TOTAL_PAGES = 4;
 
@@ -64,6 +66,7 @@ export default function OnboardingScreen() {
 
   return (
     <View style={styles.root} onLayout={onLayout}>
+      <TideBackground />
       <Animated.ScrollView
         key={`scroll-${width}`}
         horizontal
@@ -175,9 +178,7 @@ function CTAPage({
 
   return (
     <Animated.View style={[styles.ctaInner, { opacity, transform: [{ translateY }] }]}>
-      <Pressable onPress={onPress}>
-        <Text style={styles.ctaText}>시작하기</Text>
-      </Pressable>
+      <TideButton label="시작하기" variant="main" onPress={onPress} style={styles.ctaButton} />
     </Animated.View>
   );
 }
@@ -197,14 +198,15 @@ function SwipeHint({ scrollX, pageWidth }: { scrollX: Animated.Value; pageWidth:
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: Colors.brand.primary },
+  root: { flex: 1, backgroundColor: T.bg },
   contentPage: { justifyContent: 'center', alignItems: 'center', paddingHorizontal: 40 },
   contentInner: { alignItems: 'center' },
   illustrationArea: { marginBottom: 48 },
   pageTitle: {
     fontFamily: 'SUIT-Bold',
     fontSize: 28,
-    color: Colors.brand.white,
+    letterSpacing: -0.5,
+    color: T.text,
     textAlign: 'center',
     lineHeight: 38,
     marginBottom: 16,
@@ -212,18 +214,13 @@ const styles = StyleSheet.create({
   pageDescription: {
     fontFamily: 'SUIT-Regular',
     fontSize: 16,
-    color: 'rgba(255,255,255,0.75)',
+    color: T.textSub,
     textAlign: 'center',
     lineHeight: 26,
   },
-  ctaPage: { justifyContent: 'center', alignItems: 'center', backgroundColor: Colors.brand.primary },
+  ctaPage: { justifyContent: 'center', alignItems: 'center', backgroundColor: 'transparent' },
   ctaInner: { alignItems: 'center', justifyContent: 'center' },
-  ctaText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 24,
-    color: Colors.brand.white,
-    letterSpacing: 2,
-  },
+  ctaButton: { minWidth: 200 },
   bottomArea: {
     position: 'absolute', bottom: 0, left: 0, right: 0,
     alignItems: 'center', paddingTop: 16, gap: 16,
@@ -232,6 +229,6 @@ const styles = StyleSheet.create({
   swipeHintText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 13,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textMute,
   },
 });

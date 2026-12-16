@@ -7,6 +7,7 @@ import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
 import { useAppRouter } from '@/features/split/SplitPane';
 import { api } from '@/services/api';
+import Colors from '@/constants/Colors';
 import { CenterMessage, CommunityHeader, LIMITS, TextHeaderButton, styles as ui } from './ui';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
@@ -117,7 +118,7 @@ export default function PromoEditScreen() {
           <View>
             <Text style={ui.label}>제목</Text>
             <TextInput value={title} onChangeText={text => { setTitle(text); setDirty(true); }} maxLength={LIMITS.titleMax}
-              placeholder="예: 겨울 시즌 레벨1 정규반 모집" placeholderTextColor="rgba(255,255,255,0.4)" style={[ui.input, titleError && ui.inputError]} />
+              placeholder="예: 겨울 시즌 레벨1 정규반 모집" placeholderTextColor={Colors.tide.placeholder} style={[ui.input, titleError && ui.inputError]} />
             {titleError && <Text style={ui.error}>{titleError}</Text>}
           </View>
           <View>
@@ -140,7 +141,7 @@ export default function PromoEditScreen() {
                 </View>
               ))}
               {images.length < LIMITS.promoImageMax && (
-                <Pressable onPress={pick} style={({ pressed }) => [styles.cell, styles.add, imageError && ui.inputError, pressed && { opacity: 0.7 }]}>
+                <Pressable onPress={pick} style={({ pressed }) => [styles.cell, styles.add, imageError && ui.inputError, pressed && { backgroundColor: Colors.tide.glassPressed }]}>
                   <Ionicons name="add" size={26} color="white" />
                 </Pressable>
               )}
@@ -148,8 +149,8 @@ export default function PromoEditScreen() {
             {imageError && <Text style={ui.error}>{imageError}</Text>}
           </View>
           {postId && (
-            <Pressable onPress={remove} style={({ pressed }) => [ui.secondaryButton, { marginTop: 24 }, pressed && { opacity: 0.7 }]}>
-              <Text style={[ui.secondaryButtonText, { color: '#FF6B4A' }]}>홍보 글 삭제</Text>
+            <Pressable onPress={remove} style={({ pressed }) => [ui.warnButton, { marginTop: 24 }, pressed && { opacity: 0.7 }]}>
+              <Text style={ui.warnButtonText}>홍보 글 삭제</Text>
             </Pressable>
           )}
         </ScrollView>
@@ -161,11 +162,11 @@ export default function PromoEditScreen() {
 
 const styles = StyleSheet.create({
   form: { paddingHorizontal: 20, paddingTop: 8, gap: 18 },
-  org: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.7)' },
+  org: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.tide.textSub },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  cell: { width: 96, height: 96, borderRadius: 12, overflow: 'hidden' },
+  cell: { width: 96, height: 96, borderRadius: 18, overflow: 'hidden' },
   image: { width: '100%', height: '100%' },
-  add: { backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', borderStyle: 'dashed' },
+  add: { backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderStyle: 'dashed' },
   order: { position: 'absolute', top: 6, left: 6, fontFamily: 'SUIT-Bold', fontSize: 11, color: 'white', backgroundColor: 'rgba(0,0,0,0.5)', borderRadius: 8, paddingHorizontal: 6, overflow: 'hidden' },
   remove: { position: 'absolute', top: 5, right: 5, width: 22, height: 22, borderRadius: 11, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   moves: { position: 'absolute', bottom: 5, left: 5, right: 5, flexDirection: 'row', justifyContent: 'space-between' },

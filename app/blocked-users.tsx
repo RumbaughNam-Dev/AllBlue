@@ -11,6 +11,9 @@ import Spinner from '@/components/Spinner';
 import { api } from '@/services/api';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+
+const T = Colors.tide;
 
 type BlockedUser = {
   userId: string;
@@ -76,7 +79,7 @@ export default function BlockedUsersScreen() {
 
   const renderItem = ({ item }: { item: BlockedUser }) => (
     <Pressable
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.card, pressed && { backgroundColor: T.cardStrong }]}
       onPress={() => handleUnblock(item)}
     >
       <View style={styles.cardInfo}>
@@ -90,7 +93,9 @@ export default function BlockedUsersScreen() {
           <Text style={styles.sub} numberOfLines={1}>{getSubText(item)}</Text>
         ) : null}
       </View>
-      <Text style={styles.unblockText}>해제</Text>
+      <View style={styles.unblockPill}>
+        <Text style={styles.unblockText}>해제</Text>
+      </View>
     </Pressable>
   );
 
@@ -99,15 +104,15 @@ export default function BlockedUsersScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>차단 관리</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -131,35 +136,34 @@ export default function BlockedUsersScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  backButton: { width: 40, height: 40 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 40 },
   card: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12, padding: 14, marginBottom: 8,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+    borderRadius: 18, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 10,
   },
   cardInfo: { flex: 1 },
   nameRow: {
     flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4,
   },
-  name: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  sub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  name: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  sub: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  unblockPill: {
+    height: 34, paddingHorizontal: 14, borderRadius: 17, marginLeft: 12,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
+    alignItems: 'center', justifyContent: 'center',
+  },
   unblockText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: '#FF6B6B', marginLeft: 12,
+    fontFamily: 'SUIT-Bold', fontSize: 13, color: T.text,
   },
   emptyArea: { alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.3)' },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute },
 });

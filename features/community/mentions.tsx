@@ -74,10 +74,10 @@ export function useMentions(text: string, setText: (text: string) => void) {
 export function MentionSuggestions({ users, loading, onPick }: { users: MentionUser[]; loading: boolean; onPick: (user: MentionUser) => void }) {
   return (
     <View style={styles.box}>
-      {loading && !users.length ? <ActivityIndicator style={{ padding: 12 }} color="rgba(255,255,255,0.6)" />
+      {loading && !users.length ? <ActivityIndicator style={{ padding: 12 }} color={Colors.tide.textSub} />
         : !users.length ? <Text style={styles.empty}>닉네임을 입력해 보세요</Text>
         : users.slice(0, 6).map(user => (
-          <Pressable key={user.userId} onPress={() => onPick(user)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
+          <Pressable key={user.userId} onPress={() => onPick(user)} style={({ pressed }) => [styles.row, pressed && { backgroundColor: Colors.tide.glass }]}>
             <GradeFrame userId={user.userId} size={28}>
               {user.profileImage ? <Image source={{ uri: user.profileImage }} style={styles.avatar} /> : (
                 <View style={[styles.avatar, styles.placeholder]}><Text style={styles.initial}>{user.nickname.charAt(0)}</Text></View>
@@ -135,13 +135,13 @@ export function MentionInputText({ text, mentions }: { text: string; mentions: C
 }
 
 const styles = StyleSheet.create({
-  box: { backgroundColor: '#0F3D6E', borderRadius: 14, paddingVertical: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  box: { backgroundColor: Colors.tide.sheet, borderRadius: 20, paddingVertical: 6, borderWidth: 1, borderColor: Colors.tide.cardBorder },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 9 },
   avatar: { width: 28, height: 28, borderRadius: 14 },
-  placeholder: { backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
+  placeholder: { backgroundColor: Colors.tide.glass, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: 'white' },
   name: { flex: 1, fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'white' },
   friend: { fontFamily: 'SUIT-SemiBold', fontSize: 11, color: Colors.brand.accent },
-  empty: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.45)', padding: 12 },
+  empty: { fontFamily: 'SUIT-Regular', fontSize: 13, color: Colors.tide.textMute, padding: 12 },
   mention: { color: Colors.brand.accent, fontFamily: 'SUIT-SemiBold' },
 });

@@ -10,6 +10,8 @@ import { Avatar, Badge, CardButton, TourEmpty, TourGrid, TourPhoto, useGridWidth
 import { CYAN, PROPOSAL_STATUS, formatFee, formatTourPeriod } from './ui';
 import { TOURS_CHANGED, useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 
 // 9장 받은 제안 (등록자만): 받은 순, 큰 사진 카드 한 줄 2개 (펼친 화면 4개). 카드를 누르면 자세히 보기, '이 제안 승낙'
@@ -65,7 +67,7 @@ export default function TourProposalsScreen() {
       <TourHeader title="받은 제안" onBack={() => router.back()} />
       {state !== 'ready' || !tour ? <CenterMessage loading={state === 'loading'} message="제안을 불러오지 못했어요." onRetry={() => void load()} /> : (
         <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 24 }]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}>
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor={T.textSub} />}>
           <View style={styles.summary}>
             <Text style={styles.summaryTitle}>{tour.name}</Text>
             <Text style={styles.summaryMeta}>{formatTourPeriod(tour.startDate, tour.endDate)} · {tour.count}명 · {tour.status === 'SEEKING_LEADER' ? '인솔자 모집중' : '참여자를 다시 모으는 중'}</Text>
@@ -106,21 +108,21 @@ export default function TourProposalsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
   scroll: { paddingHorizontal: SIDE, gap: 12 },
-  summary: { padding: 14, borderRadius: 12, backgroundColor: 'rgba(2,62,115,0.9)', gap: 4 },
-  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white },
-  summaryMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: '#B8D4F0' },
-  count: { fontFamily: 'SUIT-Regular', fontSize: 13, color: '#B8D4F0' },
-  held: { fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 19, color: '#FFB4A2' },
-  card: { borderRadius: 14, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.1)' },
+  summary: { padding: 18, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, gap: 4 },
+  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  summaryMeta: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  count: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  held: { fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 19, color: T.warnText },
+  card: { borderRadius: 20, overflow: 'hidden', backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
   badge: { position: 'absolute', top: 8, left: 8 },
-  body: { paddingHorizontal: 10, paddingTop: 8, paddingBottom: 10, gap: 4 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.white },
-  fee: { fontFamily: 'SUIT-Bold', fontSize: 13, color: CYAN },
+  body: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 4 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  fee: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.text },
   who: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  whoText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  message: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
+  whoText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
+  message: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub },
   footer: { marginTop: 4 },
-  guide: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)' },
+  guide: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute },
 });

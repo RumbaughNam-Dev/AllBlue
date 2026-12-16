@@ -1,5 +1,4 @@
 import PopupBackdrop from '@/components/PopupBackdrop';
-import GlassCircle from '@/components/GlassCircle';
 import { LiquidGlassView } from '@/utils/liquidGlass';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, AppState, DeviceEventEmitter, FlatList, Modal, Pressable, StyleSheet, Text, useWindowDimensions, View, Alert } from 'react-native';
@@ -15,6 +14,7 @@ import { tourNoticeDestination } from '@/features/tour/notices';
 import type { ViewInstance } from 'react-native';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 
+const T = Colors.tide;
 const ROW_HEIGHT = 132;
 export default function NotificationBell() {
   const router = useRouter();
@@ -142,9 +142,10 @@ export default function NotificationBell() {
   };
   const icon = (onPress: () => void) => (
     <Pressable accessibilityRole="button" accessibilityLabel={`알림 ${count}건`} onPress={onPress} style={styles.bell}>
-      <GlassCircle size={38}>
-        <Ionicons name="notifications-outline" size={LiquidGlassView ? 21 : 25} color="white" />
-      </GlassCircle>
+      {/* TIDE: 메뉴 버튼과 같은 무채색 글래스 원 */}
+      <View style={styles.bellCircle}>
+        <Ionicons name="notifications-outline" size={19} color="white" />
+      </View>
       {count > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{count > 99 ? '99+' : count}</Text></View>}
     </Pressable>
   );
@@ -165,14 +166,14 @@ export default function NotificationBell() {
           <GlassBackground radius={28} tintColor={PANEL_TINT} />
           <View style={styles.header}>
             <View style={styles.headingGroup}>
-              <View style={styles.eyebrowLine}><Text style={styles.eyebrow}>all<Text style={{ color: '#00E5FF' }}>b</Text>lue</Text></View>
+              <View style={styles.eyebrowLine}><Text style={styles.eyebrow}>all<Text style={{ color: T.main }}>b</Text>lue</Text></View>
               <Text accessibilityRole="header" style={styles.heading}>알림</Text>
               <Text style={styles.subtitle}>함께하는 다이빙의 새로운 소식</Text>
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel="알림 닫기" onPress={close}
               style={({ pressed }) => [styles.closeButton, glassClear, pressed && styles.pressed]}>
               <GlassBackground radius={22} interactive />
-              <Ionicons name="close" size={22} color="#D4E5F5" />
+              <Ionicons name="close" size={22} color={T.text} />
             </Pressable>
           </View>
           <View style={styles.tabs}>
@@ -188,7 +189,7 @@ export default function NotificationBell() {
           </View>
           {error && items.length > 0 && <Pressable accessibilityRole="button" onPress={() => load('reset')} style={styles.retryInline}>
             <Text style={styles.stateDescription}>소식을 불러오지 못했어요. 다시 시도</Text>
-            <Ionicons name="refresh-outline" size={18} color="#92DDEB" />
+            <Ionicons name="refresh-outline" size={18} color={T.main} />
           </Pressable>}
           <FlatList testID="notification-list" ref={list} data={items} keyExtractor={item => String(item.id)} style={styles.list}
             contentContainerStyle={items.length ? styles.listContent : styles.emptyContent} showsVerticalScrollIndicator={false}
@@ -203,13 +204,13 @@ export default function NotificationBell() {
             }}
             ListEmptyComponent={<View style={[styles.state, compact && styles.compactState]}>
               <View style={[styles.stateHalo, compact && styles.compactHalo]}><View style={[styles.stateIcon, compact && styles.compactIcon]}>
-                {loading ? <ActivityIndicator color="#92DDEB" /> : <Ionicons name={error ? 'cloud-offline-outline' : 'notifications-outline'} size={30} color="#92DDEB" />}
+                {loading ? <ActivityIndicator color={T.main} /> : <Ionicons name={error ? 'cloud-offline-outline' : 'notifications-outline'} size={30} color={T.main} />}
               </View></View>
               <Text style={styles.stateTitle}>{loading ? '새로운 소식을 가져오고 있어요' : error ? '잠시 소식을 가져오지 못했어요' : all ? '아직 도착한 소식이 없어요' : '새로운 소식을 모두 확인했어요'}</Text>
               <Text style={styles.stateDescription}>{loading ? '잠시만 기다려 주세요.' : error ? '연결을 확인하고 다시 시도해 주세요.' : '새로운 다이빙 소식이 오면 알려드릴게요.'}</Text>
               {error && !loading && <Pressable accessibilityRole="button" onPress={() => load('reset')}
                 style={({ pressed }) => [styles.retryButton, pressed && styles.pressed]}>
-                <Ionicons name="refresh-outline" size={16} color="#92DDEB" /><Text style={styles.retryText}>다시 시도</Text>
+                <Ionicons name="refresh-outline" size={16} color={T.main} /><Text style={styles.retryText}>다시 시도</Text>
               </Pressable>}
             </View>}
             renderItem={({ item }) => <View style={styles.row}>
@@ -218,7 +219,7 @@ export default function NotificationBell() {
                   style={({ pressed }) => [styles.rowContent, pressed && styles.pressed]} onPress={() => go(item)}>
                   <View style={styles.metaLine}>
                     <View style={styles.statusLine}>
-                      <Ionicons name={item.notificationType?.startsWith('COMMUNITY_') ? 'chatbubbles-outline' : item.notificationType?.startsWith('TOUR_') ? 'airplane-outline' : item.notificationType?.startsWith('BUDDY_') ? 'people-outline' : 'calendar-outline'} size={13} color={item.readAt ? '#8FA9C4' : '#92DDEB'} />
+                      <Ionicons name={item.notificationType?.startsWith('COMMUNITY_') ? 'chatbubbles-outline' : item.notificationType?.startsWith('TOUR_') ? 'airplane-outline' : item.notificationType?.startsWith('BUDDY_') ? 'people-outline' : 'calendar-outline'} size={13} color={item.readAt ? T.textMute : T.main} />
                       <Text style={[styles.statusText, !item.readAt && styles.newStatus]}>{item.readAt ? '확인한 소식' : '새로운 소식'}</Text>
                     </View>
                     <Text style={styles.date}>{formatNotificationDate(item.createdAt)}</Text>
@@ -228,14 +229,14 @@ export default function NotificationBell() {
                 </Pressable>
                 {!!item.readAt && <Pressable accessibilityRole="button" accessibilityLabel={`${item.title} 알림 삭제`} onPress={() => hide(item)}
                   style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
-                  <Ionicons name="close-outline" size={18} color="#8FA9C4" />
+                  <Ionicons name="close-outline" size={18} color={T.textMute} />
                 </Pressable>}
               </View>
             </View>}
-            ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator color="#92DDEB" style={styles.loadingMore} /> : undefined}
+            ListFooterComponent={loading && items.length > 0 ? <ActivityIndicator color={T.main} style={styles.loadingMore} /> : undefined}
           />
           <View style={styles.footer}>
-            <Ionicons name="information-circle-outline" size={14} color="#90ACC7" />
+            <Ionicons name="information-circle-outline" size={14} color={T.textMute} />
             <Text style={styles.footerText}>알림을 누르면 해당 화면으로 이동해요</Text>
           </View>
         </Animated.View>
@@ -244,56 +245,58 @@ export default function NotificationBell() {
   </>;
 }
 const styles = StyleSheet.create({
-  bell: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', right: 0, top: 0, minWidth: 17, height: 17, paddingHorizontal: 3, borderRadius: 9, backgroundColor: '#EF4444', alignItems: 'center', justifyContent: 'center' },
+  bell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  bellCircle: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.tide.glass, borderWidth: 1, borderColor: Colors.tide.glassBorder },
+  badge: { position: 'absolute', right: -2, top: -2, minWidth: 17, height: 17, paddingHorizontal: 3, borderRadius: 9, backgroundColor: Colors.tide.warn, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: 'white', fontSize: 10, fontWeight: '700' },
   backdrop: { backgroundColor: 'transparent' },
-  panel: { position: 'absolute', borderRadius: 28, backgroundColor: '#083763', overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(183,221,255,0.2)', boxShadow: '0 24px 64px rgba(0, 15, 35, 0.35)' },
+  panel: { position: 'absolute', borderRadius: 28, backgroundColor: T.sheet, overflow: 'hidden', borderWidth: 1, borderColor: T.cardBorder },
   header: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', paddingHorizontal: 24, paddingTop: 26, paddingBottom: 22 },
   headingGroup: { flex: 1 },
   eyebrowLine: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 10 },
-  eyebrow: { color: Colors.brand.white, fontSize: 10, letterSpacing: 4, fontFamily: 'SUIT-Regular' },
-  heading: { color: Colors.brand.white, fontSize: 28, lineHeight: 36, fontFamily: 'SUIT-Bold' },
-  subtitle: { color: '#A8BFD6', fontSize: 13, lineHeight: 20, fontFamily: 'SUIT-Regular', marginTop: 5 },
-  closeButton: { width: 44, height: 44, marginRight: -8, marginTop: -8, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.05)' },
-  tabs: { flexDirection: 'row', marginHorizontal: 20, marginBottom: 18, padding: 4, borderRadius: 15, backgroundColor: 'rgba(0,16,40,0.24)', gap: 4 },
-  tab: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 11 },
-  activeTab: { backgroundColor: '#E7F3FC' },
-  tabText: { color: '#9DB8D2', fontSize: 14, fontFamily: 'SUIT-SemiBold' },
-  activeTabText: { color: Colors.brand.deep },
-  countBadge: { minWidth: 23, height: 21, paddingHorizontal: 6, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.08)' },
-  activeCountBadge: { backgroundColor: '#CEE4F5' },
-  countText: { color: '#BCD2E6', fontSize: 11, fontFamily: 'SUIT-Bold' },
-  activeCountText: { color: Colors.brand.deep },
+  eyebrow: { color: T.text, fontSize: 10, letterSpacing: 4, fontFamily: 'SUIT-Regular' },
+  heading: { color: T.text, fontSize: 28, lineHeight: 36, letterSpacing: -0.5, fontFamily: 'SUIT-Bold' },
+  subtitle: { color: T.textSub, fontSize: 13, lineHeight: 20, fontFamily: 'SUIT-Regular', marginTop: 5 },
+  closeButton: { width: 40, height: 40, marginRight: -6, marginTop: -6, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  // 세그먼트: 글래스 캡슐 트랙 안에 고른 칸만 메인 알약
+  tabs: { flexDirection: 'row', marginHorizontal: 20, marginBottom: 18, padding: 4, borderRadius: 26, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, gap: 4 },
+  tab: { flex: 1, minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, borderRadius: 21 },
+  activeTab: { backgroundColor: T.main },
+  tabText: { color: T.textSub, fontSize: 14, fontFamily: 'SUIT-SemiBold' },
+  activeTabText: { color: T.onMain, fontFamily: 'SUIT-Bold' },
+  countBadge: { minWidth: 23, height: 21, paddingHorizontal: 6, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass },
+  activeCountBadge: { backgroundColor: 'rgba(3,33,31,0.14)' },
+  countText: { color: T.textSub, fontSize: 11, fontFamily: 'SUIT-Bold' },
+  activeCountText: { color: T.onMain },
   list: { flex: 1 },
   listContent: { paddingHorizontal: 16 },
   emptyContent: { flexGrow: 1, justifyContent: 'center' },
   row: { height: ROW_HEIGHT, paddingBottom: 10 },
-  card: { flex: 1, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.025)', borderWidth: 1, borderColor: 'rgba(186,216,246,0.07)' },
-  unread: { backgroundColor: '#144A78', borderColor: 'rgba(143,205,237,0.23)' },
+  card: { flex: 1, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.03)', borderWidth: 1, borderColor: T.cardBorder },
+  unread: { backgroundColor: T.cardStrong, borderColor: 'rgba(0,214,201,0.3)' },
   rowContent: { flex: 1, paddingHorizontal: 16, justifyContent: 'center' },
   metaLine: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 8 },
   statusLine: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  statusText: { color: '#8FA9C4', fontSize: 10, fontFamily: 'SUIT-SemiBold' },
-  newStatus: { color: '#92DDEB' },
-  date: { color: '#9BB5CF', fontSize: 10, fontFamily: 'SUIT-Regular' },
-  title: { color: Colors.brand.white, fontSize: 15, lineHeight: 21, fontFamily: 'SUIT-SemiBold', marginBottom: 4, paddingRight: 22 },
-  readTitle: { color: '#C8D9E9' },
-  body: { color: '#B5CBE0', fontSize: 12, lineHeight: 18, fontFamily: 'SUIT-Regular', paddingRight: 22 },
+  statusText: { color: T.textMute, fontSize: 10, fontFamily: 'SUIT-SemiBold' },
+  newStatus: { color: T.main },
+  date: { color: T.textMute, fontSize: 10, fontFamily: 'SUIT-Regular' },
+  title: { color: T.text, fontSize: 15, lineHeight: 21, fontFamily: 'SUIT-Bold', marginBottom: 4, paddingRight: 22 },
+  readTitle: { color: T.textSub, fontFamily: 'SUIT-SemiBold' },
+  body: { color: T.textSub, fontSize: 12, lineHeight: 18, fontFamily: 'SUIT-Regular', paddingRight: 22 },
   delete: { position: 'absolute', right: 0, bottom: 16, width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
   state: { alignItems: 'center', paddingHorizontal: 20, paddingVertical: 24 },
-  stateHalo: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(146,221,235,0.035)', alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-  stateIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: 'rgba(146,221,235,0.07)', borderWidth: 1, borderColor: 'rgba(146,221,235,0.12)', alignItems: 'center', justifyContent: 'center' },
+  stateHalo: { width: 104, height: 104, borderRadius: 52, backgroundColor: 'rgba(0,214,201,0.04)', alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
+  stateIcon: { width: 76, height: 76, borderRadius: 38, backgroundColor: T.mainSoft, borderWidth: 1, borderColor: 'rgba(0,214,201,0.2)', alignItems: 'center', justifyContent: 'center' },
   compactState: { paddingVertical: 12 },
   compactHalo: { width: 72, height: 72, borderRadius: 36, marginBottom: 12 },
   compactIcon: { width: 56, height: 56, borderRadius: 28 },
-  stateTitle: { color: '#E4EFF8', fontFamily: 'SUIT-SemiBold', fontSize: 15, lineHeight: 23, textAlign: 'center' },
-  stateDescription: { color: '#9BB5CF', fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 20, textAlign: 'center', marginTop: 6 },
-  retryButton: { flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 12, backgroundColor: 'rgba(146,221,235,0.1)', paddingHorizontal: 18, minHeight: 44, marginTop: 20 },
-  retryText: { color: '#92DDEB', fontFamily: 'SUIT-SemiBold', fontSize: 13 },
+  stateTitle: { color: T.text, fontFamily: 'SUIT-Bold', fontSize: 15, lineHeight: 23, textAlign: 'center' },
+  stateDescription: { color: T.textSub, fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 20, textAlign: 'center', marginTop: 6 },
+  retryButton: { flexDirection: 'row', gap: 6, alignItems: 'center', borderRadius: 22, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, paddingHorizontal: 18, minHeight: 44, marginTop: 20 },
+  retryText: { color: T.text, fontFamily: 'SUIT-Bold', fontSize: 13 },
   retryInline: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingBottom: 12 },
   loadingMore: { padding: 12 },
-  footer: { flexDirection: 'row', gap: 6, paddingVertical: 17, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: 'rgba(186,216,246,0.09)' },
-  footerText: { color: '#90ACC7', fontFamily: 'SUIT-Regular', fontSize: 11, lineHeight: 16 },
+  footer: { flexDirection: 'row', gap: 6, paddingVertical: 17, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', borderTopWidth: 1, borderTopColor: T.divider },
+  footerText: { color: T.textMute, fontFamily: 'SUIT-Regular', fontSize: 11, lineHeight: 16 },
   pressed: { opacity: 0.65 },
 });

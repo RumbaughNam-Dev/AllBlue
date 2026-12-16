@@ -3,10 +3,21 @@ import { StyleSheet } from 'react-native';
 
 import Colors from '@/constants/Colors';
 
+const T = Colors.tide;
+
 export const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: 'transparent',
+  },
+  hero: {
+    fontFamily: 'SUIT-Bold',
+    fontSize: 28,
+    lineHeight: 38,
+    letterSpacing: -0.5,
+    color: T.text,
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
   tabRow: {
     flexDirection: 'row',
@@ -22,38 +33,41 @@ export const styles = StyleSheet.create({
     gap: 6,
   },
   segmentItem: {
-    paddingVertical: 8,
+    height: 38,
     paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 19,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
   },
   segmentInner: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   segmentItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: T.main,
+    borderColor: T.main,
   },
   segmentText: {
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Bold',
+    fontSize: 14,
+    color: T.textSub,
   },
   segmentTextActive: {
-    color: Colors.brand.white,
+    color: T.onMain,
   },
   // Clear glass shows the background through, so unselected labels need a bit more contrast.
   segmentTextOnGlass: {
     color: 'rgba(255,255,255,0.6)',
   },
   segmentAddButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: 'rgba(255,255,255,0.2)',
     borderStyle: 'dashed',
     alignItems: 'center',
     justifyContent: 'center',
@@ -82,10 +96,12 @@ export const styles = StyleSheet.create({
     textAlign: 'center',
   },
   groupNameInput: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    backgroundColor: T.input,
+    borderWidth: 1,
+    borderColor: T.inputBorder,
+    borderRadius: 26,
+    height: 52,
+    paddingHorizontal: 18,
     fontFamily: 'SUIT-Regular',
     fontSize: 15,
     color: Colors.brand.white,
@@ -98,10 +114,13 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 8,
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    borderRadius: 20,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    marginBottom: 10,
   },
   friendInfo: {
     flex: 1,
@@ -116,8 +135,8 @@ export const styles = StyleSheet.create({
   friendName: {
     flexShrink: 1,
     lineHeight: 21,
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 15,
+    fontFamily: 'SUIT-Bold',
+    fontSize: 16,
     color: Colors.brand.white,
   },
   pinIcon: {
@@ -125,8 +144,8 @@ export const styles = StyleSheet.create({
   },
   friendMemo: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
+    fontSize: 13,
+    color: T.textSub,
   },
   emptyArea: {
     alignItems: 'center',
@@ -136,29 +155,13 @@ export const styles = StyleSheet.create({
   emptyText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 14,
-    color: 'rgba(255,255,255,0.3)',
+    color: T.textMute,
     textAlign: 'center',
     lineHeight: 22,
   },
-  bottomButtonArea: {
-    position: 'absolute',
-    left: 20,
-    right: 20,
-  },
-  addButton: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addButtonPressed: {
-    opacity: 0.85,
-  },
-  addButtonText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 16,
-    color: Colors.brand.white,
+  // 친한친구 등록: 목록 끝에 붙은 메인 캡슐 (TIDE)
+  addButtonInline: {
+    marginTop: 14,
   },
 
   // 컨텍스트 메뉴
@@ -172,8 +175,10 @@ export const styles = StyleSheet.create({
     width: '70%',
   },
   menuCard: {
-    backgroundColor: 'rgba(30,60,100,0.95)',
-    borderRadius: 14,
+    backgroundColor: T.sheet,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
     overflow: 'hidden',
   },
   menuItem: {
@@ -183,7 +188,7 @@ export const styles = StyleSheet.create({
   },
   menuItemBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255,255,255,0.06)',
+    borderBottomColor: T.divider,
   },
   menuText: {
     fontFamily: 'SUIT-SemiBold',
@@ -191,7 +196,7 @@ export const styles = StyleSheet.create({
     color: Colors.brand.white,
   },
   menuTextDanger: {
-    color: '#FF6B6B',
+    color: T.warnText,
   },
 
   // 메모 수정 모달
@@ -199,9 +204,11 @@ export const styles = StyleSheet.create({
     width: '85%',
   },
   memoModalCard: {
-    backgroundColor: 'rgba(30,60,100,0.95)',
-    borderRadius: 14,
-    padding: 20,
+    backgroundColor: T.sheet,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    padding: 22,
   },
   memoModalTitle: {
     fontFamily: 'SUIT-Bold',
@@ -210,9 +217,11 @@ export const styles = StyleSheet.create({
     marginBottom: 14,
   },
   memoInput: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 10,
-    padding: 14,
+    backgroundColor: T.input,
+    borderWidth: 1,
+    borderColor: T.inputBorder,
+    borderRadius: 20,
+    padding: 16,
     fontFamily: 'SUIT-Regular',
     fontSize: 14,
     color: Colors.brand.white,
@@ -226,29 +235,31 @@ export const styles = StyleSheet.create({
   },
   memoCancelButton: {
     flex: 1,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
   memoCancelText: {
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-Bold',
+    fontSize: 15,
+    color: T.text,
   },
   memoSaveButton: {
     flex: 1,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: Colors.brand.white,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: T.main,
     alignItems: 'center',
     justifyContent: 'center',
   },
   memoSaveText: {
     fontFamily: 'SUIT-Bold',
-    fontSize: 14,
-    color: Colors.brand.primary,
+    fontSize: 15,
+    color: T.onMain,
   },
 
   // 친한친구 등록 검색 모달
@@ -258,9 +269,12 @@ export const styles = StyleSheet.create({
   searchModalContent: {
     maxHeight: '100%',
     flexShrink: 1,
-    backgroundColor: Colors.brand.primary,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    backgroundColor: T.sheet,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    borderWidth: 1,
+    borderBottomWidth: 0,
+    borderColor: T.cardBorder,
     paddingHorizontal: 20,
   },
   searchModalHeader: {
@@ -279,12 +293,12 @@ export const styles = StyleSheet.create({
     fontFamily: 'SUIT-Regular',
     fontSize: 16,
     color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    backgroundColor: T.input,
+    borderRadius: 26,
+    height: 52,
+    paddingHorizontal: 20,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: T.inputBorder,
     marginBottom: 12,
   },
   searchResultsScroll: {
@@ -300,10 +314,12 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12,
+    backgroundColor: T.card,
+    borderWidth: 1,
+    borderColor: T.cardBorder,
+    borderRadius: 20,
     padding: 14,
-    marginBottom: 8,
+    marginBottom: 10,
   },
   searchResultInfo: {
     flex: 1,

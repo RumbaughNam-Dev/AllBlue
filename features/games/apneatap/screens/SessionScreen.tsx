@@ -18,6 +18,9 @@ import {
   completeFeedback,
   stopBuzzFeedback,
 } from '../utils/feedback';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 export interface SessionData {
   startTime: number;
@@ -264,7 +267,7 @@ export default function SessionScreen({onComplete, settings}: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
   },
   pressable: {
     ...StyleSheet.absoluteFill,
@@ -288,7 +291,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 10,
   },
   timerHidden: {
-    color: '#64748B',
+    color: T.textMute,
     fontSize: 18,
     fontWeight: '500',
     letterSpacing: 1,
@@ -321,7 +324,7 @@ const styles = StyleSheet.create({
     bottom: 50,
   },
   hint: {
-    color: '#64748B',
+    color: T.textMute,
     fontSize: 13,
     fontWeight: '400',
     letterSpacing: 1,

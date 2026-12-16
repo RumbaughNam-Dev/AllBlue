@@ -6,6 +6,9 @@ import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/services/api';
 import { Notice, noticeDate, noticePreview } from '@/features/notices/types';
 import { NoticeHeader, NoticeError, styles } from '@/features/notices/ui';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 export default function NoticesScreen() {
   const insets = useSafeAreaInsets();
@@ -33,26 +36,26 @@ export default function NoticesScreen() {
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <NoticeHeader title="공지사항" />
     <FlatList data={items} keyExtractor={item => String(item.id)} refreshing={loading} onRefresh={() => load()}
-      contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: canManage ? 100 : 24, flexGrow: 1 }}
+      contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: canManage ? 100 : 24, flexGrow: 1, gap: 10 }}
       ListEmptyComponent={!loading ? <NoticeError message={error || '등록된 공지사항이 없습니다.'} retry={error ? () => load() : undefined} /> : undefined}
       ListFooterComponent={items.length ? <View style={{ padding: 16 }}>{error ? <NoticeError message={error} retry={() => load()} /> : hasMore ?
-        <Pressable disabled={loading} onPress={() => load(items.length)} style={styles.button}>{loading ? <ActivityIndicator color="white" /> : <Text style={styles.buttonText}>더 보기</Text>}</Pressable> : null}</View> : undefined}
+        <Pressable disabled={loading} onPress={() => load(items.length)} style={({ pressed }) => [styles.button, pressed && { backgroundColor: T.glassPressed }]}>{loading ? <ActivityIndicator color={T.text} /> : <Text style={styles.buttonText}>더 보기</Text>}</Pressable> : null}</View> : undefined}
       renderItem={({ item }) => <Pressable onPress={() => router.push({ pathname: '/notice-detail', params: { id: item.id } })}
-        style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 20, borderBottomWidth: 1, borderColor: 'rgba(255,255,255,0.12)', opacity: pressed ? 0.6 : 1 })}>
+        style={({ pressed }) => [styles.row, pressed && { backgroundColor: T.cardStrong }]}>
         <View style={{ flex: 1, gap: 5 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.body, { fontFamily: 'SUIT-SemiBold', flexShrink: 1 }]}>{item.title}</Text>
+            <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.body, { fontFamily: 'SUIT-Bold', fontSize: 16, flexShrink: 1 }]}>{item.title}</Text>
             {item.pinned && <View style={styles.pinnedBadge}><Text style={styles.pinnedBadgeText}>고정</Text></View>}
           </View>
           <Text numberOfLines={1} ellipsizeMode="tail" style={[styles.muted, { fontSize: 13 }]}>{noticePreview(item.content)}</Text>
         </View>
         <View style={{ width: 82, alignItems: 'flex-end' }}>
-          <Text style={[styles.muted, { fontSize: 11 }]}>{noticeDate(item.createdAt)}</Text>
-          <Text numberOfLines={1} style={[styles.muted, { fontSize: 12 }]}>{item.authorName}</Text>
+          <Text style={[styles.muted, { fontSize: 11, color: T.textMute }]}>{noticeDate(item.createdAt)}</Text>
+          <Text numberOfLines={1} style={[styles.muted, { fontSize: 12, color: T.textMute }]}>{item.authorName}</Text>
         </View>
       </Pressable>} />
     {canManage && <Pressable accessibilityLabel="공지사항 작성" onPress={() => router.push('/notice-edit')}
-      style={{ position: 'absolute', bottom: insets.bottom + 20, right: 24, width: 56, height: 56, borderRadius: 28, backgroundColor: '#306093', alignItems: 'center', justifyContent: 'center', elevation: 5, shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } }}>
+      style={({ pressed }) => ({ position: 'absolute', bottom: insets.bottom + 20, right: 20, width: 56, height: 56, borderRadius: 28, backgroundColor: pressed ? T.electricPressed : T.electric, alignItems: 'center', justifyContent: 'center' })}>
       <Ionicons name="pencil" size={24} color="white" />
     </Pressable>}
   </View>;

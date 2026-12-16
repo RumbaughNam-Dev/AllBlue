@@ -27,6 +27,9 @@ import {
   loadSettings,
   saveSettings,
 } from './storage/sessions';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 // ApneaTap (따로 출시한 A-Tap 앱, ApneaTapExpo의 App.tsx)을 AllBlue 게임으로 옮김 (2026-11-20 사용자 요청).
 // 바뀐 점: 3초 스플래시 없이 바로 홈, 홈 왼쪽 위 X로 AllBlue로 돌아감, 안드로이드 뒤로 버튼 처리.
@@ -255,7 +258,7 @@ export default function ApneaTapGame() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
   },
   backdrop: {
     ...StyleSheet.absoluteFill,
@@ -270,7 +273,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     width: SCREEN_W,
-    backgroundColor: '#0B1929',
+    backgroundColor: T.bg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',

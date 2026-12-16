@@ -6,14 +6,15 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
+import { Ionicons } from '@expo/vector-icons';
 import Spinner from '@/components/Spinner';
 import { api } from '@/services/api';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
+import { TideButton } from '@/components/tide';
 import StripBackSlot from '@/components/StripBackSlot';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+
+const T = Colors.tide;
 
 type Inquiry = {
   id: number;
@@ -46,7 +47,7 @@ export default function InquiryScreen() {
 
   const renderItem = ({ item }: { item: Inquiry }) => (
     <Pressable
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.card, pressed && { backgroundColor: T.cardStrong }]}
       onPress={() => router.push({ pathname: '/inquiry-detail', params: { id: String(item.id) } })}
     >
       <View style={styles.cardHeader}>
@@ -67,15 +68,15 @@ export default function InquiryScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40} fallbackStyle={styles.backCircle}>
+              <Ionicons name="chevron-back" size={20} color="white" />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>문의하기</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -96,60 +97,45 @@ export default function InquiryScreen() {
       )}
 
       <View style={styles.bottomArea}>
-        <Pressable
-          style={({ pressed }) => [styles.addButton, glassClear, pressed && { opacity: 0.85 }]}
-          onPress={() => router.push('/inquiry-write')}
-        >
-          <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-          <Text style={styles.addButtonText}>문의하기</Text>
-        </Pressable>
+        <TideButton label="문의하기" variant="main" size="lg" onPress={() => router.push('/inquiry-write')} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
+  backButton: { width: 40, height: 40 },
   backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   listContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 80 },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderRadius: 12, padding: 16, marginBottom: 10,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+    borderRadius: 18, padding: 16, marginBottom: 10,
   },
   cardHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 8,
   },
-  statusBadge: {
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-  },
-  statusPending: { backgroundColor: 'rgba(235,160,60,0.15)' },
-  statusAnswered: { backgroundColor: 'rgba(52,199,89,0.15)' },
-  statusText: { fontFamily: 'SUIT-SemiBold', fontSize: 11 },
-  statusTextPending: { color: Colors.brand.warning },
-  statusTextAnswered: { color: Colors.brand.success },
-  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  title: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white, marginBottom: 4 },
-  content: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
+  statusBadge: { paddingHorizontal: 9, height: 22, borderRadius: 11, justifyContent: 'center' },
+  statusPending: { backgroundColor: T.warnSoft },
+  statusAnswered: { backgroundColor: T.mainSoft },
+  statusText: { fontFamily: 'SUIT-Bold', fontSize: 11 },
+  statusTextPending: { color: T.warnText },
+  statusTextAnswered: { color: T.main },
+  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text, marginBottom: 4 },
+  content: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
   emptyArea: { alignItems: 'center', justifyContent: 'center', paddingTop: 60 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.3)' },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute },
   bottomArea: { paddingHorizontal: 20, paddingVertical: 12 },
-  addButton: {
-    height: 54, borderRadius: 14,
-    backgroundColor: Colors.brand.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  addButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
 });

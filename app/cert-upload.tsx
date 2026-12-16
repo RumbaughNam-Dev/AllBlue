@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   View, Text, StyleSheet, Pressable, Image, Alert,
-  Platform, ActivityIndicator, ScrollView,
+  Platform, ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,12 +10,12 @@ import * as ImagePicker from 'expo-image-picker';
 import Colors from '@/constants/Colors';
 import { api } from '@/services/api';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 export default function CertUploadScreen() {
   const insets = useSafeAreaInsets();
@@ -90,15 +90,15 @@ export default function CertUploadScreen() {
 
       {/* Header */}
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>자격증 등록 요청</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {/* 제목과 아래 버튼 사이만 스크롤 */}
@@ -107,7 +107,7 @@ export default function CertUploadScreen() {
         {rejectReason && (
           <View style={styles.rejectBanner}>
             <View style={styles.rejectIcon}>
-              <Text style={styles.rejectIconText}>!</Text>
+              <Ionicons name="alert" size={14} color={T.bg} />
             </View>
             <Text style={styles.rejectText}>
               지난 자격증 등록 요청 건은 <Text style={styles.rejectReason}>{rejectReason}</Text> 사유로 거절되었습니다.
@@ -125,7 +125,7 @@ export default function CertUploadScreen() {
             <Image source={{ uri: imageUri }} style={styles.previewImage} resizeMode="contain" />
           ) : (
             <View style={styles.placeholder}>
-              <Text style={styles.placeholderIcon}>+</Text>
+              <Ionicons name="add" size={36} color={T.textMute} />
               <Text style={styles.placeholderText}>사진 선택</Text>
             </View>
           )}
@@ -140,22 +140,7 @@ export default function CertUploadScreen() {
 
       {/* Submit Button */}
       <View style={styles.bottomArea}>
-        <Pressable
-          style={({ pressed }) => [
-            styles.submitButton, glassClear,
-            !imageUri && styles.submitButtonDisabled,
-            pressed && styles.submitButtonPressed,
-          ]}
-          onPress={handleSubmit}
-          disabled={uploading || !imageUri}
-        >
-          <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-          {uploading ? (
-            <ActivityIndicator color={Colors.brand.primary} />
-          ) : (
-            <Text style={styles.submitText}>인증 요청</Text>
-          )}
-        </Pressable>
+        <TideButton label="인증 요청" variant="main" onPress={handleSubmit} busy={uploading} disabled={!imageUri} />
       </View>
       <UploadProgressPopup {...uploads.popup} />
     </View>
@@ -165,7 +150,7 @@ export default function CertUploadScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
   },
   header: {
     flexDirection: 'row',
@@ -174,54 +159,45 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
+  backButton: { width: 40, height: 40 },
   headerTitle: {
     fontFamily: 'SUIT-Bold',
     fontSize: 18,
-    color: Colors.brand.white,
+    color: T.text,
   },
   scroll: {
     flex: 1,
   },
   content: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 24,
   },
   rejectBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    backgroundColor: 'rgba(255,120,120,0.15)',
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 20,
+    backgroundColor: T.warnSoft,
+    borderWidth: 1,
+    borderColor: T.warnBorder,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 24,
     gap: 10,
   },
   rejectIcon: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: '#FF8A8A',
+    backgroundColor: T.warnText,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 1,
-  },
-  rejectIconText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 14,
-    color: Colors.brand.white,
   },
   rejectText: {
     flex: 1,
     fontFamily: 'SUIT-Regular',
     fontSize: 13,
-    color: '#FF8A8A',
+    color: T.warnText,
     lineHeight: 20,
   },
   rejectReason: {
@@ -229,23 +205,24 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: 'SUIT-Bold',
-    fontSize: 22,
-    color: Colors.brand.white,
+    fontSize: 26,
+    letterSpacing: -0.5,
+    color: T.text,
     marginBottom: 8,
   },
   description: {
     fontFamily: 'SUIT-Regular',
-    fontSize: 14,
-    color: 'rgba(255,255,255,0.5)',
+    fontSize: 15,
+    color: T.textSub,
     marginBottom: 28,
   },
   imageArea: {
     width: '100%',
     aspectRatio: 4 / 3,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 22,
+    backgroundColor: T.card,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(255,255,255,0.2)',
     borderStyle: 'dashed',
     overflow: 'hidden',
   },
@@ -259,44 +236,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-  placeholderIcon: {
-    fontSize: 36,
-    color: 'rgba(255,255,255,0.25)',
-  },
   placeholderText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 14,
-    color: 'rgba(255,255,255,0.3)',
+    color: T.textMute,
   },
   changeText: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 14,
-    color: '#00E5FF',
+    color: T.main,
     textAlign: 'center',
     marginTop: 16,
   },
   bottomArea: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 12,
     paddingBottom: Platform.OS === 'android' ? 12 : 0,
-  },
-  submitButton: {
-    height: 54,
-    borderRadius: 14,
-    backgroundColor: Colors.brand.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  submitButtonDisabled: {
-    opacity: 0.4,
-  },
-  submitButtonPressed: {
-    opacity: 0.85,
-    transform: [{ scale: 0.98 }],
-  },
-  submitText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 16,
-    color: Colors.brand.primary,
   },
 });

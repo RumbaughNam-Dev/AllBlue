@@ -6,7 +6,6 @@ import { useLocalSearchParams, useNavigation, useRouter, usePreventRemove } from
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import { api } from '@/services/api';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
 import TourImageGrid from './TourImageGrid';
 import TourLinkPopup from './TourLinkPopup';
@@ -18,7 +17,8 @@ import {
 import { STYLE_LABEL, formatTourPeriod } from './ui';
 import { TOURS_CHANGED } from './nav';
 
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
+
 
 // 8장 제안하기 (강사 · admin): 인솔자 모집중 투어에 인솔 정보(인솔자로 등록과 같은 칸) + 한마디. ?proposalId=면 제안 수정
 export default function TourProposeScreen() {
@@ -116,7 +116,7 @@ export default function TourProposeScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <TourHeader title={editing ? '제안 수정' : '제안하기'} onBack={() => router.back()} />
       {loading ? (
-        <View style={styles.loading}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>
+        <View style={styles.loading}><ActivityIndicator size="large" color={T.textMute} /></View>
       ) : (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEnabled={!dragging}>
@@ -141,12 +141,12 @@ export default function TourProposeScreen() {
 
           <FieldLabel text="투어명" required error={shown('title')} />
           <TextInput style={[fs.input, shown('title') && fs.inputError]} value={form.title} onChangeText={text => update('title', text)} onBlur={() => touch('title')}
-            placeholder="예) 보홀 펀다이빙 4박 5일" placeholderTextColor="rgba(255,255,255,0.25)" maxLength={L.titleMax} returnKeyType="done" />
+            placeholder="예) 보홀 펀다이빙 4박 5일" placeholderTextColor={T.placeholder} maxLength={L.titleMax} returnKeyType="done" />
 
           <FieldLabel text="참가비 (1인)" required error={shown('fee')} />
           <Suffixed suffix="원" error={!!shown('fee')}>
             <TextInput style={fs.suffixedInput} value={feeDigits(form.fee)} onChangeText={text => update('fee', digitsOnly(text).slice(0, 10))} onBlur={() => touch('fee')}
-              placeholder="예) 1,200,000" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="number-pad" />
+              placeholder="예) 1,200,000" placeholderTextColor={T.placeholder} keyboardType="number-pad" />
           </Suffixed>
 
           <LinkList links={form.links} error={shown('links')}
@@ -156,16 +156,15 @@ export default function TourProposeScreen() {
 
           <FieldLabel text="한마디 (등록자에게 · 선택)" note={`${form.message.trim().length}/${L.proposalMessageMax}`} error={shown('message')} />
           <TextInput style={[fs.input, fs.textArea]} value={form.message} onChangeText={text => { touch('message'); update('message', text); }} multiline
-            maxLength={L.proposalMessageMax} placeholder="예) 보홀에서 10년째 투어를 진행하고 있어요." placeholderTextColor="rgba(255,255,255,0.25)" />
+            maxLength={L.proposalMessageMax} placeholder="예) 보홀에서 10년째 투어를 진행하고 있어요." placeholderTextColor={T.placeholder} />
           <Text style={fs.guide}>보내면 등록자에게 알림이 가요. 제안 내용은 등록자만 볼 수 있어요.</Text>
         </ScrollView>
 
         <View style={styles.bottomArea}>
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: !valid || submitting }}
-            style={({ pressed }) => [styles.submitButton, glassClear, pressed && { opacity: 0.85 }, (!valid || submitting) && { opacity: 0.45 }]}
+            style={({ pressed }) => [styles.submitButton, pressed && { backgroundColor: T.mainPressed }, (!valid || submitting) && styles.submitOff]}
             onPress={submit} disabled={!valid || submitting}>
-            <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-            {submitting ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.submitText}>{editing ? '수정 저장' : '제안 보내기'}</Text>}
+            {submitting ? <ActivityIndicator color={T.onMain} /> : <Text style={[styles.submitText, !valid && styles.submitTextOff]}>{editing ? '수정 저장' : '제안 보내기'}</Text>}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -178,11 +177,13 @@ export default function TourProposeScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 24 },
-  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white },
+  summaryTitle: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
   bottomArea: { paddingHorizontal: SIDE, paddingVertical: 12 },
-  submitButton: { height: 54, borderRadius: 14, backgroundColor: Colors.brand.white, alignItems: 'center', justifyContent: 'center' },
-  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  submitButton: { height: 54, borderRadius: 27, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  submitOff: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  submitTextOff: { color: T.textMute },
+  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.onMain },
 });

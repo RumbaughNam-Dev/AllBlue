@@ -6,9 +6,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
-import FloatingActionButton from '@/components/FloatingActionButton';
-import { useAiFabLift } from '@/features/ai/fabLift';
-import GlassChip from '@/components/GlassChip';
+import { TideButton } from '@/components/tide';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { getTabBarContentClearance, getSideStripBottomGap, hasSideTabStrip } from '@/utils/tabBarLayout';
@@ -19,9 +17,11 @@ import { GRID_GAP, gridColumns } from './ui';
 import { TOURS_CHANGED } from './nav';
 
 const SIDE = 20;
+const T = Colors.tide;
 
 // 3장 투어 홈: 위 버튼 줄(고정: 내 투어 · 투어 검색) · 광고 최대 5개 · '참여자 모집중' · '인솔자 모집중' · '모집 마감' 세 줄
-// (가로 스크롤, 최근 등록 순 10개) · 아래 '여행 만들기' 큰 버튼 (다이빙 만들기 · 친한친구 등록과 같은 모양)
+// (가로 스크롤, 최근 등록 순 10개) · 아래 '여행 만들기' 큰 버튼
+// TIDE 리스킨 (2026-12-16): 큰 제목 '바다로 떠나는 다음 투어', '여행 만들기'는 떠 있는 버튼 → 목록 끝 메인 캡슐
 export default function TourHomeScreen() {
   const appRouter = useAppRouter(); // 상세는 펼친 화면이면 오른쪽 칸
   const router = useRouter(); // 등록 · 내 투어 · 검색 · 전체보기는 전체 화면 (24장)
@@ -54,7 +54,6 @@ export default function TourHomeScreen() {
 
   const openTour = (tourId: number) => appRouter.push({ pathname: '/tour-detail', params: { id: String(tourId) } });
   const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
-  useAiFabLift(54); // 아래 '여행 만들기' 위로 AI 버튼을 올림
 
   // 광고: 가로 16:9, 화면 높이의 1/3을 넘지 않게
   const inner = Math.max(0, width - SIDE * 2);
@@ -66,20 +65,21 @@ export default function TourHomeScreen() {
 
   return (
     <View style={styles.container} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
+      <Text style={styles.hero} accessibilityRole="header">바다로 떠나는{'\n'}다음 투어</Text>
       <View style={styles.actions}>
         <ActionChip label="내 투어" onPress={() => router.push('/tour-mine')} />
         <ActionChip icon="search" label="투어 검색" onPress={() => router.push('/tour-search')} />
       </View>
 
       {state === 'loading' && !home ? (
-        <View style={styles.center}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>
       ) : state === 'error' && !home ? (
         <Pressable onPress={() => void load('first')} style={styles.center}>
           <Text style={styles.emptyText}>투어를 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
         </Pressable>
       ) : (
         <ScrollView
-          contentContainerStyle={[styles.scroll, { paddingBottom: bottomSpace + 90 }, empty && styles.scrollEmpty]}
+          contentContainerStyle={[styles.scroll, { paddingBottom: bottomSpace + 100 }, empty && styles.scrollEmpty]}
           showsVerticalScrollIndicator={false}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}
         >
@@ -98,19 +98,12 @@ export default function TourHomeScreen() {
                 onSeeAll={() => router.push({ pathname: '/tour-list', params: { status: 'CLOSED' } })} onOpen={openTour} />
             </>
           )}
+          {/* 여행 만들기 (2026-11-08): 누르면 참여자 · 인솔자를 고르는 등록 화면. TIDE: 목록 끝 메인 캡슐 */}
+          <View style={styles.createArea}>
+            <TideButton label="여행 만들기" onPress={() => router.push('/tour-register')} />
+          </View>
         </ScrollView>
       )}
-
-      {/* 여행 만들기 (2026-11-08): '투어 등록'이 인솔자 전용처럼 들려 바꾸고 아래 큰 버튼으로. 누르면 참여자 · 인솔자를 고르는 등록 화면 */}
-      <View style={[styles.bottomArea, { bottom: bottomSpace }]}>
-        <FloatingActionButton
-          label="여행 만들기"
-          onPress={() => router.push('/tour-register')}
-          fallbackStyle={styles.addButton}
-          fallbackPressedStyle={styles.addButtonPressed}
-          fallbackTextStyle={styles.addButtonText}
-        />
-      </View>
     </View>
   );
 }
@@ -123,8 +116,8 @@ function Row({ title, tours, cardWidth, emptyText, onSeeAll, onOpen }: {
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>{title}</Text>
         {tours.length ? (
-          <Pressable onPress={onSeeAll} hitSlop={8} style={({ pressed }) => pressed && { opacity: 0.6 }}>
-            <Text style={styles.seeAll}>전체보기 ›</Text>
+          <Pressable accessibilityRole="button" onPress={onSeeAll} hitSlop={8} style={({ pressed }) => [styles.seeAllPill, pressed && { backgroundColor: T.glassPressed }]}>
+            <Text style={styles.seeAll}>전체보기</Text>
           </Pressable>
         ) : null}
       </View>
@@ -142,44 +135,35 @@ function Row({ title, tours, cardWidth, emptyText, onSeeAll, onOpen }: {
   );
 }
 
-// 글자 칩. prominent면 흰 바탕 · 남색 글자 (화면의 주요 버튼)
-function ActionChip({ icon, label, prominent = false, onPress }: { icon?: 'add' | 'search'; label: string; prominent?: boolean; onPress: () => void }) {
-  const color = prominent ? Colors.brand.primary : Colors.brand.white;
+// 글래스 캡슐 칩 (TIDE)
+function ActionChip({ icon, label, onPress }: { icon?: 'add' | 'search'; label: string; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => pressed && { opacity: 0.6 }}>
-      <GlassChip prominent={prominent} fallbackStyle={[styles.chipFallback, prominent && styles.chipProminent]}>
-        <View style={styles.chipContent}>
-          {icon && <Ionicons name={icon} size={15} color={color} />}
-          <Text style={[styles.chipText, { color }]}>{label}</Text>
-        </View>
-      </GlassChip>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.chip, pressed && { backgroundColor: T.glassPressed }]}>
+      <View style={styles.chipContent}>
+        {icon && <Ionicons name={icon} size={15} color={T.text} />}
+        <Text style={styles.chipText}>{label}</Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
-  actions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingHorizontal: SIDE, paddingTop: 4, paddingBottom: 12 },
-  chipProminent: { backgroundColor: Colors.brand.white },
-  chipFallback: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.12)' },
-  chipContent: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  chipText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.white },
+  container: { flex: 1, backgroundColor: 'transparent' },
+  hero: { fontFamily: 'SUIT-Bold', fontSize: 28, lineHeight: 38, letterSpacing: -0.5, color: T.text, paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 12 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: SIDE, paddingBottom: 12 },
+  chip: { height: 38, paddingHorizontal: 16, borderRadius: 19, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  chipContent: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  chipText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
   scroll: { paddingTop: 4 },
   scrollEmpty: { flexGrow: 1 },
   bannerArea: { paddingHorizontal: SIDE, marginBottom: 8 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, paddingTop: 18, paddingBottom: 12 },
-  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  seeAll: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, paddingTop: 26, paddingBottom: 12 },
+  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  seeAllPill: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  seeAll: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.text },
   cardList: { paddingHorizontal: SIDE, gap: GRID_GAP },
-  rowEmpty: { paddingHorizontal: SIDE, fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.4)' },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.35)', textAlign: 'center' },
-  // 다이빙 목록 '다이빙 만들기' · 친구 '친한친구 등록'과 같은 하단 큰 버튼 (흰 바탕 + 남색 글씨, 그림자로 목록 위에 떠 보이게)
-  bottomArea: { position: 'absolute', left: SIDE, right: SIDE },
-  addButton: {
-    height: 54, borderRadius: 14, backgroundColor: Colors.brand.white, alignItems: 'center', justifyContent: 'center',
-    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6,
-  },
-  addButtonPressed: { opacity: 0.85 },
-  addButtonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  rowEmpty: { paddingHorizontal: SIDE, fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute, textAlign: 'center' },
+  createArea: { paddingHorizontal: SIDE, paddingTop: 28 },
 });

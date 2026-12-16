@@ -14,11 +14,12 @@ import { api, UserLicense, AchievementRequirement } from '@/services/api';
 import Spinner from '@/components/Spinner';
 import GlassCircle from '@/components/GlassCircle';
 import type { TextInputInstance } from 'react-native';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton, TideCard, TideTag } from '@/components/tide';
 
-// Save keeps its warning color on glass.
-const WARNING_TINT = 'rgba(255,170,0,0.75)';
+// TIDE 리스킨 (2026-12-16): 저장은 화면의 핵심 행동이라 메인 캡슐
+const T = Colors.tide;
 
 function RequirementItem({ item, passed, disabled, onToggle, onUncheck }: {
   item: AchievementRequirement;
@@ -76,7 +77,7 @@ function RequirementItem({ item, passed, disabled, onToggle, onUncheck }: {
 
   const textColor = strikeAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['rgba(255,255,255,0.7)', 'rgba(255,255,255,0.35)'],
+    outputRange: ['rgba(255,255,255,0.85)', 'rgba(255,255,255,0.35)'],
   });
 
   const checkScale = checkAnim.interpolate({
@@ -298,7 +299,7 @@ export default function DebriefingScreen() {
         onBlur={() => keyboardInput.blur(memoRef.current)}
         style={styles.memoInput}
         placeholder="오늘 교육 내용, 피드백, 다음 시간 목표 등을 기록하세요."
-        placeholderTextColor="rgba(255,255,255,0.25)"
+        placeholderTextColor={T.placeholder}
         multiline
         numberOfLines={5}
         textAlignVertical="top"
@@ -319,15 +320,15 @@ export default function DebriefingScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40}>
+              <Ionicons name="chevron-back" size={20} color={T.text} />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>디브리핑</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -336,7 +337,7 @@ export default function DebriefingScreen() {
         <>
           {/* 상단 정보 + 과정성취표 */}
           <View style={styles.topArea}>
-            <View style={styles.infoSection}>
+            <TideCard style={styles.infoSection}>
               <View style={styles.infoRow}>
                 <Text style={styles.infoLabel}>이름</Text>
                 <ProfileLink userId={profileUserId} label={participantName}><Text style={styles.infoValue}>{participantName}</Text></ProfileLink>
@@ -346,13 +347,11 @@ export default function DebriefingScreen() {
                   <Text style={styles.infoLabel}>자격증 과정</Text>
                   <View style={styles.licenseInfo}>
                     <Text style={styles.infoValue}>{licenseName}</Text>
-                    <View style={styles.statusBadge}>
-                      <Text style={styles.statusText}>진행중</Text>
-                    </View>
+                    <TideTag label="진행중" tone="electric" />
                   </View>
                 </View>
               )}
-            </View>
+            </TideCard>
 
             {!guestUser && inProgressLicense ? (
               <>
@@ -398,7 +397,7 @@ export default function DebriefingScreen() {
                             style={styles.valueInput}
                             accessibilityLabel={`${item.name} 기록`}
                             placeholder={item.unit === 'SEC' ? '분:초 (예: 4:01)' : '수치 입력'}
-                            placeholderTextColor="rgba(255,255,255,0.3)"
+                            placeholderTextColor={T.placeholder}
                             keyboardType={item.unit === 'SEC' ? 'numbers-and-punctuation' : 'decimal-pad'}
                             value={valueDrafts[item.id] ?? achievementValueText(item.measuredValue, item.unit)}
                             onChangeText={(text) => setValueDrafts((prev) => ({ ...prev, [item.id]: text }))}
@@ -425,14 +424,7 @@ export default function DebriefingScreen() {
 
           {/* 하단 */}
           <View style={[styles.bottomArea, { paddingBottom: insets.bottom + 12 }]}>
-            <Pressable
-              style={({ pressed }) => [styles.saveButton, glassClear, pressed && { opacity: 0.85 }, saving && { opacity: 0.5 }]}
-              onPress={handleSave}
-              disabled={saving}
-            >
-              <GlassBackground radius={12} interactive tintColor={WARNING_TINT} />
-              <Text style={styles.saveButtonText}>{saving ? '저장 중...' : '저장'}</Text>
-            </Pressable>
+            <TideButton label={saving ? '저장 중...' : '저장'} onPress={handleSave} disabled={saving} />
           </View>
         </>
       )}
@@ -442,150 +434,131 @@ export default function DebriefingScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  backButton: { width: 40, height: 40 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 
-  topArea: { flex: 1, paddingHorizontal: 24, paddingTop: 16 },
-  infoSection: {},
-  infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
+  topArea: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
+  infoSection: { gap: 12 },
+  infoRow: { flexDirection: 'row', alignItems: 'center' },
   infoLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textMute,
     width: 80,
   },
   infoValue: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text,
   },
-  licenseInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  statusBadge: {
-    backgroundColor: 'rgba(235,160,60,0.15)',
-    paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6,
-  },
-  statusText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11, color: Colors.brand.warning,
-  },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 14 },
+  licenseInfo: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  divider: { height: 0, marginVertical: 12 },
   sectionTitleRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 12,
   },
   sectionTitle: {
-    fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text,
   },
+  // 세그먼트: 글래스 캡슐 트랙 안에 선택된 칸만 메인 알약
   segmentWrap: {
-    flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 8, overflow: 'hidden',
+    flexDirection: 'row', backgroundColor: T.glass,
+    borderWidth: 1, borderColor: T.glassBorder,
+    borderRadius: 17, padding: 3,
   },
   segmentItem: {
-    paddingHorizontal: 10, paddingVertical: 5,
-    borderRadius: 8,
+    height: 26, paddingHorizontal: 12, justifyContent: 'center',
+    borderRadius: 13,
   },
   segmentItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.main,
   },
   segmentText: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 11, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Bold', fontSize: 12, color: T.textSub,
   },
   segmentTextActive: {
-    color: Colors.brand.white,
+    color: T.onMain,
   },
 
   valueRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 20, marginBottom: 12 },
-  valueInput: { flex: 1, minHeight: 40, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.08)', color: '#fff', fontFamily: 'SUIT-Regular', fontSize: 14 },
-  valueUnit: { color: 'rgba(255,255,255,0.6)', fontSize: 13, minWidth: 40 },
+  valueInput: { flex: 1, height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, color: T.text, fontFamily: 'SUIT-Regular', fontSize: 15 },
+  valueUnit: { fontFamily: 'SUIT-Regular', color: T.textSub, fontSize: 13, minWidth: 40 },
   requirementsList: { flex: 1 },
   requirementsContent: { paddingBottom: 8 },
   stickyGroupHeader: {
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
     paddingVertical: 8,
   },
   groupHeaderText: {
-    fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white,
+    fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text,
   },
   groupedItem: { paddingLeft: 16 },
   requirementRow: {
-    flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingLeft: 4,
+    flexDirection: 'row', alignItems: 'center', paddingVertical: 9, paddingLeft: 4,
   },
   reqDot: {
     width: 6, height: 6, borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: T.textFaint,
     marginRight: 10,
   },
   reqTextWrap: {
     flex: 1, justifyContent: 'center',
   },
   requirementText: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.7)',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.85)',
   },
   measureText: {
     position: 'absolute', opacity: 0, alignSelf: 'flex-start',
   },
   strikeLine: {
     position: 'absolute', left: 0, top: '50%',
-    height: 1.5, backgroundColor: 'rgba(255,255,255,0.4)',
+    height: 1.5, backgroundColor: T.textMute,
   },
   checkCircleUndone: {
-    width: 22, height: 22, borderRadius: 11,
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    width: 24, height: 24, borderRadius: 12,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center',
     marginLeft: 10,
   },
   checkMarkUndone: {
-    fontSize: 12, fontWeight: 'bold', color: 'rgba(255,255,255,0.3)',
+    fontSize: 12, fontWeight: 'bold', color: T.textFaint,
   },
   checkCircleDone: {
-    width: 22, height: 22, borderRadius: 11,
-    backgroundColor: Colors.brand.success,
+    width: 24, height: 24, borderRadius: 12,
+    backgroundColor: T.main,
     alignItems: 'center', justifyContent: 'center',
     marginLeft: 10,
   },
   checkMark: {
-    fontSize: 12, fontWeight: 'bold', color: '#FFFFFF',
+    fontSize: 12, fontWeight: 'bold', color: T.onMain,
   },
   emptyText: {
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute,
     textAlign: 'center', marginTop: 20,
   },
 
   bottomArea: {
-    paddingHorizontal: 24, paddingTop: 12,
-    borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)',
+    paddingHorizontal: 20, paddingTop: 12,
+    borderTopWidth: 1, borderTopColor: T.divider,
   },
-  memoSection: { paddingTop: 12 },
+  memoSection: { paddingTop: 16 },
   memoLabel: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.6)',
-    marginBottom: 8,
+    fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text,
+    marginBottom: 10,
   },
   memoInput: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 10, padding: 14,
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.white,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
+    borderRadius: 20, padding: 16,
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text,
     height: 120,
     marginBottom: 12,
   },
   memoInputInline: {
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    borderRadius: 10, padding: 14,
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.white,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
+    borderRadius: 20, padding: 16,
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text,
     height: 120,
-  },
-  saveButton: {
-    height: 50, borderRadius: 12,
-    backgroundColor: Colors.brand.warning,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  saveButtonText: {
-    fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white,
   },
 });

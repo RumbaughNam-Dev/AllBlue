@@ -2,6 +2,9 @@ import { Link, Stack } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
 import { Text, View } from '@/components/Themed';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 export default function NotFoundScreen() {
   return (
@@ -24,17 +27,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: 20,
+    backgroundColor: T.bg,
   },
   title: {
+    fontFamily: 'SUIT-Bold',
     fontSize: 20,
-    fontWeight: 'bold',
+    color: T.text,
   },
   link: {
     marginTop: 15,
     paddingVertical: 15,
   },
   linkText: {
+    fontFamily: 'SUIT-SemiBold',
     fontSize: 14,
-    color: '#2e78b7',
+    color: T.main,
   },
 });

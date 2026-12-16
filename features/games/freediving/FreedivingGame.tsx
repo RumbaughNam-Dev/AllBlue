@@ -9,6 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/services/api';
 import FreedivingView, { Camera, controlsLayout, StickView } from './FreedivingView';
 import { BAL_DEAD, BAL_FEEL, balanceOf, clamp, createGame, DiveState, GameInput, recordOf, scoreOf, stepGame, TARGET_DEPTH } from './sim';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 // 프리다이빙 게임 화면: 화면 갱신 · 두 손가락 터치(왼쪽 방향 · 오른쪽 이퀄) · 시작 안내 · WASTED · 블랙아웃 · 점수 · 기록 저장
 type Ended = 'wasted' | 'blackout' | 'done' | null;
@@ -288,7 +291,7 @@ function SavedLine({ saved, onSave }: { saved: Saved; onSave: () => void }) {
   if (saved.status === 'error') {
     return (
       <Pressable accessibilityRole="button" onPress={onSave} hitSlop={8}>
-        <Text style={[styles.savedText, { color: '#FFB4AC' }]}>기록을 저장하지 못했어요 · <Text style={styles.savedLink}>다시 저장</Text></Text>
+        <Text style={[styles.savedText, { color: T.warnText }]}>기록을 저장하지 못했어요 · <Text style={styles.savedLink}>다시 저장</Text></Text>
       </Pressable>
     );
   }
@@ -324,7 +327,7 @@ function Result({ state, saved, bottom, onRetry, onSave, onRecords, onExit }: {
     <View style={[StyleSheet.absoluteFill, styles.overlay, dead && { justifyContent: 'flex-end', paddingBottom: bottom + 24, backgroundColor: 'transparent' }]}>
       <View style={styles.card}>
         <Text style={styles.resultLabel}>{wastedEnd ? '고막이 버티지 못했어요' : blackoutEnd ? '폐 공기가 다 떨어졌어요' : '수면으로 돌아왔어요'}</Text>
-        <Text style={[styles.score, dead && { color: '#FF5A4E' }]}>{sc.total}<Text style={styles.scoreUnit}>점</Text></Text>
+        <Text style={[styles.score, dead && { color: T.warn }]}>{sc.total}<Text style={styles.scoreUnit}>점</Text></Text>
         <SavedLine saved={saved} onSave={onSave} />
         {wastedEnd ? (
           <Text style={styles.lead}>압력 바늘이 오른쪽 끝까지 갔어요.{'\n'}두 번째 선을 넘기 전에 이퀄해 주세요.</Text>
@@ -355,29 +358,29 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#062A4D' },
   close: {
     position: 'absolute', width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.25)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
-  toast: { position: 'absolute', alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 10, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.55)' },
-  toastText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: '#FFFFFF' },
-  overlay: { backgroundColor: 'rgba(2,14,28,0.55)', justifyContent: 'center', paddingHorizontal: 20 },
-  card: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 20, padding: 22, backgroundColor: 'rgba(2,62,115,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 24, color: '#FFFFFF', textAlign: 'center' },
-  lead: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.8)', textAlign: 'center', marginTop: 8 },
+  toast: { position: 'absolute', alignSelf: 'center', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20, backgroundColor: 'rgba(16,22,29,0.92)', borderWidth: 1, borderColor: T.cardBorder },
+  toastText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.text },
+  overlay: { backgroundColor: 'rgba(5,8,12,0.6)', justifyContent: 'center', paddingHorizontal: 20 },
+  card: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 28, padding: 24, backgroundColor: T.sheet, borderWidth: 1, borderColor: T.cardBorder },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 26, letterSpacing: -0.5, color: T.text, textAlign: 'center' },
+  lead: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: T.textSub, textAlign: 'center', marginTop: 8 },
   steps: { gap: 10, marginTop: 16 },
   step: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#00B4D8', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
-  stepNumText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: '#FFFFFF' },
-  stepText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 20, color: '#FFFFFF' },
-  primary: { height: 50, marginTop: 20, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#00B4D8' },
-  primaryText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: '#FFFFFF' },
-  secondary: { height: 46, marginTop: 8, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
-  secondaryText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: '#FFFFFF' },
+  stepNum: { width: 22, height: 22, borderRadius: 11, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  stepNumText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.onMain },
+  stepText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 20, color: T.textSub },
+  primary: { height: 54, marginTop: 20, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: T.main },
+  primaryText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.onMain },
+  secondary: { height: 48, marginTop: 10, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  secondaryText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
   subRow: { flexDirection: 'row', gap: 8 },
   introScroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 20, paddingVertical: 24 },
   subButton: { flex: 1 },
-  savedText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 2 },
-  savedBest: { color: '#00E5FF' },
-  savedLink: { textDecorationLine: 'underline', color: '#FFFFFF' },
+  savedText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub, textAlign: 'center', marginTop: 2 },
+  savedBest: { color: T.main },
+  savedLink: { textDecorationLine: 'underline', color: T.text },
   wastedDim: { backgroundColor: 'rgba(40,40,40,0.6)', alignItems: 'center' },
   wastedText: {
     fontFamily: 'SUIT-Bold', fontSize: 64, letterSpacing: 4, color: '#E0263B',
@@ -389,14 +392,14 @@ const styles = StyleSheet.create({
     fontFamily: 'SUIT-Bold', fontSize: 50, letterSpacing: 4, color: 'rgba(235,240,247,0.92)',
     textShadowColor: 'rgba(120,160,255,0.35)', textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 12,
   },
-  resultLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'rgba(255,255,255,0.8)', textAlign: 'center' },
-  score: { fontFamily: 'SUIT-Bold', fontSize: 56, color: '#00E5FF', textAlign: 'center', marginTop: 4 },
-  scoreUnit: { fontSize: 22, color: 'rgba(255,255,255,0.8)' },
+  resultLabel: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.textSub, textAlign: 'center' },
+  score: { fontFamily: 'SUIT-Regular', fontSize: 56, color: T.text, textAlign: 'center', marginTop: 4 },
+  scoreUnit: { fontSize: 22, color: T.textSub },
   rows: { marginTop: 12, gap: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)' },
-  rowLabel: { width: 96, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.75)' },
-  rowValue: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, color: '#FFFFFF' },
-  rowPts: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#FFFFFF' },
-  rowMax: { fontFamily: 'SUIT-Regular', fontSize: 11, color: 'rgba(255,255,255,0.55)' },
-  note: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.6)', marginTop: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 18, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
+  rowLabel: { width: 96, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub },
+  rowValue: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, color: T.text },
+  rowPts: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.main },
+  rowMax: { fontFamily: 'SUIT-Regular', fontSize: 11, color: T.textMute },
+  note: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute, marginTop: 2 },
 });

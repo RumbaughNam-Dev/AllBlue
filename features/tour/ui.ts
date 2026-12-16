@@ -1,38 +1,43 @@
+import Colors from '@/constants/Colors';
 import type { TourApplicationStatus, TourCard, TourProposalStatus, TourStatus, TourStyle } from '@/services/api';
 
 type Badge = { label: string; color: string; text: string };
 
+const T = Colors.tide;
+// TIDE 배지 면: 사진 위에서도 읽히는 불투명한 무채색 · 메인 · 일렉트릭 · 주의
+const NEUTRAL = '#232B33';
+
 // 설계서 2장 상태 배지 (카드 · 상세 · 내 투어가 같은 색)
 export const TOUR_STATUS: Record<TourStatus, Badge> = {
-  PENDING: { label: '승인 대기', color: '#B8D4F0', text: '#023E73' },
-  REVISION: { label: '보완 요청', color: '#FF8A75', text: '#FFFFFF' },
-  RECRUITING: { label: '참여자 모집중', color: '#00B4D8', text: '#FFFFFF' },
-  SEEKING_LEADER: { label: '인솔자 모집중', color: '#8E7CFF', text: '#FFFFFF' },
-  CLOSED: { label: '모집 마감', color: '#FFD166', text: '#3A2A00' },
-  EXPIRED: { label: '만료', color: '#9AA5B1', text: '#FFFFFF' },
+  PENDING: { label: '승인 대기', color: NEUTRAL, text: T.text },
+  REVISION: { label: '보완 요청', color: T.warn, text: '#FFFFFF' },
+  RECRUITING: { label: '참여자 모집중', color: T.main, text: T.onMain },
+  SEEKING_LEADER: { label: '인솔자 모집중', color: T.electric, text: T.onElectric },
+  CLOSED: { label: '모집 마감', color: NEUTRAL, text: T.textSub },
+  EXPIRED: { label: '만료', color: NEUTRAL, text: T.textMute },
 };
 
 // 참여한 탭: 신청 중 · 참여 확정
 export const APPLICATION_STATUS: Partial<Record<TourApplicationStatus, Badge>> = {
-  PENDING: { label: '신청 중', color: '#B8D4F0', text: '#023E73' },
-  ACCEPTED: { label: '참여 확정', color: '#00B4D8', text: '#FFFFFF' },
+  PENDING: { label: '신청 중', color: NEUTRAL, text: T.text },
+  ACCEPTED: { label: '참여 확정', color: T.main, text: T.onMain },
 };
 
 // 제안한 탭: 승낙 대기 · 보류(인원이 다시 모이는 중) · 승낙됨 · 마감
 export const PROPOSAL_STATUS: Record<TourProposalStatus, Badge> = {
-  WAITING: { label: '승낙 대기', color: '#00B4D8', text: '#FFFFFF' },
-  HELD: { label: '보류', color: '#B8D4F0', text: '#023E73' },
-  ACCEPTED: { label: '승낙됨', color: '#FFD166', text: '#3A2A00' },
-  CLOSED: { label: '마감', color: '#9AA5B1', text: '#FFFFFF' },
+  WAITING: { label: '승낙 대기', color: T.electric, text: T.onElectric },
+  HELD: { label: '보류', color: NEUTRAL, text: T.text },
+  ACCEPTED: { label: '승낙됨', color: T.main, text: T.onMain },
+  CLOSED: { label: '마감', color: NEUTRAL, text: T.textMute },
 };
 
 export const STYLE_LABEL: Record<TourStyle, string> = { DIVING_ONLY: '오직 다이빙만', DIVING_SIGHTSEEING: '다이빙 + 관광' };
 
-export const CYAN = '#00E5FF';
+export const CYAN = T.main;
 
 // 메뉴 시트가 다 닫힌 뒤에 다음 창(확인 창 · 팝업 · 공유)을 열어야 iOS에서 뜸
 export const AFTER_SHEET_MS = 600;
-export const LAVENDER = '#C9C0FF';
+export const LAVENDER = T.electricText;
 
 // '2026-11-14', '2026-11-17' → '11.14 - 11.17'; 당일 투어는 하루만
 export function formatTourPeriod(startDate: string, endDate: string) {

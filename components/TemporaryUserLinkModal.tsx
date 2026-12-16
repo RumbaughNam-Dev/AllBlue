@@ -9,6 +9,10 @@ import { api, TemporaryLinkPreview } from '@/services/api';
 import { useSearch } from '@/hooks/useSearch';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 import GlassCircle from '@/components/GlassCircle';
+import { Ionicons } from '@expo/vector-icons';
+import { TideButton } from '@/components/tide';
+
+const T = Colors.tide;
 
 type Props = {
   visible: boolean;
@@ -83,17 +87,17 @@ export default function TemporaryUserLinkModal({ visible, scheduleId, source, on
           <View style={[styles.card, { maxHeight: cardMaxHeight }]} accessibilityViewIsModal>
             <View style={styles.header}>
               <Text style={styles.title}>가입 사용자로 연결</Text>
-              <Pressable onPress={close} disabled={busyRef.current} accessibilityRole="button" accessibilityLabel="닫기"><GlassCircle size={32}><Text style={styles.close}>✕</Text></GlassCircle></Pressable>
+              <Pressable onPress={close} disabled={busyRef.current} accessibilityRole="button" accessibilityLabel="닫기"><GlassCircle size={36}><Ionicons name="close" size={18} color={T.text} /></GlassCircle></Pressable>
             </View>
             <ScrollView style={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.content}>
               {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-              {busy && <ActivityIndicator color="white" />}
+              {busy && <ActivityIndicator color={T.text} />}
               {source && !preview && <>
                 <Text style={styles.text}>{source.nickname}님의 기록을 연결할 가입 사용자를 찾아주세요.</Text>
                 <TextInput style={styles.input} value={query} onChangeText={setQuery} editable={!busy} placeholder="이름 또는 닉네임 검색"
-                  placeholderTextColor="#B5C8DC" accessibilityLabel="연결할 사용자 검색"
+                  placeholderTextColor={T.placeholder} accessibilityLabel="연결할 사용자 검색"
                   returnKeyType="done" submitBehavior="blurAndSubmit" onSubmitEditing={Keyboard.dismiss} />
-                {results.searching && <ActivityIndicator color="white" />}
+                {results.searching && <ActivityIndicator color={T.text} />}
                 {results.error && <Text style={styles.error}>검색하지 못했습니다. 다시 검색해주세요.</Text>}
                 {!results.searching && !results.error && !!query.trim() && results.completedQuery === query.trim() && results.results.length === 0 && <Text style={styles.text}>검색된 가입 사용자가 없어요.</Text>}
                 {results.results.map(target => <View key={target.id} style={styles.person}>
@@ -103,8 +107,8 @@ export default function TemporaryUserLinkModal({ visible, scheduleId, source, on
                     <Text style={styles.hint}>{target.phoneHint ?? '등록된 전화번호 없음'}</Text>
                   </View>
                   <View style={styles.personActions}>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`${target.nickname} 프로필`} onPress={() => openProfile(target.userId)} disabled={busy} style={styles.smallButton}><Text style={styles.text}>프로필</Text></Pressable>
-                    <Pressable accessibilityRole="button" accessibilityLabel={`${target.nickname} 연결`} onPress={() => select(target.id)} disabled={busy} style={styles.smallButton}><Text style={styles.text}>연결</Text></Pressable>
+                    <TideButton label="프로필" variant="glass" size="sm" accessibilityLabel={`${target.nickname} 프로필`} onPress={() => openProfile(target.userId)} disabled={busy} />
+                    <TideButton label="연결" variant="electric" size="sm" accessibilityLabel={`${target.nickname} 연결`} onPress={() => select(target.id)} disabled={busy} />
                   </View>
                 </View>)}
               </>}
@@ -122,10 +126,8 @@ export default function TemporaryUserLinkModal({ visible, scheduleId, source, on
                 <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: confirmed }} disabled={busy} onPress={() => setConfirmed(value => !value)} style={styles.person}>
                   <Text style={styles.text}>{confirmed ? '☑' : '☐'} 연결 대상과 전체 기록 범위를 확인했습니다.</Text>
                 </Pressable>
-                <Pressable accessibilityRole="button" onPress={connect} disabled={!confirmed || busy} style={[styles.primary, (!confirmed || busy) && { opacity: 0.45 }]}>
-                  <Text style={styles.primaryText}>전체 기록 연결</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" disabled={busy} onPress={() => { setPreview(null); setConfirmed(false); }}><Text style={styles.hint}>다른 사용자 선택</Text></Pressable>
+                <TideButton label="전체 기록 연결" variant="main" onPress={connect} disabled={!confirmed || busy} />
+                <TideButton label="다른 사용자 선택" variant="ghost" size="md" disabled={busy} onPress={() => { setPreview(null); setConfirmed(false); }} />
               </>}
             </ScrollView>
           </View>
@@ -142,18 +144,15 @@ export default function TemporaryUserLinkModal({ visible, scheduleId, source, on
 const styles = StyleSheet.create({
   overlay: { flex: 1 }, keyboard: { flex: 1 },
   viewport: { flex: 1, justifyContent: 'center', paddingHorizontal: 20 },
-  card: { backgroundColor: Colors.brand.primary, borderRadius: 20, padding: 20, flexShrink: 1 },
+  card: { backgroundColor: T.sheet, borderRadius: 28, borderWidth: 1, borderColor: T.cardBorder, padding: 22, flexShrink: 1 },
   scroll: { flexGrow: 0, flexShrink: 1 },
   header: { flexShrink: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
-  content: { gap: 14, paddingBottom: 12 }, title: { fontFamily: 'SUIT-Bold', fontSize: 17, color: 'white', flexShrink: 1 },
-  text: { fontFamily: 'SUIT-SemiBold', fontSize: 14, lineHeight: 21, color: 'white' },
-  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 19, color: '#C4D7E9' },
-  error: { color: '#FFD1C7', fontSize: 14, lineHeight: 21 }, close: { color: 'white', fontSize: 22, padding: 6 },
-  input: { borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)', padding: 14, color: 'white', fontSize: 16 },
+  content: { gap: 14, paddingBottom: 12 }, title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, flexShrink: 1 },
+  text: { fontFamily: 'SUIT-SemiBold', fontSize: 14, lineHeight: 21, color: T.text },
+  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 19, color: T.textSub },
+  error: { color: T.warnText, fontSize: 14, lineHeight: 21 },
+  input: { height: 52, borderRadius: 26, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, paddingHorizontal: 18, color: T.text, fontSize: 16 },
   person: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   personActions: { flexDirection: 'row', gap: 6, flexShrink: 0 },
-  smallButton: { padding: 8, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.12)' },
-  primary: { borderRadius: 12, padding: 16, backgroundColor: 'white', alignItems: 'center' },
-  primaryText: { fontFamily: 'SUIT-Bold', color: Colors.brand.primary },
-  notice: { padding: 14, gap: 10, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.13)' },
+  notice: { padding: 16, gap: 10, borderRadius: 18, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
 });

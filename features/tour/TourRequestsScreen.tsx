@@ -17,11 +17,13 @@ import { useSheetTop } from './useSheetTop';
 import { TOUR_STATUS, formatFee, formatTourPeriod, placeLabel } from './ui';
 import { useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 // 17장 배지: 새 등록은 '승인 대기', 공개 후 수정은 '수정 요청'
 const REQUEST_TYPE: Record<TourRequestItem['type'], { label: string; color: string; text: string }> = {
   CREATE: TOUR_STATUS.PENDING,
-  UPDATE: { label: '수정 요청', color: '#00B4D8', text: '#FFFFFF' },
+  UPDATE: { label: '수정 요청', color: T.main, text: T.onMain },
 };
 
 // 17장 투어 등록요청 (admin): 요청 오래된 순, 한 줄에 2개 (펼친 화면 4개). 카드에서 바로 승인 · 보완 요청, 누르면 투어 상세
@@ -87,7 +89,7 @@ export default function TourRequestsScreen() {
             const [where, meta] = item.type === 'UPDATE' ? [undefined, `바뀐 항목: ${changedLabels(item.changedFields)}`] : [placeLabel(t), formatTourPeriod(t.startDate, t.endDate)];
             return (
               <TourPhotoCard tour={t} width={cardWidth} stretch badge={<Badge {...REQUEST_TYPE[item.type]} small />}
-                lines={{ where, meta, lead: t.fee !== null ? formatFee(t.fee) : '', count: null, note: { text: `요청: ${item.registrant.nickname} · ${formatRequestedAt(item.requestedAt)}`, color: 'rgba(255,255,255,0.55)' } }}
+                lines={{ where, meta, lead: t.fee !== null ? formatFee(t.fee) : '', count: null, note: { text: `요청: ${item.registrant.nickname} · ${formatRequestedAt(item.requestedAt)}`, color: T.textSub } }}
                 onPress={() => router.push({ pathname: '/tour-detail', params: { id: String(t.id), inSheet } })}
                 footer={(
                   <View style={styles.buttons}>
@@ -106,8 +108,8 @@ export default function TourRequestsScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
-  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.55)', marginBottom: 2 },
+  screen: { flex: 1, backgroundColor: T.bg },
+  summary: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginBottom: 2 },
   buttons: { flexDirection: 'row', gap: 6 },
   button: { flex: 1 },
 });

@@ -6,10 +6,13 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
+import { Ionicons } from '@expo/vector-icons';
 import Spinner from '@/components/Spinner';
 import { api } from '@/services/api';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
+
+const T = Colors.tide;
 
 type InquiryItem = {
   id: number;
@@ -43,7 +46,7 @@ export default function InquiryManageScreen() {
 
   const renderItem = ({ item }: { item: InquiryItem }) => (
     <Pressable
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.card, pressed && { backgroundColor: T.cardStrong }]}
       onPress={() => router.push(`/inquiry-answer?id=${item.id}`)}
     >
       <View style={styles.cardTop}>
@@ -64,15 +67,15 @@ export default function InquiryManageScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40} fallbackStyle={styles.backCircle}>
+              <Ionicons name="chevron-back" size={20} color="white" />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>문의 요청 처리</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -95,37 +98,36 @@ export default function InquiryManageScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
+  backButton: { width: 40, height: 40 },
   backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.35)' },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute },
   listContent: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24 },
   card: {
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 14,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18,
     padding: 16, marginBottom: 10,
   },
   cardTop: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 8,
   },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusPending: { backgroundColor: 'rgba(235,160,60,0.15)' },
-  statusAnswered: { backgroundColor: 'rgba(52,199,89,0.15)' },
-  statusText: { fontFamily: 'SUIT-SemiBold', fontSize: 11 },
-  statusTextPending: { color: Colors.brand.warning },
-  statusTextAnswered: { color: Colors.brand.success },
-  cardDate: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  cardTitle: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white, marginBottom: 4 },
-  cardUser: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  statusBadge: { paddingHorizontal: 9, height: 22, borderRadius: 11, justifyContent: 'center' },
+  statusPending: { backgroundColor: T.warnSoft },
+  statusAnswered: { backgroundColor: T.mainSoft },
+  statusText: { fontFamily: 'SUIT-Bold', fontSize: 11 },
+  statusTextPending: { color: T.warnText },
+  statusTextAnswered: { color: T.main },
+  cardDate: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text, marginBottom: 4 },
+  cardUser: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
 });

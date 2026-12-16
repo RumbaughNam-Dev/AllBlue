@@ -5,7 +5,8 @@ import Colors from '@/constants/Colors';
 import DatePickerSheet from '@/components/DatePickerSheet';
 import { type Conditions, SIDE, dateText, localDay, pickFrom } from './listRows';
 
-const ACCENT = '#00E5FF';
+const T = Colors.tide;
+const ACCENT = T.main;
 
 // 전체보기 맨 위 검색 조건 (예전 검색 화면에 있던 것): 작성일 · 검색어(제목 · 내용 · 태그) · 작성자.
 // 작성일은 고르면 바로, 검색어 · 작성자는 키보드의 '검색'을 누르면 찾음. 작성일이 비어 있으면 처음 ~ 오늘 (전체).
@@ -23,7 +24,7 @@ export default function SearchConditions({ value, wide, onChange }: { value: Con
       <Selector label={dateText(value.to, 'to', wide)} name="작성일 끝" wide={wide} onPress={() => setSheet('to')} />
       {!!(value.from || value.to) && (
         <Pressable accessibilityRole="button" accessibilityLabel="작성일 지우기" onPress={() => onChange({ from: '', to: '' })} hitSlop={8}>
-          <Ionicons name="close-circle" size={18} color="rgba(255,255,255,0.5)" />
+          <Ionicons name="close-circle" size={18} color={T.textMute} />
         </Pressable>
       )}
     </View>
@@ -64,9 +65,9 @@ export default function SearchConditions({ value, wide, onChange }: { value: Con
 function Selector({ label, name, wide, onPress }: { label: string; name: string; wide: boolean; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${name} ${label}`} onPress={onPress}
-      style={({ pressed }) => [styles.selector, !wide && styles.grow, pressed && { opacity: 0.7 }]}>
+      style={({ pressed }) => [styles.selector, !wide && styles.grow, pressed && { backgroundColor: T.glassPressed }]}>
       <Text style={[styles.selectorText, !wide && styles.grow]} numberOfLines={1}>{label}</Text>
-      <Ionicons name="chevron-down" size={14} color="rgba(255,255,255,0.5)" />
+      <Ionicons name="chevron-down" size={14} color={T.textMute} />
     </Pressable>
   );
 }
@@ -79,10 +80,10 @@ function SearchField({ icon, value, placeholder, onChange, onSubmit, onClear }: 
       <Ionicons name={icon} size={16} color={ACCENT} />
       <View style={styles.field}>
         <TextInput value={value} onChangeText={onChange} onSubmitEditing={onSubmit} returnKeyType="search" maxLength={40}
-          placeholder={placeholder} placeholderTextColor="rgba(255,255,255,0.35)" style={styles.input} />
+          placeholder={placeholder} placeholderTextColor={T.placeholder} style={styles.input} />
         {!!value && (
           <Pressable accessibilityRole="button" accessibilityLabel="지우기" onPress={onClear} hitSlop={8}>
-            <Ionicons name="close-circle" size={18} color="rgba(255,255,255,0.5)" />
+            <Ionicons name="close-circle" size={18} color={T.textMute} />
           </Pressable>
         )}
       </View>
@@ -91,7 +92,7 @@ function SearchField({ icon, value, placeholder, onChange, onSubmit, onClear }: 
 }
 
 const styles = StyleSheet.create({
-  box: { paddingHorizontal: SIDE, paddingBottom: 12, gap: 8 },
+  box: { paddingHorizontal: SIDE, paddingBottom: 14, gap: 8 },
   // 펼친 화면: 작성일(글자만큼) · 검색어 · 작성자를 한 줄에
   wide: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   dates: { flexShrink: 0 },
@@ -101,16 +102,16 @@ const styles = StyleSheet.create({
   grow: { flex: 1 },
   selector: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10,
-    paddingHorizontal: 12, paddingVertical: 10,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: T.input, borderRadius: 22, height: 44,
+    paddingHorizontal: 16,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
-  selectorText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.white },
-  tilde: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.5)' },
+  selectorText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.text },
+  tilde: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute },
   field: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10, paddingHorizontal: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6, height: 44,
+    backgroundColor: T.input, borderRadius: 22, paddingHorizontal: 16,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
-  input: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.white, paddingVertical: 10 },
+  input: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text, paddingVertical: 0, height: 44 },
 });

@@ -20,7 +20,7 @@ export default function TabA() {
     <View style={styles.container}>
       {error && (
         <Pressable onPress={retry} style={{ padding: 12 }}>
-          <Text style={{ color: 'white', textAlign: 'center' }}>일정을 불러오지 못했습니다. 눌러서 다시 시도해주세요.</Text>
+          <Text style={styles.errorText}>일정을 불러오지 못했습니다. 눌러서 다시 시도해주세요.</Text>
         </Pressable>
       )}
       <Calendar
@@ -36,4 +36,7 @@ export default function TabA() {
     </SplitScene>
   );
 }
-const styles = StyleSheet.create({ container: { flex: 1, backgroundColor: Colors.brand.primary } });
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: Colors.tide.bg },
+  errorText: { fontFamily: 'SUIT-Regular', fontSize: 13, color: Colors.tide.warnText, textAlign: 'center' },
+});

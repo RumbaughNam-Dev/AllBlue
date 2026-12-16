@@ -14,6 +14,8 @@ import { Badge } from './TourCards';
 import { PROPOSAL_STATUS, formatFee } from './ui';
 import { profileHref, TOURS_CHANGED, useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 
 // 9장 제안 보기: 투어 상세와 같은 모양 (인솔 강사 · 참가비 · 포함/불포함 · 소개 이미지 · 문의하기).
@@ -109,7 +111,7 @@ export default function TourProposalScreen() {
         ) : null}
         {p.canAccept ? (
           <Pressable accessibilityRole="button" disabled={busy} onPress={accept} style={({ pressed }) => [styles.main, (pressed || busy) && { opacity: 0.7 }]}>
-            {busy ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.mainText}>이 제안 승낙</Text>}
+            {busy ? <ActivityIndicator color={T.onMain} /> : <Text style={styles.mainText}>이 제안 승낙</Text>}
           </Pressable>
         ) : null}
         {p.isMine && active ? (
@@ -137,7 +139,7 @@ function Items({ title, mark, items }: { title: string; mark: string; items: str
       <Text style={styles.sectionTitle}>{title}</Text>
       {items.map((item, i) => (
         <View key={`${i}-${item}`} style={styles.item}>
-          <Text style={[styles.itemMark, mark === '✕' && { color: '#FF8A7A' }]}>{mark}</Text>
+          <Text style={[styles.itemMark, mark === '✕' && { color: T.warnText }]}>{mark}</Text>
           <Text style={styles.itemText}>{item}</Text>
         </View>
       ))}
@@ -146,29 +148,29 @@ function Items({ title, mark, items }: { title: string; mark: string; items: str
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
-  scroll: { paddingHorizontal: SIDE, paddingBottom: 24 },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.08)' },
+  screen: { flex: 1, backgroundColor: T.bg },
+  scroll: { paddingHorizontal: SIDE, paddingBottom: 32 },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
   personBody: { flex: 1, gap: 3 },
-  personName: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.white },
-  personMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.55)' },
-  title: { marginTop: 20, fontFamily: 'SUIT-Bold', fontSize: 20, color: Colors.brand.white },
-  fee: { marginTop: 6, fontFamily: 'SUIT-Bold', fontSize: 17, color: '#00E5FF' },
-  feeUnit: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.5)' },
-  box: { marginTop: 14, padding: 14, borderRadius: 12, backgroundColor: 'rgba(2,62,115,0.8)' },
-  boxText: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 20, color: '#B8D4F0' },
-  held: { marginTop: 12, fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 19, color: '#FFB4A2' },
-  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginTop: 24, marginBottom: 10 },
-  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 },
-  itemMark: { fontFamily: 'SUIT-Bold', fontSize: 14, color: '#00E5FF', width: 14, textAlign: 'center' },
-  itemText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white },
+  personName: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
+  personMeta: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  title: { marginTop: 28, fontFamily: 'SUIT-Bold', fontSize: 26, lineHeight: 34, letterSpacing: -0.5, color: T.text },
+  fee: { marginTop: 8, fontFamily: 'SUIT-Regular', fontSize: 28, color: T.text },
+  feeUnit: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  box: { marginTop: 16, padding: 18, borderRadius: 22, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
+  boxText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub },
+  held: { marginTop: 12, fontFamily: 'SUIT-SemiBold', fontSize: 13, lineHeight: 19, color: T.warnText },
+  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text, marginTop: 28, marginBottom: 12 },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 6 },
+  itemMark: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.main, width: 14, textAlign: 'center' },
+  itemText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub },
   images: { gap: 10 },
-  image: { width: '100%', aspectRatio: 1, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
+  image: { width: '100%', aspectRatio: 1, borderRadius: 22, backgroundColor: T.card },
   bottom: { flexDirection: 'row', gap: 10, paddingHorizontal: SIDE, paddingTop: 10 },
-  main: { flex: 1.4, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.brand.white },
-  mainText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
-  sub: { flex: 1, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)' },
-  subText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  danger: { flex: 1, height: 54, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#023E73' },
-  dangerText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#FF8A75' },
+  main: { flex: 1.4, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: T.main },
+  mainText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.onMain },
+  sub: { flex: 1, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  subText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  danger: { flex: 1, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: T.warnSoft, borderWidth: 1, borderColor: T.warnBorder },
+  dangerText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.warnText },
 });

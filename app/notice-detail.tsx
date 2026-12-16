@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/services/api';
 import { Notice, noticeDate } from '@/features/notices/types';
 import { NoticeHeader, NoticeError, styles } from '@/features/notices/ui';
+import Colors from '@/constants/Colors';
 export default function NoticeDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter(); const insets = useSafeAreaInsets();
@@ -31,15 +32,15 @@ export default function NoticeDetailScreen() {
   ]);
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom + 12 }]}>
     <NoticeHeader />
-    {loading ? <ActivityIndicator color="white" style={{ flex: 1 }} /> : error ? <NoticeError message={error} retry={() => setRetry(value => value + 1)} /> : notice && <>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 32 }}>
+    {loading ? <ActivityIndicator color={Colors.tide.textSub} style={{ flex: 1 }} /> : error ? <NoticeError message={error} retry={() => setRetry(value => value + 1)} /> : notice && <>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32 }}>
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">{notice.title}</Text>
-        <Text style={[styles.muted, { marginTop: 10, marginBottom: 28 }]}>{noticeDate(notice.createdAt)}  ·  {notice.authorName}</Text>
+        <Text style={[styles.muted, { fontSize: 13, color: Colors.tide.textMute, marginTop: 10, marginBottom: 28 }]}>{noticeDate(notice.createdAt)}  ·  {notice.authorName}</Text>
         <Text style={styles.body} selectable>{notice.content}</Text>
       </ScrollView>
       {canManage && <View style={styles.footer}>
-        <Pressable disabled={deleting} style={[styles.button, { flex: 1 }]} onPress={() => router.push({ pathname: '/notice-edit', params: { id } })}><Text style={styles.buttonText}>수정</Text></Pressable>
-        <Pressable disabled={deleting} style={[styles.button, { flex: 1 }]} onPress={remove}><Text style={styles.buttonText}>{deleting ? '삭제 중…' : '삭제'}</Text></Pressable>
+        <Pressable disabled={deleting} style={[styles.electricButton, { flex: 1 }]} onPress={() => router.push({ pathname: '/notice-edit', params: { id } })}><Text style={styles.electricButtonText}>수정</Text></Pressable>
+        <Pressable disabled={deleting} style={[styles.warnButton, { flex: 1 }]} onPress={remove}><Text style={styles.warnButtonText}>{deleting ? '삭제 중…' : '삭제'}</Text></Pressable>
       </View>}
     </>}
   </View>;

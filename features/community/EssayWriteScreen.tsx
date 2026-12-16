@@ -16,6 +16,8 @@ import {
 import { spanStyle } from './EssayBody';
 import { CenterMessage, CommunityHeader, LIMITS, TextHeaderButton, styles as ui } from './ui';
 
+const T = Colors.tide;
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const SIZES: { value: 'S' | 'M' | 'L'; label: string }[] = [{ value: 'S', label: '작게' }, { value: 'M', label: '보통' }, { value: 'L', label: '크게' }];
 type Selection = { start: number; end: number };
@@ -266,7 +268,7 @@ export default function EssayWriteScreen() {
         <>
           <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
             <TextInput value={title} onChangeText={text => { setTitle(text); setDirty(true); }} maxLength={LIMITS.titleMax}
-              placeholder="제목 (2~40자)" placeholderTextColor="rgba(255,255,255,0.4)" style={[styles.title, titleError && styles.titleError]}
+              placeholder="제목 (2~40자)" placeholderTextColor={T.placeholder} style={[styles.title, titleError && styles.titleError]}
               onFocus={() => setFocusKey(null)} />
             {titleError && <Text style={ui.error}>{titleError}</Text>}
             <View style={[styles.editor, bodyError && ui.inputError]}>
@@ -288,7 +290,7 @@ export default function EssayWriteScreen() {
                   onFocus={() => onFocusParagraph(block.key)}
                   onBlur={() => { if (styledWhileTyping.current.delete(block.key)) restyle(block.key, selection); }}
                   placeholder={block.key === paragraphs[0]?.key ? '본문을 입력하세요' : paragraphs.length > 1 && block.key === paragraphs[paragraphs.length - 1].key ? '이어서 쓰기' : undefined}
-                  placeholderTextColor="rgba(255,255,255,0.35)"
+                  placeholderTextColor={T.placeholder}
                   style={[styles.paragraph, spanStyle({})]}
                 >
                   <EditorSpans spans={block.spans} nudged={nudge?.key === block.key && nudge.phase === 1} />
@@ -305,7 +307,7 @@ export default function EssayWriteScreen() {
                 const selected = (current.s ?? 'M') === size.value;
                 return (
                   <Pressable key={size.value} onPress={() => { applyPatch({ s: size.value }); setPanel(null); }} style={[styles.sizeOption, selected && styles.optionSelected]}>
-                    <Text style={[spanStyle({ s: size.value === 'M' ? undefined : size.value }), selected && { color: '#032A36' }]}>{size.label}</Text>
+                    <Text style={[spanStyle({ s: size.value === 'M' ? undefined : size.value }), selected && { color: T.onMain }]}>{size.label}</Text>
                   </Pressable>
                 );
               })}
@@ -355,7 +357,7 @@ function ToolButton({ icon, active, onPress, a11y, disabled, dot }: {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: active, disabled }} disabled={disabled} onPress={onPress}
       style={({ pressed }) => [styles.tool, active && styles.toolActive, (pressed || disabled) && { opacity: 0.45 }]}>
-      <MaterialCommunityIcons name={icon} size={22} color={active ? '#032A36' : 'white'} />
+      <MaterialCommunityIcons name={icon} size={22} color={active ? T.onMain : T.text} />
       {dot && <View style={[styles.dot, { backgroundColor: dot }]} />}
     </Pressable>
   );
@@ -364,29 +366,29 @@ function ToolButton({ icon, active, onPress, a11y, disabled, dot }: {
 const styles = StyleSheet.create({
   form: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, gap: 10 },
   title: {
-    fontFamily: 'SUIT-Bold', fontSize: 20, color: 'white', paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,0.25)',
+    fontFamily: 'SUIT-Bold', fontSize: 22, letterSpacing: -0.3, color: T.text, paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: T.divider,
   },
-  titleError: { borderBottomColor: '#FF6B4A' },
-  editor: { minHeight: 260, gap: 12, paddingVertical: 8, borderRadius: 14, borderWidth: 1, borderColor: 'transparent' },
+  titleError: { borderBottomColor: T.warn },
+  editor: { minHeight: 260, gap: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: 'transparent' },
   paragraph: { padding: 0, minHeight: 26, textAlignVertical: 'top' },
   imageWrap: { position: 'relative' },
-  image: { width: '100%', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
+  image: { width: '100%', borderRadius: 18, backgroundColor: T.card },
   imageRemove: { position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
-  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)' },
+  hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute },
   toolbar: {
     flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingTop: 8, paddingHorizontal: 8,
-    backgroundColor: Colors.brand.deep, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.sheet, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider,
   },
-  tool: { minWidth: 44, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
-  toolActive: { backgroundColor: Colors.brand.accent },
+  tool: { minWidth: 44, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  toolActive: { backgroundColor: T.main },
   dot: { position: 'absolute', bottom: 4, width: 14, height: 3, borderRadius: 2 },
   panel: {
     flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, padding: 12,
-    backgroundColor: '#0F3D6E', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.sheet, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider,
   },
-  sizeOption: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)', justifyContent: 'center' },
-  optionSelected: { backgroundColor: Colors.brand.accent },
+  sizeOption: { paddingHorizontal: 16, height: 40, borderRadius: 20, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, justifyContent: 'center' },
+  optionSelected: { backgroundColor: T.main, borderColor: T.main },
   swatch: { width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: 'transparent' },
-  swatchSelected: { borderColor: Colors.brand.accent, transform: [{ scale: 1.15 }] },
+  swatchSelected: { borderColor: T.main, transform: [{ scale: 1.15 }] },
 });

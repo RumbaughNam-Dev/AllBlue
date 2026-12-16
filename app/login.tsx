@@ -13,6 +13,9 @@ import KakaoLogo from '@/components/sns/KakaoLogo';
 import GoogleLogo from '@/components/sns/GoogleLogo';
 import NaverLogo from '@/components/sns/NaverLogo';
 import AppleLogo from '@/components/sns/AppleLogo';
+import { TideButton, TideBackground } from '@/components/tide';
+
+const T = Colors.tide;
 
 WebBrowser.maybeCompleteAuthSession();
 
@@ -388,12 +391,13 @@ export default function LoginScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 32 }]}>
+      <TideBackground />
       <StatusBar style="light" />
 
       <Animated.View
         style={[styles.titleArea, { opacity: titleFade, transform: [{ translateY: titleSlide }] }]}
       >
-        <Text style={styles.logo}>all<Text style={{ color: '#00E5FF' }}>b</Text>lue</Text>
+        <Text style={styles.logo}>all<Text style={{ color: T.main }}>b</Text>lue</Text>
       </Animated.View>
 
       <View style={styles.buttonArea}>
@@ -406,6 +410,7 @@ export default function LoginScreen() {
               style={({ pressed }) => [
                 styles.snsButton,
                 { backgroundColor: btn.backgroundColor },
+                btn.backgroundColor === '#000000' && styles.snsButtonDarkEdge,
                 pressed && styles.snsButtonPressed,
               ]}
               onPress={() => handlePress(btn.key)}
@@ -428,16 +433,13 @@ export default function LoginScreen() {
           <View style={styles.demoCard}>
             <Text style={styles.demoTitle}>데모 모드로 체험하기</Text>
             <Text style={styles.demoDescription}>제공받은 접속 코드를 입력해주세요.{ '\n' }공용 계정이므로 개인정보는 입력하지 마세요.</Text>
-            <TextInput accessibilityLabel="데모 접속 코드" placeholder="접속 코드" placeholderTextColor="#68778A" value={demoCode} onChangeText={setDemoCode}
+            <TextInput accessibilityLabel="데모 접속 코드" placeholder="접속 코드" placeholderTextColor={T.placeholder} value={demoCode} onChangeText={setDemoCode}
               secureTextEntry autoCapitalize="none" autoCorrect={false} editable={!loading} maxLength={128} style={styles.demoInput}
               returnKeyType="go" onSubmitEditing={handleDemoLogin} />
-            <Pressable accessibilityRole="button" disabled={loading || !demoCode.trim()} onPress={handleDemoLogin}
-              style={[styles.demoSubmit, (loading || !demoCode.trim()) && { opacity: 0.5 }]}>
-              {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.demoSubmitText}>체험 시작</Text>}
-            </Pressable>
-            <Pressable accessibilityRole="button" disabled={loading} onPress={() => { setDemoOpen(false); setDemoCode(''); }} style={styles.demoButton}>
-              <Text style={{ color: '#144A84', textAlign: 'center' }}>취소</Text>
-            </Pressable>
+            <View style={styles.demoActions}>
+              <TideButton label="취소" variant="glass" style={styles.flex1} disabled={loading} onPress={() => { setDemoOpen(false); setDemoCode(''); }} />
+              <TideButton label="체험 시작" variant="main" style={styles.flex1} busy={loading} disabled={!demoCode.trim()} onPress={handleDemoLogin} />
+            </View>
           </View>
         </KeyboardAvoidingView>
       </Modal>
@@ -454,30 +456,31 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: T.bg,
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
   },
+  flex1: { flex: 1 },
   titleArea: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  logo: { fontFamily: 'SUIT-Regular', fontSize: 42, color: Colors.brand.white, letterSpacing: 8 },
-  divider: { width: 24, height: 1, backgroundColor: 'rgba(255,255,255,0.25)', marginVertical: 16 },
+  logo: { fontFamily: 'SUIT-Regular', fontSize: 42, color: T.text, letterSpacing: 8 },
+  divider: { width: 24, height: 1, backgroundColor: T.textFaint, marginVertical: 16 },
   subtitle: {
-    fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.35)',
+    fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute,
     letterSpacing: 6, textTransform: 'uppercase',
   },
-  buttonArea: { gap: 12 },
+  buttonArea: { gap: 10 },
   demoButton: { paddingVertical: 12, minHeight: 44 },
-  demoButtonText: { color: '#FFFFFF', textAlign: 'center', fontSize: 14, textDecorationLine: 'underline' },
+  demoButtonText: { color: T.textSub, textAlign: 'center', fontSize: 14, textDecorationLine: 'underline' },
   demoBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', alignItems: 'center', padding: 24 },
-  demoCard: { width: '100%', maxWidth: 420, padding: 24, borderRadius: 20, backgroundColor: '#FFFFFF', gap: 16 },
-  demoTitle: { fontSize: 20, fontWeight: '600', color: '#144A84' },
-  demoDescription: { fontSize: 14, lineHeight: 21, color: '#44556A' },
-  demoInput: { borderWidth: 1, borderColor: '#BCC8D5', borderRadius: 10, padding: 14, color: '#162C44', fontSize: 16 },
-  demoSubmit: { backgroundColor: '#144A84', padding: 15, borderRadius: 10, alignItems: 'center' },
-  demoSubmitText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
+  demoCard: { width: '100%', maxWidth: 420, padding: 24, borderRadius: 28, backgroundColor: T.sheet, borderWidth: 1, borderColor: T.cardBorder, gap: 16 },
+  demoTitle: { fontSize: 20, fontFamily: 'SUIT-Bold', color: T.text },
+  demoDescription: { fontSize: 14, lineHeight: 21, color: T.textSub },
+  demoInput: { height: 52, borderWidth: 1, borderColor: T.inputBorder, backgroundColor: T.input, borderRadius: 26, paddingHorizontal: 18, color: T.text, fontSize: 16 },
+  demoActions: { flexDirection: 'row', gap: 10 },
   snsButton: {
-    flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 12, paddingHorizontal: 20,
+    flexDirection: 'row', alignItems: 'center', height: 54, borderRadius: 27, paddingHorizontal: 20,
   },
+  snsButtonDarkEdge: { borderWidth: 1, borderColor: T.glassBorder },
   snsButtonPressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
   logoContainer: { width: 28, alignItems: 'center' },
   snsButtonText: {

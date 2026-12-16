@@ -6,6 +6,8 @@ import type { ProfileLink } from '@/services/api';
 import ProfileLinkPopup from '@/components/ProfileLinkPopup';
 import { moveItem } from '@/utils/profileLinks';
 
+const T = Colors.tide;
+
 const ROW = 48;
 const GAP = 8;
 type Editing = { index: number | null } | null; // index null = 새 링크
@@ -81,7 +83,7 @@ export default function ProfileLinksEditor({ links, onChange, onDragChange }: {
                 hitSlop={8}
                 style={styles.handle}
               >
-                <Ionicons name="reorder-three" size={20} color="rgba(255,255,255,0.45)" />
+                <Ionicons name="reorder-three" size={20} color={T.textMute} />
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -90,7 +92,7 @@ export default function ProfileLinksEditor({ links, onChange, onDragChange }: {
                 style={({ pressed }) => [styles.body, pressed && { opacity: 0.6 }]}
               >
                 <Text style={styles.name} numberOfLines={1}>{link.name}</Text>
-                <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.4)" />
+                <Ionicons name="chevron-forward" size={16} color={T.textMute} />
               </Pressable>
             </Animated.View>
           );
@@ -99,7 +101,7 @@ export default function ProfileLinksEditor({ links, onChange, onDragChange }: {
       <Pressable
         accessibilityRole="button"
         onPress={() => setEditing({ index: null })}
-        style={({ pressed }) => [styles.add, pressed && { opacity: 0.6 }]}
+        style={({ pressed }) => [styles.add, pressed && { backgroundColor: T.glass }]}
       >
         <Text style={styles.addText}>＋ 링크 추가</Text>
       </Pressable>
@@ -126,16 +128,16 @@ const styles = StyleSheet.create({
   list: { gap: GAP },
   row: {
     height: ROW, flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: T.input, borderRadius: ROW / 2,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
-  dropTarget: { borderColor: '#00E5FF' },
+  dropTarget: { borderColor: T.main },
   handle: { width: 44, height: ROW, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, height: ROW, flexDirection: 'row', alignItems: 'center', paddingRight: 14, gap: 8 },
-  name: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white },
+  body: { flex: 1, height: ROW, flexDirection: 'row', alignItems: 'center', paddingRight: 16, gap: 8 },
+  name: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text },
   add: {
-    height: ROW, marginTop: GAP, borderRadius: 12, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 16,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    height: ROW, marginTop: GAP, borderRadius: ROW / 2, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: 18,
+    borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(255,255,255,0.2)',
   },
-  addText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: '#00E5FF' },
+  addText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.main },
 });

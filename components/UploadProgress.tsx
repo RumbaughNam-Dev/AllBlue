@@ -29,9 +29,11 @@ type UploadItem = UploadFile & { status: 'waiting' | 'uploading' | 'done'; sent:
 const SHOW_AFTER_MS = 400;
 // 팝업이 다 떴다 · 다 닫혔다는 알림을 기다리는 최대 시간 (알림이 안 오면 그냥 넘어감)
 const TRANSITION_TIMEOUT_MS = 1000;
-const TRACK = '#0D1B2A'; // 투어 상세 모집현황 막대와 같은 바탕 · 채움
-const FILL = Colors.brand.accent;
-const CYAN = '#00E5FF';
+const T = Colors.tide;
+// TIDE: 막대 바탕은 무채색 글래스, 채움 · 완료 표시는 메인 색
+const TRACK = T.glass;
+const FILL = T.main;
+const CYAN = T.main;
 
 type Waiters = { show: (() => void)[]; dismiss: (() => void)[] };
 
@@ -133,7 +135,7 @@ export function UploadProgressPopup({ visible, items, title, onShow, onDismiss }
       <PopupBackdrop />
       <View style={[styles.center, { paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }]}>
         <View style={[styles.panel, glassClear]}>
-          <GlassBackground radius={20} tintColor={PANEL_TINT} />
+          <GlassBackground radius={28} tintColor={PANEL_TINT} />
           <Text style={styles.title}>{title ?? (images ? '사진 올리는 중' : '파일 올리는 중')}</Text>
           <Text style={styles.subtitle}>
             {items.length > 1 ? `${done} / ${items.length}${images ? '장' : '개'} 올렸어요` : '다 올릴 때까지 화면을 닫지 말아 주세요'}
@@ -158,7 +160,7 @@ function UploadRow({ item }: { item: UploadItem }) {
   return (
     <View style={styles.row}>
       {item.kind === 'file' ? (
-        <View style={[styles.thumb, styles.fileThumb]}><Ionicons name="document-text-outline" size={20} color="#B8D4F0" /></View>
+        <View style={[styles.thumb, styles.fileThumb]}><Ionicons name="document-text-outline" size={20} color={T.textSub} /></View>
       ) : <Image source={{ uri: item.uri }} style={styles.thumb} />}
       <View style={styles.body}>
         <Text style={styles.label} numberOfLines={1}>{item.label}</Text>
@@ -185,19 +187,19 @@ export function formatBytes(bytes: number) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
-  panel: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 20, padding: 20, backgroundColor: Colors.brand.deep },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, textAlign: 'center' },
-  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginTop: 6 },
+  panel: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 28, padding: 22, backgroundColor: T.sheet, borderWidth: 1, borderColor: T.cardBorder },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, textAlign: 'center' },
+  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, textAlign: 'center', marginTop: 6 },
   list: { gap: 14, paddingTop: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  thumb: { width: 44, height: 44, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
+  thumb: { width: 44, height: 44, borderRadius: 12, backgroundColor: T.glass },
   fileThumb: { alignItems: 'center', justifyContent: 'center' },
   body: { flex: 1, gap: 6 },
-  label: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white },
+  label: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.text },
   track: { height: 5, borderRadius: 3, backgroundColor: TRACK, overflow: 'hidden' },
   fill: { height: 5, borderRadius: 3, backgroundColor: FILL },
-  detail: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.5)' },
+  detail: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
   side: { width: 44, alignItems: 'flex-end', justifyContent: 'center' },
   percent: { fontFamily: 'SUIT-Bold', fontSize: 13, color: CYAN },
-  waiting: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.4)' },
+  waiting: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
 });

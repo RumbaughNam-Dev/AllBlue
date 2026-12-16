@@ -19,6 +19,8 @@ import { useWindowedList, type Cursor } from '@/features/community/useWindowedLi
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { NOTE_MAX, STUDENT_NOTES_CHANGED, noteContext, type StudentNotesChanged } from './studentNotes';
 
+const T = Colors.tide;
+
 // 한국 날짜 '2026.11.09'
 const noteDate = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600_000).toISOString().slice(0, 10).replace(/-/g, '.');
 
@@ -145,7 +147,7 @@ export default function StudentNotesScreen() {
     ]);
   };
 
-  const spinner = <View style={styles.more}><ActivityIndicator color="rgba(255,255,255,0.6)" /></View>;
+  const spinner = <View style={styles.more}><ActivityIndicator color={T.textSub} /></View>;
   const intro = (
     <View style={styles.intro}>
       <View style={styles.studentRow}>
@@ -155,7 +157,7 @@ export default function StudentNotesScreen() {
         </ProfileLink>
       </View>
       <View style={styles.notice}>
-        <Ionicons name="lock-closed" size={14} color={Colors.brand.accent} />
+        <Ionicons name="lock-closed" size={14} color={T.main} />
         <Text style={styles.noticeText}>강사끼리만 보는 정보예요. 수강생에게는 보이지 않아요.</Text>
       </View>
       {total ? <Text style={styles.count}>글 {total}개</Text> : null}
@@ -169,10 +171,10 @@ export default function StudentNotesScreen() {
       <StatusBar style="light" />
       <View style={styles.header}>
         {isPaneRoot ? <View style={styles.headerSide} /> : (
-          <StripBackSlot size={36}>
+          <StripBackSlot size={40}>
             <Pressable accessibilityLabel="뒤로가기" onPress={goBack} style={({ pressed }) => [styles.headerSide, pressed && { opacity: 0.6 }]}>
-              <GlassCircle fallbackStyle={styles.backCircle}>
-                <Text style={styles.backArrow}>{'<'}</Text>
+              <GlassCircle size={40}>
+                <Ionicons name="chevron-back" size={20} color={T.text} />
               </GlassCircle>
             </Pressable>
           </StripBackSlot>
@@ -206,7 +208,7 @@ export default function StudentNotesScreen() {
               <Text style={styles.emptyList}>아직 남긴 정보가 없어요.{'\n'}수업하며 알게 된 점을 다른 강사와 나눠 보세요.</Text>
             }
             ListFooterComponent={list.more === 'older' ? spinner : undefined}
-            refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void reload('refresh')} tintColor="rgba(255,255,255,0.6)" />}
+            refreshControl={<RefreshControl refreshing={list.refreshing} onRefresh={() => void reload('refresh')} tintColor={T.textSub} />}
             onEndReached={() => void list.loadOlder()}
             onEndReachedThreshold={0.5}
             onStartReached={() => void list.loadNewer()}
@@ -224,7 +226,7 @@ export default function StudentNotesScreen() {
                   <>
                     <Text style={styles.composerInfoText} numberOfLines={1}>내 글 고치는 중</Text>
                     <Pressable accessibilityLabel="고치기 취소" onPress={cancelEdit} hitSlop={8}>
-                      <Ionicons name="close" size={16} color="rgba(255,255,255,0.6)" />
+                      <Ionicons name="close" size={16} color={T.textSub} />
                     </Pressable>
                   </>
                 ) : (
@@ -241,12 +243,12 @@ export default function StudentNotesScreen() {
                   maxLength={NOTE_MAX}
                   editable={!sending}
                   placeholder="다른 강사에게 남길 수강생 정보"
-                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  placeholderTextColor={T.placeholder}
                   style={styles.input}
                 />
                 <Pressable accessibilityRole="button" accessibilityLabel={editing ? '저장' : '등록'} onPress={submit} disabled={!text.trim() || sending}
                   style={({ pressed }) => [styles.send, (!text.trim() || pressed) && { opacity: 0.5 }]}>
-                  {sending ? <ActivityIndicator color="#032A36" /> : <Text style={styles.sendText}>{editing ? '저장' : '등록'}</Text>}
+                  {sending ? <ActivityIndicator color={T.onMain} /> : <Text style={styles.sendText}>{editing ? '저장' : '등록'}</Text>}
                 </Pressable>
               </View>
             </View>
@@ -285,7 +287,7 @@ function NoteCard({ note, editing, onEdit, onDelete }: {
         )}
       </View>
       <View style={styles.context}>
-        <Ionicons name="calendar-outline" size={12} color="rgba(255,255,255,0.5)" style={styles.contextIcon} />
+        <Ionicons name="calendar-outline" size={12} color={T.textMute} style={styles.contextIcon} />
         <Text style={styles.contextText}>{noteContext(note)}</Text>
       </View>
       <Text style={styles.content} selectable>{note.content}</Text>
@@ -294,61 +296,56 @@ function NoteCard({ note, editing, onEdit, onDelete }: {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: 52, paddingHorizontal: 20 },
-  headerSide: { width: 36, height: 36 },
-  backCircle: {
-    width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
-    alignItems: 'center', justifyContent: 'center',
-  },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  headerSide: { width: 40, height: 40 },
+  headerTitle: { flex: 1, textAlign: 'center', marginHorizontal: 8, fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 32, gap: 14 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.55)', textAlign: 'center' },
-  retry: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.1)' },
-  retryText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub, textAlign: 'center' },
+  retry: { height: 44, paddingHorizontal: 20, borderRadius: 22, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  retryText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
 
   listContent: { paddingHorizontal: 20, paddingBottom: 16 },
-  intro: { paddingTop: 8, paddingBottom: 6, gap: 10 },
+  intro: { paddingTop: 8, paddingBottom: 6, gap: 12 },
   studentRow: { flexDirection: 'row', alignItems: 'center' },
-  studentLabel: { width: 56, fontFamily: 'SUIT-SemiBold', fontSize: 14, color: 'rgba(255,255,255,0.5)' },
+  studentLabel: { width: 56, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textMute },
   studentLink: { flexShrink: 1 },
-  studentName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
+  studentName: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
   notice: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10,
-    borderRadius: 10, backgroundColor: 'rgba(0,180,216,0.12)',
+    flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 12,
+    borderRadius: 18, backgroundColor: T.mainSoft,
   },
-  noticeText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: 'rgba(255,255,255,0.8)' },
-  count: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.5)', marginTop: 4 },
+  noticeText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: T.textSub },
+  count: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textMute, marginTop: 4 },
   more: { paddingVertical: 14, alignItems: 'center' },
-  emptyList: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.4)', textAlign: 'center', paddingTop: 36 },
+  emptyList: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: T.textMute, textAlign: 'center', paddingTop: 36 },
 
-  card: { backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12, padding: 14, marginTop: 10, gap: 8 },
-  cardEditing: { borderWidth: 1, borderColor: 'rgba(0,180,216,0.6)' },
+  card: { backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18, padding: 16, marginTop: 10, gap: 8 },
+  cardEditing: { borderColor: T.main },
   cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   cardHeaderText: { flex: 1, minWidth: 0, gap: 2 },
-  author: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white },
-  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)' },
+  author: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
+  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
   mineActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  mineAction: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.65)' },
-  deleteAction: { color: '#FF9292' },
+  mineAction: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub },
+  deleteAction: { color: T.warnText },
   context: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   contextIcon: { marginTop: 3 },
-  contextText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.55)' },
-  content: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: 'rgba(255,255,255,0.85)' },
+  contextText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute },
+  content: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub },
 
   composer: {
-    paddingHorizontal: 16, paddingTop: 8, backgroundColor: Colors.brand.primary,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)', gap: 6,
+    paddingHorizontal: 16, paddingTop: 10, backgroundColor: T.bg,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider, gap: 6,
   },
   composerInfo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  composerInfoText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.55)' },
-  counter: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)' },
+  composerInfoText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  counter: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: {
-    flex: 1, maxHeight: 140, minHeight: 42, borderRadius: 14, backgroundColor: '#0F3D6E', color: Colors.brand.white,
-    paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontFamily: 'SUIT-Regular', fontSize: 14,
+    flex: 1, maxHeight: 140, minHeight: 44, borderRadius: 22, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, color: T.text,
+    paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, fontFamily: 'SUIT-Regular', fontSize: 15,
   },
-  send: { height: 42, paddingHorizontal: 16, borderRadius: 14, backgroundColor: Colors.brand.accent, alignItems: 'center', justifyContent: 'center' },
-  sendText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: '#032A36' },
+  send: { height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  sendText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.onMain },
 });

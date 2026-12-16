@@ -4,6 +4,7 @@ import { usePathname } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '@/services/api';
 import { Grade, gradeColor, gradeLabel, gradeTextColor, XP_PER_LEVEL } from './grade';
+import Colors from '@/constants/Colors';
 import { measureAvatarTarget, shiftXpEvent, useQuestsOpen, useXpQueue, XpEvent } from './store';
 
 // 등급 · 경험치 애니메이션 (설계 7~9장). 화면 맨 위에 겹쳐 그리고 터치는 막지 않음.
@@ -121,7 +122,7 @@ function XpGain({ event, barOnly, onDone }: { event: Extract<XpEvent, { kind: 'x
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const color = gradeColor(shown) === '#FFFFFF' ? '#00E5FF' : gradeColor(shown);
+  const color = gradeColor(shown) === '#FFFFFF' ? Colors.tide.main : gradeColor(shown);
   return (
     <>
       <Animated.View style={[styles.numWrap, { top: height * 0.4 - 40, opacity: numOpacity, transform: [{ translateY: numY }, { scale: numScale }] }]}>
@@ -223,20 +224,20 @@ function BadgeReveal({ grade, intro, onDone }: { grade: Grade; intro: boolean; o
 const styles = StyleSheet.create({
   numWrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
   num: {
-    fontFamily: 'SUIT-Bold', fontSize: 40, color: '#00E5FF',
+    fontFamily: 'SUIT-Bold', fontSize: 40, color: Colors.tide.main,
     textShadowColor: 'rgba(0,0,0,0.45)', textShadowRadius: 10, textShadowOffset: { width: 0, height: 2 },
   },
   numName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white', marginTop: 4, textShadowColor: 'rgba(0,0,0,0.5)', textShadowRadius: 6 },
   barWrap: {
-    position: 'absolute', width: BAR_W, paddingVertical: 10, paddingHorizontal: 0, borderRadius: 16,
-    backgroundColor: 'rgba(8,30,53,0.85)', alignItems: 'center',
+    position: 'absolute', width: BAR_W, paddingVertical: 12, paddingHorizontal: 0, borderRadius: 22,
+    backgroundColor: 'rgba(16,22,29,0.94)', borderWidth: 1, borderColor: Colors.tide.cardBorder, alignItems: 'center',
   },
   barLabelRow: { height: 22, justifyContent: 'center', marginBottom: 6 },
   barLabel: { fontFamily: 'SUIT-Bold', fontSize: 14, color: 'white' },
-  bar: { width: BAR_W - 24, height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.15)', overflow: 'hidden', padding: 0 },
+  bar: { width: BAR_W - 24, height: 10, borderRadius: 5, backgroundColor: Colors.tide.glass, overflow: 'hidden', padding: 0 },
   barFill: { height: 10, borderRadius: 5, maxWidth: BAR_W - 24 },
   pulse: { position: 'absolute', borderWidth: 3 },
-  dim: { backgroundColor: 'rgba(6,24,45,0.88)' },
+  dim: { backgroundColor: 'rgba(5,8,12,0.9)' },
   badge: {
     position: 'absolute', alignItems: 'center', justifyContent: 'center', borderWidth: 4, borderColor: 'rgba(255,255,255,0.9)',
     shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 6 }, elevation: 12,
@@ -245,5 +246,5 @@ const styles = StyleSheet.create({
   badgeLevel: { fontFamily: 'SUIT-Bold', fontSize: 20, marginTop: 2 },
   badgeText: { position: 'absolute', left: 24, right: 24, alignItems: 'center' },
   badgeTitle: { fontFamily: 'SUIT-Bold', fontSize: 24, color: 'white', textAlign: 'center' },
-  badgeSub: { fontFamily: 'SUIT-Medium', fontSize: 15, color: 'rgba(255,255,255,0.75)', textAlign: 'center', marginTop: 8, lineHeight: 21 },
+  badgeSub: { fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.tide.textSub, textAlign: 'center', marginTop: 8, lineHeight: 21 },
 });

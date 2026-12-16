@@ -4,7 +4,9 @@ import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import { Buttons, Popup } from './Popup';
 
-const ERROR = '#FF6B6B';
+const T = Colors.tide;
+
+const ERROR = T.warnText;
 export const REPORT_MEMO_MAX = 200;
 // Mirrors common_code TOUR_REPORT_REASON
 export const REPORT_REASONS = [
@@ -50,7 +52,7 @@ export default function TourReportPopup({ visible, onClose, onSubmit }: {
             onPress={() => setReason(option.code)}
             style={({ pressed }) => [styles.option, selected && styles.optionSelected, pressed && { opacity: 0.7 }]}
           >
-            <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18} color={selected ? '#00E5FF' : 'rgba(255,255,255,0.4)'} />
+            <Ionicons name={selected ? 'radio-button-on' : 'radio-button-off'} size={18} color={selected ? T.main : T.textMute} />
             <Text style={[styles.optionText, selected && styles.optionTextSelected]}>{option.label}</Text>
           </Pressable>
         );
@@ -60,7 +62,7 @@ export default function TourReportPopup({ visible, onClose, onSubmit }: {
         value={memo}
         onChangeText={setMemo}
         placeholder={reason === 'ETC' ? '기타 사유를 적어 주세요 (200자)' : '자세한 내용 (선택 · 200자)'}
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={REPORT_MEMO_MAX}
         multiline
       />
@@ -71,18 +73,18 @@ export default function TourReportPopup({ visible, onClose, onSubmit }: {
 }
 
 const styles = StyleSheet.create({
-  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.55)', textAlign: 'center', marginTop: 6, marginBottom: 12 },
+  subtitle: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, textAlign: 'center', marginTop: 6, marginBottom: 12 },
   option: {
     flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8,
-    borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)',
+    borderRadius: 18, backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
   },
-  optionSelected: { backgroundColor: 'rgba(0,229,255,0.12)' },
-  optionText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.85)' },
-  optionTextSelected: { fontFamily: 'SUIT-SemiBold', color: '#00E5FF' },
+  optionSelected: { backgroundColor: T.mainSoft, borderColor: 'rgba(0,214,201,0.4)' },
+  optionText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text },
+  optionTextSelected: { fontFamily: 'SUIT-SemiBold', color: T.main },
   memo: {
-    minHeight: 72, marginTop: 4, padding: 12, borderRadius: 12, textAlignVertical: 'top',
-    fontFamily: 'SUIT-Regular', fontSize: 14, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    minHeight: 72, marginTop: 4, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 20, textAlignVertical: 'top',
+    fontFamily: 'SUIT-Regular', fontSize: 14, color: T.text,
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
   },
   memoRequired: { borderColor: ERROR },
   spacer: { height: 4 },

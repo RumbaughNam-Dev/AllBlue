@@ -5,7 +5,9 @@ import type { TourLink } from '@/services/api';
 import { Buttons, Popup } from './Popup';
 import { TOUR_FORM_LIMITS as L, linkErrors, normalizeLinkUrl } from './tourForm';
 
-const ERROR = '#FF6B6B';
+const T = Colors.tide;
+
+const ERROR = T.warnText;
 
 // 링크 추가 (14 · 17장): 링크 이름 + URL. 잘못된 주소면 칸 아래 빨간 글씨, '확인' 비활성.
 // initial을 주면 고치기: 내용이 채워진 채 열리고 아래 '삭제' (14장)
@@ -31,7 +33,7 @@ export default function TourLinkPopup({ visible, initial, onClose, onAdd, onDele
         value={name}
         onChangeText={setName}
         placeholder="예) 카카오톡 오픈채팅"
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={L.linkNameMax + 5}
         autoFocus={!initial}
         returnKeyType="next"
@@ -43,7 +45,7 @@ export default function TourLinkPopup({ visible, initial, onClose, onAdd, onDele
         value={url}
         onChangeText={setUrl}
         placeholder="https://open.kakao.com/..."
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={L.linkUrlMax}
         autoCapitalize="none"
         autoCorrect={false}
@@ -68,16 +70,16 @@ export default function TourLinkPopup({ visible, initial, onClose, onAdd, onDele
 }
 
 const styles = StyleSheet.create({
-  label: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.7)', marginTop: 16, marginBottom: 6 },
+  label: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.text, marginTop: 16, marginBottom: 8 },
   input: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 14, paddingVertical: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.text,
+    backgroundColor: T.input, borderRadius: 26, height: 52,
+    paddingHorizontal: 20,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
   inputError: { borderColor: ERROR },
   error: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: ERROR, marginTop: 6 },
   spacer: { height: 4 },
-  delete: { alignSelf: 'center', marginTop: 14, paddingVertical: 4, paddingHorizontal: 12 },
+  delete: { alignSelf: 'center', marginTop: 14, height: 34, justifyContent: 'center', paddingHorizontal: 14, borderRadius: 17, backgroundColor: T.warnSoft, borderWidth: 1, borderColor: T.warnBorder },
   deleteText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: ERROR },
 });

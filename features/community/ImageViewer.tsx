@@ -38,5 +38,5 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: 'rgba(0,0,0,0.85)' },
   page: { alignItems: 'center', justifyContent: 'center', flexGrow: 1 },
   counter: { position: 'absolute', alignSelf: 'center', fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'white' },
-  close: { position: 'absolute', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.12)' },
+  close: { position: 'absolute', width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
 });

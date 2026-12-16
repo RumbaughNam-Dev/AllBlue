@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import type { LocalImage } from './tourForm';
 
+const T = Colors.tide;
+
 const COLUMNS = 4;
 const GAP = 8;
 
@@ -110,7 +112,7 @@ export default function TourImageGrid({ images, max, width, error, onAdd, onRemo
               onPress={() => onRemove(index)}
               style={({ pressed }) => [styles.remove, pressed && { opacity: 0.6 }]}
             >
-              <Ionicons name="close" size={14} color={Colors.brand.white} />
+              <Ionicons name="close" size={14} color={T.text} />
             </Pressable>
           </Animated.View>
         );
@@ -122,7 +124,7 @@ export default function TourImageGrid({ images, max, width, error, onAdd, onRemo
           onPress={onAdd}
           style={({ pressed }) => [styles.add, { width: size, height: size }, error && styles.addError, pressed && { opacity: 0.7 }]}
         >
-          <Ionicons name="add" size={24} color="rgba(255,255,255,0.6)" />
+          <Ionicons name="add" size={24} color={T.textSub} />
           <Text style={styles.addCount}>{images.length}/{max}</Text>
         </Pressable>
       )}
@@ -140,15 +142,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   image: {
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderRadius: 14,
+    backgroundColor: T.card,
   },
   dropTarget: {
     opacity: 0.5,
   },
   coverImage: {
     borderWidth: 2,
-    borderColor: '#00E5FF',
+    borderColor: T.main,
   },
   coverBadge: {
     position: 'absolute',
@@ -156,13 +158,13 @@ const styles = StyleSheet.create({
     bottom: 4,
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
-    backgroundColor: '#00B4D8',
+    borderRadius: 8,
+    backgroundColor: T.main,
   },
   coverText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 10,
-    color: Colors.brand.white,
+    color: T.onMain,
   },
   remove: {
     position: 'absolute',
@@ -173,24 +175,24 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(5,8,12,0.65)',
   },
   add: {
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
     borderStyle: 'dashed',
     borderColor: 'rgba(255,255,255,0.25)',
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    backgroundColor: T.card,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
   },
   addError: {
-    borderColor: '#FF6B6B',
+    borderColor: T.warn,
   },
   addCount: {
     fontFamily: 'SUIT-Regular',
     fontSize: 11,
-    color: 'rgba(255,255,255,0.5)',
+    color: T.textMute,
   },
 });

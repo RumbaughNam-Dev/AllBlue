@@ -1,15 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, StyleSheet, Pressable, Modal, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, TextInput, StyleSheet, Pressable, Modal, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import type { ProfileLink } from '@/services/api';
 import PopupBackdrop from '@/components/PopupBackdrop';
 import GlassBackground, { glassClear, PANEL_TINT } from '@/components/GlassBackground';
 import { PROFILE_LINK_LIMITS, linkErrors, normalizeLinkUrl } from '@/utils/profileLinks';
+import { TideButton } from '@/components/tide';
 
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
-const ERROR = '#FF6B6B';
+const ERROR = T.warnText;
 
 // 프로필 링크 추가: 링크 이름 + URL. 잘못된 주소면 칸 아래 빨간 글씨, '확인' 비활성.
 // initial을 주면 고치기: 내용이 채워진 채 열리고 아래 '삭제'
@@ -35,7 +36,7 @@ export default function ProfileLinkPopup({ visible, initial, onClose, onAdd, onD
         value={name}
         onChangeText={setName}
         placeholder="예) 카카오톡 오픈채팅"
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={PROFILE_LINK_LIMITS.nameMax + 5}
         autoFocus={!initial}
         returnKeyType="next"
@@ -47,7 +48,7 @@ export default function ProfileLinkPopup({ visible, initial, onClose, onAdd, onD
         value={url}
         onChangeText={setUrl}
         placeholder="https://open.kakao.com/..."
-        placeholderTextColor="rgba(255,255,255,0.3)"
+        placeholderTextColor={T.placeholder}
         maxLength={PROFILE_LINK_LIMITS.urlMax}
         autoCapitalize="none"
         autoCorrect={false}
@@ -80,7 +81,7 @@ function Popup({ visible, title, onClose, children }: { visible: boolean; title:
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="닫기" />
       <KeyboardAvoidingView style={[styles.center, { paddingLeft: 20 + insets.left, paddingRight: 20 + insets.right }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined} pointerEvents="box-none">
         <View style={[styles.panel, glassClear]}>
-          <GlassBackground radius={20} tintColor={PANEL_TINT} />
+          <GlassBackground radius={28} tintColor={PANEL_TINT} />
           <Text style={styles.title}>{title}</Text>
           {children}
         </View>
@@ -92,43 +93,30 @@ function Popup({ visible, title, onClose, children }: { visible: boolean; title:
 function Buttons({ confirm, onCancel, onConfirm, busy, disabled }: { confirm: string; onCancel: () => void; onConfirm: () => void; busy?: boolean; disabled?: boolean }) {
   return (
     <View style={styles.buttons}>
-      <Pressable accessibilityRole="button" onPress={onCancel} style={({ pressed }) => [styles.cancel, pressed && { opacity: 0.6 }]}>
-        <Text style={styles.cancelText}>취소</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        disabled={busy || disabled}
-        onPress={onConfirm}
-        style={({ pressed }) => [styles.confirm, glassClear, pressed && { opacity: 0.85 }, (busy || disabled) && { opacity: 0.5 }]}
-      >
-        <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-        {busy ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.confirmText}>{confirm}</Text>}
-      </Pressable>
+      <TideButton label="취소" variant="glass" size="md" style={styles.flex1} onPress={onCancel} />
+      <TideButton label={confirm} variant="main" size="md" style={styles.flex1} busy={busy} disabled={disabled} onPress={onConfirm} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', paddingHorizontal: 24 },
-  panel: { alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 20, padding: 20, backgroundColor: Colors.brand.deep },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, textAlign: 'center' },
+  panel: {
+    alignSelf: 'center', width: '100%', maxWidth: 400, borderRadius: 28, padding: 22,
+    backgroundColor: T.sheet, borderWidth: 1, borderColor: T.cardBorder,
+  },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text, textAlign: 'center' },
   buttons: { flexDirection: 'row', gap: 10, marginTop: 20 },
-  cancel: {
-    flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
-  },
-  cancelText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
-  confirm: { flex: 1, height: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.brand.white },
-  confirmText: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.primary },
-  label: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: 'rgba(255,255,255,0.7)', marginTop: 16, marginBottom: 6 },
+  flex1: { flex: 1 },
+  label: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub, marginTop: 16, marginBottom: 6, marginLeft: 4 },
   input: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 14, paddingVertical: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, height: 52, borderRadius: 26,
+    paddingHorizontal: 18,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
-  inputError: { borderColor: ERROR },
-  error: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: ERROR, marginTop: 6 },
+  inputError: { borderColor: T.warn },
+  error: { fontFamily: 'SUIT-SemiBold', fontSize: 12, color: ERROR, marginTop: 6, marginLeft: 4 },
   spacer: { height: 4 },
   delete: { alignSelf: 'center', marginTop: 14, paddingVertical: 4, paddingHorizontal: 12 },
   deleteText: { fontFamily: 'SUIT-SemiBold', fontSize: 14, color: ERROR },

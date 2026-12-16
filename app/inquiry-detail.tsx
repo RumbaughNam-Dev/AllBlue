@@ -7,10 +7,13 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
+import { Ionicons } from '@expo/vector-icons';
 import Spinner from '@/components/Spinner';
 import { api } from '@/services/api';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
+
+const T = Colors.tide;
 
 type AttachmentInfo = {
   id: number;
@@ -74,15 +77,15 @@ export default function InquiryDetailScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40} fallbackStyle={styles.backCircle}>
+              <Ionicons name="chevron-back" size={20} color="white" />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>문의 상세</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       {loading ? (
@@ -120,7 +123,7 @@ export default function InquiryDetailScreen() {
             {/* 파일 첨부: 다운로드 버튼 */}
             {inquiry.attachment && !isImageAttachment && (
               <Pressable
-                style={({ pressed }) => [styles.fileDownload, pressed && { opacity: 0.7 }]}
+                style={({ pressed }) => [styles.fileDownload, pressed && { backgroundColor: T.cardStrong }]}
                 onPress={handleDownload}
               >
                 <View style={styles.fileIcon}>
@@ -161,66 +164,65 @@ export default function InquiryDetailScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
+  backButton: { width: 40, height: 40 },
   backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
   loadingArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.35)' },
-  heroImage: { backgroundColor: 'rgba(0,0,0,0.2)' },
-  scrollContent: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 40 },
+  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute },
+  heroImage: { backgroundColor: T.card },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
   metaRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 12,
   },
-  statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusPending: { backgroundColor: 'rgba(235,160,60,0.15)' },
-  statusAnswered: { backgroundColor: 'rgba(52,199,89,0.15)' },
-  statusText: { fontFamily: 'SUIT-SemiBold', fontSize: 11 },
-  statusTextPending: { color: Colors.brand.warning },
-  statusTextAnswered: { color: Colors.brand.success },
-  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.35)' },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white, marginBottom: 4 },
-  divider: { height: 1, backgroundColor: 'rgba(255,255,255,0.08)', marginVertical: 16 },
+  statusBadge: { paddingHorizontal: 9, height: 22, borderRadius: 11, justifyContent: 'center' },
+  statusPending: { backgroundColor: T.warnSoft },
+  statusAnswered: { backgroundColor: T.mainSoft },
+  statusText: { fontFamily: 'SUIT-Bold', fontSize: 11 },
+  statusTextPending: { color: T.warnText },
+  statusTextAnswered: { color: T.main },
+  date: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 26, lineHeight: 34, letterSpacing: -0.5, color: T.text, marginBottom: 4 },
+  divider: { height: 1, backgroundColor: T.divider, marginVertical: 20 },
   content: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.75)',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub,
     lineHeight: 24,
   },
   fileDownload: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 12,
-    paddingHorizontal: 12, paddingVertical: 10, gap: 10,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18,
+    paddingHorizontal: 14, paddingVertical: 12, gap: 10,
     marginTop: 16,
   },
   fileIcon: {
-    width: 40, height: 40, borderRadius: 8,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    width: 40, height: 40, borderRadius: 12,
+    backgroundColor: T.glass,
     alignItems: 'center', justifyContent: 'center',
   },
-  fileIconText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'rgba(255,255,255,0.5)' },
-  fileName: { fontFamily: 'SUIT-Medium', fontSize: 13, color: Colors.brand.white },
-  fileSize: { fontFamily: 'SUIT-Regular', fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 2 },
-  downloadText: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: Colors.brand.warning },
+  fileIconText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.textMute },
+  fileName: { fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.text },
+  fileSize: { fontFamily: 'SUIT-Regular', fontSize: 11, color: T.textMute, marginTop: 2 },
+  downloadText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.electricText },
   answerSection: {},
   answerHeader: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     marginBottom: 10,
   },
-  answerLabel: { fontFamily: 'SUIT-Bold', fontSize: 15, color: Colors.brand.success },
-  answerDate: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.35)' },
+  answerLabel: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.main },
+  answerDate: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
   answerContent: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: 'rgba(255,255,255,0.75)',
+    fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textSub,
     lineHeight: 24,
-    backgroundColor: 'rgba(52,199,89,0.06)',
-    borderRadius: 12, padding: 16,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder,
+    borderRadius: 22, padding: 18, overflow: 'hidden',
   },
 });

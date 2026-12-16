@@ -18,11 +18,10 @@ import { DoneCard, EnteringCard, StepBadge, flowStyles } from './EditorFlow';
 import { useEditorFlow, type FlowKey } from './useEditorFlow';
 import { formatWon } from '@/utils/format';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import StripBackSlot from '@/components/StripBackSlot';
+import { TideButton } from '@/components/tide';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
 
 const FIELD_LABELS: Record<FlowKey, string> = {
   title: '제목', place: '장소', date: '날짜', time: '시간', category: '일정 분류',
@@ -101,7 +100,7 @@ export default function ScheduleEditorScreen() {
     switch (flow.current) {
       case 'title': return (
         <TextInput style={styles.input} value={title} onChangeText={setTitle} autoFocus={!isEditMode}
-          placeholder="일정 제목을 입력해주세요" placeholderTextColor="rgba(255,255,255,0.25)"
+          placeholder="일정 제목을 입력해주세요" placeholderTextColor={T.placeholder}
           returnKeyType="next" submitBehavior="submit" onSubmitEditing={flow.next} />
       );
       case 'place': return (
@@ -114,7 +113,7 @@ export default function ScheduleEditorScreen() {
           </Pressable>
           {isCustomLocation && (
             <TextInput style={[styles.input, { marginTop: 8 }]} value={customLocation} onChangeText={setCustomLocation} autoFocus
-              placeholder="어디에서 다이빙하나요? (예: 제주 서귀포 문섬)" placeholderTextColor="rgba(255,255,255,0.25)" maxLength={100}
+              placeholder="어디에서 다이빙하나요? (예: 제주 서귀포 문섬)" placeholderTextColor={T.placeholder} maxLength={100}
               returnKeyType="next" submitBehavior="submit" onSubmitEditing={flow.next} />
           )}
         </>
@@ -147,7 +146,7 @@ export default function ScheduleEditorScreen() {
         <>
           <View style={styles.trainingRow}>
             <TextInput style={[styles.input, styles.trainingInput]} value={maxParticipants} onChangeText={setMaxParticipants} autoFocus
-              placeholder="예: 6" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="number-pad" maxLength={3}
+              placeholder="예: 6" placeholderTextColor={T.placeholder} keyboardType="number-pad" maxLength={3}
               accessibilityLabel="최대 참가 인원" />
             <Text style={styles.timeLabel}>명</Text>
           </View>
@@ -159,7 +158,7 @@ export default function ScheduleEditorScreen() {
       case 'fee': return (
         <View style={styles.trainingRow}>
           <TextInput style={[styles.input, styles.trainingInput]} value={participationFee} onChangeText={setParticipationFee} autoFocus
-            placeholder="무료면 0" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="number-pad" maxLength={10}
+            placeholder="무료면 0" placeholderTextColor={T.placeholder} keyboardType="number-pad" maxLength={10}
             accessibilityLabel="참가 비용(원)" />
           <Text style={styles.timeLabel}>원</Text>
         </View>
@@ -171,8 +170,8 @@ export default function ScheduleEditorScreen() {
             <Switch
               value={visibility === 'public'}
               onValueChange={(v) => setVisibility(v ? 'public' : 'private')}
-              trackColor={{ false: 'rgba(255,255,255,0.15)', true: 'rgba(52,199,89,0.5)' }}
-              thumbColor={visibility === 'public' ? Colors.brand.success : 'rgba(255,255,255,0.6)'}
+              trackColor={{ false: 'rgba(255,255,255,0.15)', true: T.main }}
+              thumbColor={Colors.brand.white}
               style={Platform.OS === 'android' ? { transform: [{ scaleX: 0.85 }, { scaleY: 0.85 }], marginVertical: -10 } : undefined}
             />
           </View>
@@ -213,6 +212,11 @@ export default function ScheduleEditorScreen() {
         </Text>
         <View style={{ width: 36 }} />
       </View>
+      {/* TIDE: 위쪽 진행 막대 (지금 항목 / 전체) */}
+      <View style={styles.progressTrack} accessibilityRole="progressbar"
+        accessibilityValue={{ min: 0, max: flow.total, now: flow.position(flow.current) }}>
+        <View style={[styles.progressFill, { width: `${(flow.position(flow.current) / flow.total) * 100}%` }]} />
+      </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
 
@@ -226,6 +230,7 @@ export default function ScheduleEditorScreen() {
               </View>
               {renderActiveField()}
             </EnteringCard>
+            {doneCards.length ? <Text style={styles.doneHeading}>지금까지 입력</Text> : null}
             {doneCards}
           </ScrollView>
         )}
@@ -300,7 +305,7 @@ export default function ScheduleEditorScreen() {
                         value={searchQuery}
                         onChangeText={setSearchQuery}
                         placeholder="이름, 닉네임으로 검색"
-                        placeholderTextColor="rgba(255,255,255,0.25)"
+                        placeholderTextColor={T.placeholder}
                         onFocus={handleSearchFocus}
                         returnKeyType="done"
                         submitBehavior="blurAndSubmit"
@@ -318,7 +323,7 @@ export default function ScheduleEditorScreen() {
                     {searchError && <Text style={styles.emptyText}>검색 결과를 불러오지 못했습니다. 다시 검색해주세요.</Text>}
                     {searching && (
                       <View style={styles.searchLoading}>
-                        <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+                        <ActivityIndicator size="small" color={T.textMute} />
                       </View>
                     )}
                     {searchResults.length > 0 && (
@@ -350,7 +355,7 @@ export default function ScheduleEditorScreen() {
                   <>
                     {friendsLoading ? (
                       <View style={{ paddingVertical: 20, alignItems: 'center' }}>
-                        <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+                        <ActivityIndicator size="small" color={T.textMute} />
                       </View>
                     ) : closeFriends.length === 0 ? (
                       <Text style={styles.emptyText}>등록된 친한 친구가 없습니다.</Text>
@@ -409,7 +414,7 @@ export default function ScheduleEditorScreen() {
 
                     {licensesLoading ? (
                       <View style={{ paddingVertical: 16, alignItems: 'center' }}>
-                        <ActivityIndicator size="small" color="rgba(255,255,255,0.5)" />
+                        <ActivityIndicator size="small" color={T.textMute} />
                       </View>
                     ) : (
                       <>
@@ -471,6 +476,7 @@ export default function ScheduleEditorScreen() {
 
             </View>
             <View onLayout={(e) => setDoneHeight(e.nativeEvent.layout.height)} style={{ marginTop: 24 }}>
+              {doneCards.length ? <Text style={styles.doneHeading}>지금까지 입력</Text> : null}
               {doneCards}
             </View>
           </ScrollView>
@@ -480,35 +486,14 @@ export default function ScheduleEditorScreen() {
         {/* Bottom buttons - always fixed, KeyboardAvoidingView pushes above keyboard */}
         <View style={styles.bottomArea}>
           {step === 'info' ? (
-            <Pressable
-              style={({ pressed }) => [styles.primaryButton, glassClear, pressed && { opacity: 0.85 }]}
-              onPress={flow.next}
-            >
-              <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-              <Text style={styles.primaryButtonText}>다음</Text>
-            </Pressable>
+            <TideButton label="다음" onPress={flow.next} />
           ) : (
             <View style={styles.bottomRow}>
               {currentUser && (
-                <Pressable
-                  style={({ pressed }) => [styles.secondaryButton, pressed && { opacity: 0.85 }]}
-                  onPress={addParticipantAndContinue}
-                >
-                  <Text style={styles.secondaryButtonText}>목록에 추가</Text>
-                </Pressable>
+                <TideButton label="목록에 추가" variant="electric" onPress={addParticipantAndContinue} />
               )}
-              <Pressable
-                style={({ pressed }) => [styles.primaryButton, glassClear, { flex: 1 }, pressed && { opacity: 0.85 }]}
-                onPress={handleSave}
-                disabled={saving || creatingTemporary}
-              >
-                <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-                {saving ? (
-                  <ActivityIndicator color={Colors.brand.primary} />
-                ) : (
-                  <Text style={styles.primaryButtonText}>{isEditMode ? '일정 수정' : '일정 저장'}</Text>
-                )}
-              </Pressable>
+              <TideButton label={isEditMode ? '일정 수정' : '일정 저장'} onPress={handleSave}
+                busy={saving} disabled={creatingTemporary} style={{ flex: 1 }} />
             </View>
           )}
         </View>
@@ -522,21 +507,16 @@ export default function ScheduleEditorScreen() {
             <ScrollView keyboardShouldPersistTaps="handled">
               <Text style={styles.label}>이름</Text>
               <TextInput style={styles.input} value={temporaryName} onChangeText={setTemporaryName}
-                placeholder="이름" placeholderTextColor="rgba(255,255,255,0.25)" maxLength={50}
+                placeholder="이름" placeholderTextColor={T.placeholder} maxLength={50}
                 editable={!creatingTemporary} accessibilityLabel="임시 사용자 이름" />
               <Text style={styles.label}>일정 분류</Text>
               <ScheduleCategorySelector categories={categories} value={temporaryCategory}
                 onChange={setTemporaryCategory} disabled={creatingTemporary} />
             </ScrollView>
             <View style={[styles.bottomRow, { marginTop: 20 }]}>
-              <Pressable onPress={closeTemporaryModal} disabled={creatingTemporary} style={styles.secondaryButton} accessibilityRole="button">
-                <Text style={styles.secondaryButtonText}>취소</Text>
-              </Pressable>
-              <Pressable onPress={handleCreateTemporary} disabled={creatingTemporary || !temporaryName.trim() || !temporaryCategory}
-                style={[styles.primaryButton, glassClear, { flex: 1 }]} accessibilityRole="button">
-                <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-                {creatingTemporary ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.primaryButtonText}>확인</Text>}
-              </Pressable>
+              <TideButton label="취소" variant="glass" onPress={closeTemporaryModal} disabled={creatingTemporary} />
+              <TideButton label="확인" onPress={handleCreateTemporary} busy={creatingTemporary}
+                disabled={!temporaryName.trim() || !temporaryCategory} style={{ flex: 1 }} />
             </View>
           </View>
         </KeyboardAvoidingView>

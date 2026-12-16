@@ -10,16 +10,17 @@ import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import Colors from '@/constants/Colors';
+import { Ionicons } from '@expo/vector-icons';
 import { api } from '@/services/api';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
 import GlassCircle from '@/components/GlassCircle';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
+import { TideButton } from '@/components/tide';
 import StripBackSlot from '@/components/StripBackSlot';
 
-// Main actions stay white (prominent glass) so the navy label keeps its contrast.
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
+
+const T = Colors.tide;
 
 type Attachment = {
   uri: string;
@@ -138,15 +139,15 @@ export default function InquiryWriteScreen() {
       <StatusBar style="light" />
 
       <View style={styles.header}>
-        <StripBackSlot size={36}>
+        <StripBackSlot size={40}>
           <Pressable onPress={() => router.back()} style={({ pressed }) => [styles.backButton, pressed && { opacity: 0.6 }]}>
-            <GlassCircle fallbackStyle={styles.backCircle}>
-              <Text style={styles.backArrow}>{'<'}</Text>
+            <GlassCircle size={40} fallbackStyle={styles.backCircle}>
+              <Ionicons name="chevron-back" size={20} color="white" />
             </GlassCircle>
           </Pressable>
         </StripBackSlot>
         <Text style={styles.headerTitle}>문의 작성</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ width: 40 }} />
       </View>
 
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -163,7 +164,7 @@ export default function InquiryWriteScreen() {
             value={title}
             onChangeText={setTitle}
             placeholder="제목을 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
             maxLength={100}
           />
 
@@ -173,7 +174,7 @@ export default function InquiryWriteScreen() {
             value={content}
             onChangeText={setContent}
             placeholder="문의 내용을 입력해주세요"
-            placeholderTextColor="rgba(255,255,255,0.25)"
+            placeholderTextColor={T.placeholder}
             multiline
             textAlignVertical="top"
             maxLength={2000}
@@ -215,18 +216,7 @@ export default function InquiryWriteScreen() {
         </ScrollView>
 
         <View style={styles.bottomArea}>
-          <Pressable
-            style={({ pressed }) => [styles.submitButton, glassClear, pressed && { opacity: 0.85 }, saving && { opacity: 0.5 }]}
-            onPress={handleSubmit}
-            disabled={saving}
-          >
-            <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-            {saving ? (
-              <ActivityIndicator color={Colors.brand.primary} />
-            ) : (
-              <Text style={styles.submitText}>등록</Text>
-            )}
-          </Pressable>
+          <TideButton label="등록" variant="main" size="lg" onPress={handleSubmit} busy={saving} />
         </View>
       </KeyboardAvoidingView>
       <UploadProgressPopup {...uploads.popup} />
@@ -235,79 +225,72 @@ export default function InquiryWriteScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   header: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     height: 52, paddingHorizontal: 20,
   },
-  backButton: { width: 36, height: 36 },
+  backButton: { width: 40, height: 40 },
   backCircle: {
-    width: 36, height: 36, borderRadius: 18,
-    borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.4)',
+    width: 40, height: 40, borderRadius: 20,
+    backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  backArrow: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white, marginRight: 1 },
-  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: Colors.brand.white },
-  scrollContent: { paddingHorizontal: 24, paddingTop: 16, paddingBottom: 8 },
+  headerTitle: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  scrollContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   label: {
-    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: Colors.brand.white,
+    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.textSub,
     marginBottom: 8, marginTop: 12,
   },
   input: {
-    fontFamily: 'SUIT-Regular', fontSize: 16, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, borderRadius: 26, minHeight: 52,
+    paddingHorizontal: 20, paddingVertical: 14,
+    borderWidth: 1, borderColor: T.inputBorder,
   },
   textArea: {
-    fontFamily: 'SUIT-Regular', fontSize: 15, color: Colors.brand.white,
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    paddingHorizontal: 16, paddingVertical: 14,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)',
+    fontFamily: 'SUIT-Regular', fontSize: 16, color: T.text,
+    backgroundColor: T.input, borderRadius: 20,
+    paddingHorizontal: 18, paddingVertical: 16,
+    borderWidth: 1, borderColor: T.inputBorder,
     flex: 1,
   },
   attachSection: { marginTop: 16 },
   attachButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12,
-    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)', borderStyle: 'dashed',
+    backgroundColor: 'transparent', borderRadius: 26, minHeight: 52,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)', borderStyle: 'dashed',
     paddingVertical: 14, gap: 8,
   },
   attachButtonIcon: {
-    fontFamily: 'SUIT-Bold', fontSize: 20, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-Bold', fontSize: 20, color: T.textMute,
   },
   attachButtonText: {
-    fontFamily: 'SUIT-Medium', fontSize: 14, color: 'rgba(255,255,255,0.5)',
+    fontFamily: 'SUIT-SemiBold', fontSize: 14, color: T.textMute,
   },
   attachItem: {
     flexDirection: 'row', alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.06)', borderRadius: 10,
-    paddingHorizontal: 10, paddingVertical: 8, gap: 10,
+    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 18,
+    paddingHorizontal: 12, paddingVertical: 10, gap: 10,
   },
-  attachThumb: { width: 44, height: 44, borderRadius: 6 },
+  attachThumb: { width: 44, height: 44, borderRadius: 12 },
   attachFileIcon: {
-    width: 44, height: 44, borderRadius: 6,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    width: 44, height: 44, borderRadius: 12,
+    backgroundColor: T.glass,
     alignItems: 'center', justifyContent: 'center',
   },
-  attachFileIconText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: 'rgba(255,255,255,0.5)' },
+  attachFileIconText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.textMute },
   attachName: {
-    fontFamily: 'SUIT-Regular', fontSize: 13, color: Colors.brand.white,
+    fontFamily: 'SUIT-Regular', fontSize: 13, color: T.text,
   },
   attachSize: {
-    fontFamily: 'SUIT-Regular', fontSize: 11, color: 'rgba(255,255,255,0.35)', marginTop: 2,
+    fontFamily: 'SUIT-Regular', fontSize: 11, color: T.textMute, marginTop: 2,
   },
   attachRemove: {
     width: 28, height: 28, borderRadius: 14,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: T.glass,
     alignItems: 'center', justifyContent: 'center',
   },
-  attachRemoveText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: 'rgba(255,255,255,0.6)' },
-  bottomArea: { paddingHorizontal: 24, paddingVertical: 12 },
-  submitButton: {
-    height: 54, borderRadius: 14,
-    backgroundColor: Colors.brand.white,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  attachRemoveText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.textSub },
+  bottomArea: { paddingHorizontal: 20, paddingVertical: 12 },
 });

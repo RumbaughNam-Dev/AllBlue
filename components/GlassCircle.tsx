@@ -1,6 +1,9 @@
 import React from 'react';
 import { View, StyleProp, ViewStyle } from 'react-native';
 import { LiquidGlassView } from '@/utils/liquidGlass';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 type Props = {
   size?: number;
@@ -10,8 +13,15 @@ type Props = {
 };
 
 // Round control (back, month arrows, toolbar icons). The parent Pressable handles the tap.
+// TIDE: 대체 모양은 무채색 글래스 원 (T.glass + 1px T.glassBorder). 부르는 곳의 fallbackStyle이 위에 덮임.
 export default function GlassCircle({ size = 36, fallbackStyle, children }: Props) {
-  if (!LiquidGlassView) return <View style={fallbackStyle}>{children}</View>;
+  if (!LiquidGlassView) {
+    return (
+      <View style={[{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder }, fallbackStyle]}>
+        {children}
+      </View>
+    );
+  }
   return (
     <LiquidGlassView
       isInteractive

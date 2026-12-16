@@ -1,4 +1,4 @@
-export const TAB_BAR_HEIGHT = 56;
+export const TAB_BAR_HEIGHT = 62;
 
 export function getTabBarBottomPadding(bottomInset: number, platform: string): number {
   return platform === 'android' ? bottomInset + 12 : bottomInset / 2 + 4;

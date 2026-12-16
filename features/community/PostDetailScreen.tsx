@@ -12,6 +12,9 @@ import ImageViewer from './ImageViewer';
 import { MentionText } from './mentions';
 import { AuthorLine, BOARD_NAME, CenterMessage, CommunityHeader, HeaderButton, LikeButton, styles as ui, timeAgo } from './ui';
 import { useContentMenu } from './useContentMenu';
+import Colors from '@/constants/Colors';
+
+const T = Colors.tide;
 
 const SIDE = 20;
 
@@ -168,22 +171,22 @@ function PromoImage({ url }: { url: string }) {
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: SIDE, paddingTop: 8, gap: 14 },
-  title: { fontFamily: 'SUIT-Bold', fontSize: 22, lineHeight: 30, color: 'white' },
-  body: { gap: 14, paddingTop: 4 },
-  text: { fontFamily: 'SUIT-Regular', fontSize: 16, lineHeight: 26, color: 'white' },
-  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 12 },
+  content: { paddingHorizontal: SIDE, paddingTop: 8, gap: 16 },
+  title: { fontFamily: 'SUIT-Bold', fontSize: 26, lineHeight: 34, letterSpacing: -0.5, color: T.text },
+  body: { gap: 14, paddingTop: 6 },
+  text: { fontFamily: 'SUIT-Regular', fontSize: 16, lineHeight: 26, color: T.text },
+  photo: { width: '100%', aspectRatio: 4 / 3, borderRadius: 18 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   org: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   orgLogo: { width: 40, height: 40, borderRadius: 20 },
-  orgPlaceholder: { backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' },
-  orgName: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
-  orgInfo: { padding: 14, gap: 6 },
-  orgInfoText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.8)' },
-  promoImage: { width: '100%', borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
+  orgPlaceholder: { backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center' },
+  orgName: { fontFamily: 'SUIT-Bold', fontSize: 15, color: T.text },
+  orgInfo: { padding: 16, gap: 6 },
+  orgInfoText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textSub },
+  promoImage: { width: '100%', borderRadius: 18, backgroundColor: T.card },
   reactions: {
-    flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 12, marginTop: 4,
-    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.2)',
+    flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 14, marginTop: 8,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider,
   },
-  commentCount: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: 'white' },
+  commentCount: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.text },
 });

@@ -3,7 +3,9 @@ import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import React, { useState, useCallback, useRef } from 'react';
 import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions, LayoutChangeEvent, PanResponder, Animated, Easing, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
+import { TideChip } from '@/components/tide';
 import MonthPicker from '@/components/MonthPicker';
 import Spinner from '@/components/Spinner';
 import AdSlot from '@/components/AdSlot';
@@ -12,6 +14,8 @@ import GlassCircle from '@/components/GlassCircle';
 import { AD_IMAGES, AD_LINKS } from '@/constants/Ads';
 import type { CalendarEvent } from '@/services/api';
 
+// TIDE 리스킨 (2026-12-16): MiniCalendar와 같은 색 · 모양 (오늘은 메인 색 원, 필터는 TideChip)
+const T = Colors.tide;
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MAX_WEEKS = 6;
 const AD_BAR_HEIGHT = 15;
@@ -193,8 +197,8 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
           style={({ pressed }) => [styles.floatingClose, glassClear, pressed && { opacity: 0.6 }]}
           onPress={() => setShowMonthPicker(false)}
         >
-          <GlassBackground radius={16} interactive />
-          <Text style={styles.floatingCloseText}>✕</Text>
+          <GlassBackground radius={20} interactive />
+          <Ionicons name="close" size={20} color={T.text} />
         </Pressable>
       </View>
     );
@@ -215,8 +219,8 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
       {/* Header */}
       <View style={styles.header}>
         <Pressable onPress={prevMonth} style={({ pressed }) => pressed && { opacity: 0.5 }}>
-          <GlassCircle fallbackStyle={styles.arrowButton}>
-            <Text style={styles.arrowText}>{'<'}</Text>
+          <GlassCircle size={40} fallbackStyle={styles.arrowButton}>
+            <Ionicons name="chevron-back" size={20} color={T.text} />
           </GlassCircle>
         </Pressable>
 
@@ -226,8 +230,8 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
         </Pressable>
 
         <Pressable onPress={nextMonth} style={({ pressed }) => pressed && { opacity: 0.5 }}>
-          <GlassCircle fallbackStyle={styles.arrowButton}>
-            <Text style={styles.arrowText}>{'>'}</Text>
+          <GlassCircle size={40} fallbackStyle={styles.arrowButton}>
+            <Ionicons name="chevron-forward" size={20} color={T.text} />
           </GlassCircle>
         </Pressable>
       </View>
@@ -240,16 +244,13 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
         style={styles.filterScroll}
       >
         {filters.map((opt) => (
-          <Pressable
+          <TideChip
             key={opt.key}
-            style={[styles.filterItem, scheduleFilter === opt.key && styles.filterItemActive, glassClear]}
+            size="sm"
+            label={opt.label}
+            selected={scheduleFilter === opt.key}
             onPress={() => onFilterChange?.(opt.key)}
-          >
-            <GlassBackground radius={16} interactive tintColor={scheduleFilter === opt.key ? 'rgba(255,255,255,0.22)' : undefined} />
-            <Text style={[styles.filterText, scheduleFilter === opt.key && styles.filterTextActive]}>
-              {opt.label}
-            </Text>
-          </Pressable>
+          />
         ))}
       </ScrollView>
 
@@ -297,9 +298,9 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
                     <View style={[styles.dayNumberWrap, isToday && styles.todayWrap]}>
                       <Text style={[
                         styles.dayNumber,
-                        isToday && styles.todayNumber,
                         di === 0 && styles.sundayText,
                         di === 6 && styles.saturdayText,
+                        isToday && styles.todayNumber,
                       ]}>{day}</Text>
                     </View>
                     <View style={styles.eventArea}>
@@ -307,7 +308,7 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
                       {visibleEvents.map((ev, ei) => (
                         <View key={ei} style={styles.eventRow}>
                           <View style={[styles.eventDot, { backgroundColor: ev.color }]} />
-                          <Text style={[styles.eventText, ev.requested && { color: '#FFD166', fontWeight: '700', backgroundColor: 'rgba(255,209,102,0.18)' }]} numberOfLines={1}>{ev.title}</Text>
+                          <Text style={[styles.eventText, ev.requested && styles.eventTextRequested]} numberOfLines={1}>{ev.title}</Text>
                         </View>
                       ))}
                       {remaining > 0 && (
@@ -363,34 +364,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingVertical: 12,
-    paddingHorizontal: 16,
+    paddingHorizontal: 20,
   },
   arrowButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255,255,255,0.1)',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  arrowText: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 16,
-    color: 'rgba(255,255,255,0.6)',
   },
   monthCenter: {
     alignItems: 'center',
   },
   yearLabel: {
-    fontFamily: 'SUIT-Regular',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.4)',
+    fontFamily: 'SUIT-SemiBold',
+    fontSize: 13,
+    color: T.textSub,
     marginBottom: 2,
   },
   monthText: {
     fontFamily: 'SUIT-Bold',
     fontSize: 28,
-    color: Colors.brand.white,
+    color: T.text,
+    letterSpacing: -0.5,
   },
   filterScroll: {
     flexGrow: 0,
@@ -398,27 +397,10 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingLeft: 16,
-    paddingRight: 16,
-    paddingBottom: 10,
-  },
-  filterItem: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  filterItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-  },
-  filterText: {
-    fontFamily: 'SUIT-SemiBold',
-    fontSize: 12,
-    color: 'rgba(255,255,255,0.35)',
-  },
-  filterTextActive: {
-    color: Colors.brand.white,
+    gap: 8,
+    paddingLeft: 20,
+    paddingRight: 20,
+    paddingBottom: 12,
   },
   weekdayRow: {
     flexDirection: 'row',
@@ -430,17 +412,17 @@ const styles = StyleSheet.create({
   weekdayText: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 12,
-    color: 'rgba(255,255,255,0.45)',
+    color: T.textMute,
   },
   sundayText: {
-    color: '#FF6B6B',
+    color: T.sunday,
   },
   saturdayText: {
-    color: '#4DA8FF',
+    color: T.saturday,
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: T.divider,
   },
   gridWithAd: {
     flex: 1,
@@ -450,7 +432,7 @@ const styles = StyleSheet.create({
   },
   ad: {
     flex: 1,
-    marginHorizontal: 16,
+    marginHorizontal: 20,
     marginTop: 8,
   },
   weekRow: {
@@ -498,16 +480,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   todayWrap: {
-    backgroundColor: 'rgba(255,255,255,0.15)',
+    backgroundColor: T.main,
   },
   dayNumber: {
-    fontFamily: 'SUIT-Regular',
+    fontFamily: 'SUIT-Bold',
     fontSize: 14,
-    color: Colors.brand.white,
+    color: T.text,
   },
   todayNumber: {
     fontFamily: 'SUIT-Bold',
-    color: Colors.brand.white,
+    color: T.onMain,
   },
   eventArea: {
     marginTop: 2,
@@ -527,13 +509,19 @@ const styles = StyleSheet.create({
   eventText: {
     fontFamily: 'SUIT-Regular',
     fontSize: 8,
-    color: 'rgba(255,255,255,0.6)',
+    color: T.textSub,
     flex: 1,
+  },
+  // 요청 대기 중인 일정: 주의 색
+  eventTextRequested: {
+    fontFamily: 'SUIT-Bold',
+    color: T.warnText,
+    backgroundColor: T.warnSoft,
   },
   eventMore: {
     fontFamily: 'SUIT-SemiBold',
     fontSize: 8,
-    color: 'rgba(255,255,255,0.4)',
+    color: T.textMute,
     textAlign: 'center',
   },
   spinnerArea: {
@@ -544,14 +532,14 @@ const styles = StyleSheet.create({
   floatingClose: {
     position: 'absolute',
     top: 12,
-    right: 16,
-    width: 32,
-    height: 32,
+    right: 20,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  floatingCloseText: {
-    fontSize: 20,
-    color: Colors.brand.white,
   },
 });

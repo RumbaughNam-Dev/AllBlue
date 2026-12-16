@@ -8,7 +8,6 @@ import Colors from '@/constants/Colors';
 import { api, TourStatus } from '@/services/api';
 import BottomSheet from '@/components/BottomSheet';
 import DatePickerSheet from '@/components/DatePickerSheet';
-import GlassBackground, { glassClear } from '@/components/GlassBackground';
 import { UploadProgressPopup, useUploadProgress } from '@/components/UploadProgress';
 import TourImageGrid from './TourImageGrid';
 import TourLinkPopup from './TourLinkPopup';
@@ -23,7 +22,8 @@ import {
 } from './tourForm';
 import { STYLE_LABEL, TOUR_STATUS, formatTourPeriod } from './ui';
 
-const PROMINENT_TINT = 'rgba(255,255,255,0.85)';
+const T = Colors.tide;
+
 type Sheet = 'continent' | 'country' | 'start' | 'end' | null;
 type EditState = { status: TourStatus; joinedCount: number; reviewNote: string | null; isPublic: boolean };
 
@@ -180,7 +180,7 @@ export default function TourRegisterScreen() {
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <TourHeader title={editing ? '투어 수정' : '여행 만들기'} onBack={() => router.back()} />
       {loading ? (
-        <View style={styles.loading}><ActivityIndicator size="large" color="rgba(255,255,255,0.5)" /></View>
+        <View style={styles.loading}><ActivityIndicator size="large" color={T.textMute} /></View>
       ) : (
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="interactive" scrollEnabled={!dragging}>
@@ -227,7 +227,7 @@ export default function TourRegisterScreen() {
             <>
               <FieldLabel text="투어명" required error={shown('title')} />
               <TextInput style={[fs.input, shown('title') && fs.inputError]} value={form.title} onChangeText={text => update('title', text)} onBlur={() => touch('title')}
-                placeholder="예) 세부 펀다이빙 3박 4일" placeholderTextColor="rgba(255,255,255,0.25)" maxLength={L.titleMax} returnKeyType="done" />
+                placeholder="예) 세부 펀다이빙 3박 4일" placeholderTextColor={T.placeholder} maxLength={L.titleMax} returnKeyType="done" />
             </>
           ) : null}
 
@@ -249,7 +249,7 @@ export default function TourRegisterScreen() {
 
           <FieldLabel text="투어 장소" required error={shown('place')} />
           <TextInput style={[fs.input, shown('place') && fs.inputError]} value={form.place} onChangeText={text => update('place', text)} onBlur={() => touch('place')}
-            placeholder="예) 세부" placeholderTextColor="rgba(255,255,255,0.25)" maxLength={L.placeMax} returnKeyType="done" />
+            placeholder="예) 세부" placeholderTextColor={T.placeholder} maxLength={L.placeMax} returnKeyType="done" />
 
           <View style={fs.row}>
             <View style={fs.half}>
@@ -280,7 +280,7 @@ export default function TourRegisterScreen() {
               <FieldLabel text="참가비 (1인)" />
               <Suffixed suffix="원">
                 <TextInput style={fs.suffixedInput} value={feeDigits(form.fee)} onChangeText={text => update('fee', digitsOnly(text).slice(0, 10))}
-                  placeholder="예) 1,200,000" placeholderTextColor="rgba(255,255,255,0.25)" keyboardType="number-pad" />
+                  placeholder="예) 1,200,000" placeholderTextColor={T.placeholder} keyboardType="number-pad" />
               </Suffixed>
               <ItemList title="포함 사항" mark="✓" items={form.included} onChange={items => update('included', items)} />
               <ItemList title="불포함 사항" mark="✕" items={form.excluded} onChange={items => update('excluded', items)} />
@@ -298,10 +298,9 @@ export default function TourRegisterScreen() {
 
         <View style={styles.bottomArea}>
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: !valid || submitting || blockedToday }}
-            style={({ pressed }) => [styles.submitButton, glassClear, pressed && { opacity: 0.85 }, (!valid || submitting || blockedToday) && { opacity: 0.45 }]}
+            style={({ pressed }) => [styles.submitButton, pressed && { backgroundColor: T.mainPressed }, (!valid || submitting || blockedToday) && styles.submitOff]}
             onPress={confirmAndSubmit} disabled={!valid || submitting || blockedToday}>
-            <GlassBackground radius={14} interactive tintColor={PROMINENT_TINT} />
-            {submitting ? <ActivityIndicator color={Colors.brand.primary} /> : <Text style={styles.submitText}>{submitLabel}</Text>}
+            {submitting ? <ActivityIndicator color={T.onMain} /> : <Text style={[styles.submitText, (!valid || blockedToday) && styles.submitTextOff]}>{submitLabel}</Text>}
           </Pressable>
         </View>
       </KeyboardAvoidingView>
@@ -325,19 +324,21 @@ export default function TourRegisterScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.brand.primary },
+  container: { flex: 1, backgroundColor: T.bg },
   loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   scroll: { paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 24 },
-  countNote: { fontFamily: 'SUIT-Regular', fontSize: 12, color: 'rgba(255,255,255,0.45)', textAlign: 'center', marginTop: 6 },
-  roles: { flexDirection: 'row', padding: 3, borderRadius: 12, backgroundColor: 'rgba(2,62,115,0.9)', marginTop: 8 },
-  role: { flex: 1, height: 38, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  roleOn: { backgroundColor: '#00B4D8' },
-  roleText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: '#B8D4F0' },
-  roleTextOn: { color: '#FFFFFF' },
-  em: { fontFamily: 'SUIT-Bold', color: '#00E5FF' },
-  free: { fontFamily: 'SUIT-Bold', color: '#FFD166' },
-  blocked: { color: '#FFB4A2' },
+  countNote: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, textAlign: 'center', marginTop: 6 },
+  roles: { flexDirection: 'row', padding: 4, borderRadius: 25, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, marginTop: 8 },
+  role: { flex: 1, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  roleOn: { backgroundColor: T.main },
+  roleText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.textSub },
+  roleTextOn: { color: T.onMain },
+  em: { fontFamily: 'SUIT-Bold', color: T.main },
+  free: { fontFamily: 'SUIT-Bold', color: T.warnText },
+  blocked: { color: T.warnText },
   bottomArea: { paddingHorizontal: SIDE, paddingVertical: 12 },
-  submitButton: { height: 54, borderRadius: 14, backgroundColor: Colors.brand.white, alignItems: 'center', justifyContent: 'center' },
-  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.primary },
+  submitButton: { height: 54, borderRadius: 27, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  submitOff: { backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  submitText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.onMain },
+  submitTextOff: { color: T.textMute },
 });

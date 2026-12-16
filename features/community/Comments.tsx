@@ -7,6 +7,8 @@ import { MentionSuggestions, MentionText, useMentions } from './mentions';
 import { LIMITS, LikeButton, styles as ui, timeAgo, AuthorGrade } from './ui';
 import type { MenuTarget } from './useContentMenu';
 
+const T = Colors.tide;
+
 type Handlers = {
   onReply: (comment: CommunityComment) => void;
   onMenu: (target: MenuTarget) => void;
@@ -107,16 +109,16 @@ export function CommentInput({ postId, replyTo, onCancelReply, onSent, bottomIns
         <View style={styles.replyBanner}>
           <Text style={ui.meta}>{replyTo.author.nickname}님에게 답글 다는 중</Text>
           <Pressable onPress={() => { onCancelReply(); setText(''); mentions.reset(); }} hitSlop={8}>
-            <Ionicons name="close" size={16} color="rgba(255,255,255,0.6)" />
+            <Ionicons name="close" size={16} color={T.textSub} />
           </Pressable>
         </View>
       )}
       <View style={styles.inputRow}>
         <TextInput onChangeText={setText} {...mentions.inputProps} multiline maxLength={LIMITS.commentMax}
-          placeholder="댓글을 입력하세요 (@로 사용자 태그)" placeholderTextColor="rgba(255,255,255,0.4)" style={styles.input}>{mentions.styled}</TextInput>
+          placeholder="댓글을 입력하세요 (@로 사용자 태그)" placeholderTextColor={T.placeholder} style={styles.input}>{mentions.styled}</TextInput>
         <Pressable accessibilityRole="button" accessibilityLabel="등록" onPress={send} disabled={!text.trim() || sending}
-          style={({ pressed }) => [styles.send, (!text.trim() || pressed) && { opacity: 0.5 }]}>
-          {sending ? <ActivityIndicator color="#032A36" /> : <Text style={styles.sendText}>등록</Text>}
+          style={({ pressed }) => [styles.send, pressed && { backgroundColor: T.mainPressed }, !text.trim() && styles.sendOff]}>
+          {sending ? <ActivityIndicator color={T.onMain} /> : <Text style={[styles.sendText, !text.trim() && { color: T.textMute }]}>등록</Text>}
         </Pressable>
       </View>
     </View>
@@ -127,20 +129,21 @@ const styles = StyleSheet.create({
   list: { gap: 10 },
   thread: { gap: 8 },
   reply: { marginLeft: 28 },
-  row: { padding: 12, gap: 4 },
+  row: { padding: 14, gap: 4 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
-  content: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: 'white' },
+  content: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.text },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 2 },
-  removed: { fontFamily: 'SUIT-Regular', fontSize: 13, color: 'rgba(255,255,255,0.4)' },
-  empty: { fontFamily: 'SUIT-Regular', fontSize: 14, color: 'rgba(255,255,255,0.4)', paddingVertical: 8 },
-  inputArea: { paddingHorizontal: 16, paddingTop: 8, backgroundColor: Colors.brand.primary, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.15)' },
+  removed: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
+  empty: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute, paddingVertical: 8 },
+  inputArea: { paddingHorizontal: 16, paddingTop: 10, backgroundColor: T.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: T.divider },
   suggestions: { position: 'absolute', left: 16, right: 16, bottom: '100%', marginBottom: 6 },
   replyBanner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingBottom: 6 },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   input: {
-    flex: 1, maxHeight: 110, minHeight: 42, borderRadius: 14, backgroundColor: '#0F3D6E', color: 'white',
-    paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontFamily: 'SUIT-Regular', fontSize: 14,
+    flex: 1, maxHeight: 110, minHeight: 44, borderRadius: 22, backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder, color: T.text,
+    paddingHorizontal: 16, paddingTop: 11, paddingBottom: 11, fontFamily: 'SUIT-Regular', fontSize: 15,
   },
-  send: { height: 42, paddingHorizontal: 16, borderRadius: 14, backgroundColor: Colors.brand.accent, alignItems: 'center', justifyContent: 'center' },
-  sendText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: '#032A36' },
+  send: { height: 44, paddingHorizontal: 18, borderRadius: 22, backgroundColor: T.main, alignItems: 'center', justifyContent: 'center' },
+  sendOff: { backgroundColor: T.glass },
+  sendText: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.onMain },
 });

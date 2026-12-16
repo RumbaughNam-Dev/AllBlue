@@ -11,6 +11,8 @@ import TourGridList from './TourGridList';
 import { TourPhotoCard } from './TourCards';
 import { TOURS_CHANGED, useTourRouter } from './nav';
 
+const T = Colors.tide;
+
 const SIDE = 20;
 
 const TITLES = { RECRUITING: '참여자 모집중', SEEKING_LEADER: '인솔자 모집중', CLOSED: '모집 마감' } as const;
@@ -47,5 +49,5 @@ export default function TourListScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.brand.primary },
+  screen: { flex: 1, backgroundColor: T.bg },
 });
