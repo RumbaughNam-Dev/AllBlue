@@ -6,7 +6,7 @@ import {
   View, Text, StyleSheet, SectionList, TextInput, Pressable, Alert,
   KeyboardAvoidingView, Platform, Animated, Keyboard, TouchableWithoutFeedback, ScrollView,
 } from 'react-native';
-import { useAppRouter, useScreenParams } from '@/features/split/SplitPane';
+import { useAppRouter, useScreenParams, usePaneBackground } from '@/features/split/SplitPane';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
@@ -119,6 +119,7 @@ function RequirementItem({ item, passed, disabled, onToggle, onUncheck }: {
 }
 
 export default function DebriefingScreen() {
+  const paneBg = usePaneBackground();
   const insets = useSafeAreaInsets();
   const router = useAppRouter();
   const { scheduleId, participantId, profileUserId, participantName, isGuest, participantCategory } = useScreenParams<{
@@ -313,7 +314,7 @@ export default function DebriefingScreen() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
     <KeyboardAvoidingView
-      style={[styles.container, { paddingTop: insets.top }]}
+      style={[styles.container, paneBg, { paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={0}
     >

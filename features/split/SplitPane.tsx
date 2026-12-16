@@ -104,6 +104,12 @@ export function useIsInPane() {
   return useContext(PaneScreenContext) !== null;
 }
 
+// 오른쪽 칸에서는 화면 바탕을 비워, 탭 레이아웃 뒤에 깐 TIDE 물빛(TideBackground)이 보이게 한다 (폰에선 그대로)
+const CLEAR = { backgroundColor: 'transparent' } as const;
+export function usePaneBackground() {
+  return useContext(PaneScreenContext) !== null ? CLEAR : undefined;
+}
+
 // The screen currently on top of the active tab's right pane (or its default screen), if any.
 export function useActivePane() {
   const split = useContext(SplitContext);
@@ -217,9 +223,9 @@ function PanePlaceholder({ message, hint }: { message: string; hint: string }) {
 }
 
 const styles = StyleSheet.create({
+  // 바탕은 탭 레이아웃의 TideBackground(펼치면 칸마다 물빛)가 비쳐 보이게 비워 둠
   pane: {
     flex: 1,
-    backgroundColor: Colors.tide.bg,
   },
   hidden: {
     display: 'none',

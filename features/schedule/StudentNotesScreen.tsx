@@ -14,7 +14,7 @@ import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
 import ProfileAvatar from '@/components/ProfileAvatar';
 import ProfileLink from '@/components/ProfileLink';
-import { useAppRouter, useIsPaneRoot, useScreenParams } from '@/features/split/SplitPane';
+import { useAppRouter, useIsPaneRoot, useScreenParams, usePaneBackground } from '@/features/split/SplitPane';
 import { useWindowedList, type Cursor } from '@/features/community/useWindowedList';
 import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { NOTE_MAX, STUDENT_NOTES_CHANGED, noteContext, type StudentNotesChanged } from './studentNotes';
@@ -36,6 +36,7 @@ function parseNames(value?: string) {
 // 강사간 수강생 정보 공유: 일정 상세 교육생 카드에서 열림. 이 수강생을 자기 체험교육 · 자격증 과정 · 트레이닝 일정에
 // 넣은 강사끼리만 보고 씀 (서버가 판단). 글마다 쓴 강사 · 날짜 · 쓴 일정(자격증 과정이면 과정 이름)이 남고, 내 글만 고치거나 지움
 export default function StudentNotesScreen() {
+  const paneBg = usePaneBackground();
   const insets = useSafeAreaInsets();
   const router = useAppRouter();
   const isPaneRoot = useIsPaneRoot();
@@ -167,7 +168,7 @@ export default function StudentNotesScreen() {
 
   const canWrite = editing !== null || scheduleId > 0;
   return (
-    <KeyboardAvoidingView style={[styles.container, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[styles.container, paneBg, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <StatusBar style="light" />
       <View style={styles.header}>
         {isPaneRoot ? <View style={styles.headerSide} /> : (

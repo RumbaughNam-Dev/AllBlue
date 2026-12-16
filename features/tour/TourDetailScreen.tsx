@@ -12,7 +12,7 @@ import CertificateImageViewer from '@/components/CertificateImageViewer';
 import GlassCircle from '@/components/GlassCircle';
 import ProfileAvatar from '@/components/ProfileAvatar';
 import StripBackSlot from '@/components/StripBackSlot';
-import { useIsPaneRoot, useScreenParams } from '@/features/split/SplitPane';
+import { useIsPaneRoot, useScreenParams, usePaneBackground } from '@/features/split/SplitPane';
 import { useLatestRequest } from '@/hooks/useLatestRequest';
 import { Badge, StatusBadge, TourEmpty } from './TourCards';
 import { AFTER_SHEET_MS, CYAN, LAVENDER, STYLE_LABEL, formatFee, formatStay, formatTourPeriod, shareContent } from './ui';
@@ -31,6 +31,7 @@ const T = Colors.tide;
 // 6장 투어 상세: 맨 위 등록자(인솔자가 있으면 인솔 강사), 투어 정보(모집현황은 인원 수만, 누가 참여했는지는 안 보임) · 사진, 하단 고정 버튼
 // (참여 신청 · 신청 취소 · 참여 취소 · 제안하기 · 문의하기 · 등록자의 신청 관리 / 받은 제안 · admin 승인)
 export default function TourDetailScreen() {
+  const paneBg = usePaneBackground();
   const { id, inSheet } = useScreenParams<{ id: string; inSheet?: string }>();
   const router = useTourRouter();
   const isPaneRoot = useIsPaneRoot();
@@ -160,7 +161,7 @@ export default function TourDetailScreen() {
 
   if (state !== 'ready' || !detail) {
     return (
-      <View style={[styles.container, { paddingTop: top }]}>
+      <View style={[styles.container, paneBg, { paddingTop: top }]}>
         {header}
         {state === 'loading' ? (
           <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>
@@ -224,7 +225,7 @@ export default function TourDetailScreen() {
     : null;
 
   return (
-    <View style={[styles.container, { paddingTop: top }]}>
+    <View style={[styles.container, paneBg, { paddingTop: top }]}>
       {header}
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
         {reviewingEdit ? (

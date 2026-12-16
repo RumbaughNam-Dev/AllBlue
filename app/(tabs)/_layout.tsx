@@ -85,7 +85,7 @@ export default function TabLayout() {
   return (
     <SplitProvider paneInScenes={DUO_SYSTEM_TABS}>
     <View style={[styles.root, { paddingTop: insets.top }]}>
-      <TideBackground />
+      <TabsBackground />
       {/* Toolbar — TIDE 리스킨 (2026-12-16): 로고 + Lv 배지(프로필) · 오른쪽에 알림 · 메뉴만. 퀘스트 · 게임은 메뉴 안으로 */}
       <View style={styles.toolbar}>
         <View style={styles.toolbarLeft}>
@@ -243,6 +243,11 @@ function TabsBody({ showTour, showCommunity }: { showTour: boolean; showCommunit
   );
 }
 
+
+// 펼친 아이폰 듀오(좌우 칸)에서는 칸마다 위쪽 물빛
+function TabsBackground() {
+  return <TideBackground split={useIsSplit()} />;
+}
 
 // Lv 배지 글: 활동 등급 레벨 + 역할 (강사 · 관리자). 등급을 아직 모르면 역할만
 function levelPillText(level?: string | number | null, gradeLevel?: number | null) {

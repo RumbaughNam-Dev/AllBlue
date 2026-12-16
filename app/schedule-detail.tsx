@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as WebBrowser from 'expo-web-browser';
 import { useFocusEffect } from 'expo-router';
-import { useAppRouter, useScreenParams, useIsPaneRoot } from '@/features/split/SplitPane';
+import { useAppRouter, useScreenParams, useIsPaneRoot, usePaneBackground } from '@/features/split/SplitPane';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
@@ -42,6 +42,7 @@ const CATEGORIES_MAP: Record<string, string> = {
 };
 
 export default function ScheduleDetailScreen() {
+  const paneBg = usePaneBackground();
   const { user } = useAuth();
   const isQualifiedInstructor = hasInstructorAccess(user?.level);
   const insets = useSafeAreaInsets();
@@ -297,7 +298,7 @@ export default function ScheduleDetailScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[styles.container, paneBg, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
 
       {/* Header */}

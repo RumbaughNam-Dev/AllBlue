@@ -5,7 +5,7 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import {
   View, Text, StyleSheet, Pressable, ScrollView, FlatList, Alert, ActivityIndicator, Platform,
 } from 'react-native';
-import { useAppRouter, useScreenParams } from '@/features/split/SplitPane';
+import { useAppRouter, useScreenParams, usePaneBackground } from '@/features/split/SplitPane';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Colors from '@/constants/Colors';
@@ -67,6 +67,7 @@ function formatDebriefingDate(dateStr: string): string {
 }
 
 export default function AchievementScreen() {
+  const paneBg = usePaneBackground();
   const insets = useSafeAreaInsets();
   const router = useAppRouter();
   const { user } = useAuth();
@@ -247,7 +248,7 @@ export default function AchievementScreen() {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: topPadding, paddingBottom: insets.bottom }]}>
+    <View style={[styles.container, paneBg, { paddingTop: topPadding, paddingBottom: insets.bottom }]}>
       <StatusBar style="light" />
 
       <View style={styles.header}>

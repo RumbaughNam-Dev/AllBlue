@@ -4,7 +4,7 @@ import { useFocusEffect } from 'expo-router';
 import type { ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppRouter, useScreenParams } from '@/features/split/SplitPane';
+import { useAppRouter, useScreenParams, usePaneBackground } from '@/features/split/SplitPane';
 import { api, type CommunityComment, type CommunityPost, type CommunityThread } from '@/services/api';
 import { CommentInput, CommentList } from './Comments';
 import EssayBody from './EssayBody';
@@ -20,6 +20,7 @@ const SIDE = 20;
 
 // 4 · 7 · 10장 상세: 에세이(서식 · 사진) · 자유게시판(본문 · 사진 1장 · #태그) · 교육단체 홍보(이미지), 아래로 좋아요 · 댓글
 export default function PostDetailScreen() {
+  const paneBg = usePaneBackground();
   const { id } = useScreenParams<{ id?: string }>();
   const postId = Number(id);
   const router = useAppRouter();
@@ -82,7 +83,7 @@ export default function PostDetailScreen() {
 
   if (!post) {
     return (
-      <View style={[ui.screen, { paddingTop: insets.top }]}>
+      <View style={[ui.screen, paneBg, { paddingTop: insets.top }]}>
         <CommunityHeader title="" />
         <CenterMessage loading={!error} message={error ?? ''} onRetry={error && error !== '볼 수 없는 글이에요.' ? load : undefined} />
       </View>
@@ -90,7 +91,7 @@ export default function PostDetailScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={[ui.screen, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={[ui.screen, paneBg, { paddingTop: insets.top }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <CommunityHeader title={BOARD_NAME[post.board]} right={<HeaderButton icon="ellipsis-horizontal" label="메뉴" onPress={openMenu} />} />
       <ScrollView ref={scroll} contentContainerStyle={[styles.content, { paddingBottom: post.canComment ? 24 : insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
         {post.board === 'PROMO' && post.organization && (

@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, Pressable, ScrollView, Linking, Platform,
 } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useAppRouter, useScreenParams, useIsPaneRoot, useIsInPane } from '@/features/split/SplitPane';
+import { useAppRouter, useScreenParams, useIsPaneRoot, useIsInPane, usePaneBackground } from '@/features/split/SplitPane';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { getSideStripBottomGap, hasSideTabStrip } from '@/utils/tabBarLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -21,6 +21,7 @@ import { Ionicons } from '@expo/vector-icons';
 const T = Colors.tide;
 
 export default function ScheduleDailyScreen() {
+  const paneBg = usePaneBackground();
   const insets = useSafeAreaInsets();
   const router = useAppRouter();
   const isPaneRoot = useIsPaneRoot();
@@ -89,7 +90,7 @@ export default function ScheduleDailyScreen() {
   const formatShortDate = (d: string) => { const [, mm, dd] = d.split('-').map(Number); return `${mm}/${dd}`; };
 
   return (
-    <View style={[styles.container, {
+    <View style={[styles.container, paneBg, {
       paddingTop: insets.top,
       // iPhone Duo: the add button's bottom (12pt into bottomArea) lines up with the side tab bar.
       paddingBottom: hasSideTabStrip(insets.right, Platform.OS) ? Math.max(0, getSideStripBottomGap(insets.bottom) - 12) : insets.bottom,

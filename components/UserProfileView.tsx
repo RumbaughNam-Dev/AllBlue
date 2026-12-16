@@ -21,6 +21,7 @@ import StripBackSlot from '@/components/StripBackSlot';
 import { hasStatusSideStrip } from '@/utils/tabBarLayout';
 import { Ionicons } from '@expo/vector-icons';
 import { TideButton } from '@/components/tide';
+import { usePaneBackground } from '@/features/split/SplitPane';
 
 const T = Colors.tide;
 
@@ -34,6 +35,7 @@ export type ProfileLogParams = { participantId: string; profileUserId: string; p
 type Props = { userId: string; onClose: () => void; onOpenLog?: (params: ProfileLogParams) => void };
 
 export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
+  const paneBg = usePaneBackground();
   const insets = useSafeAreaInsets();
   // 접은 아이폰 듀오: 전체 화면으로 열리고(내용은 여백을 피함, app/_layout) 닫기는 여백의 상태 표시 아래 (뒤로가기 자리)
   const { width: windowWidth } = useWindowDimensions();
@@ -83,7 +85,7 @@ export default function UserProfileView({ userId, onClose, onOpenLog }: Props) {
 
 
   return (
-    <View style={[styles.container, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 16, paddingBottom: insets.bottom }]}>
+    <View style={[styles.container, paneBg, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 16, paddingBottom: insets.bottom }]}>
       {strip && <View pointerEvents="box-none" style={styles.stripClose}><StripBackSlot size={40} collapse>{closeButton}</StripBackSlot></View>}
       <StatusBar style="light" />
 
