@@ -69,7 +69,7 @@ export default function SplashView({ onFinish }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.brand.primary,
+    backgroundColor: Colors.tide.bg,
   },
   logoArea: {
     flex: 1,
