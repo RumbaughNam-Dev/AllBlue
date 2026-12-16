@@ -1,10 +1,9 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
-import { api } from '@/services/api';
 import { LiquidGlassView as GlassView } from '@/utils/liquidGlass';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { useAiFabLiftValue } from '@/features/ai/fabLift';
@@ -15,27 +14,19 @@ const GAP = 12;
 const FACE = require('@/assets/images/mukboman.png');
 const BUBBLE_TEXT = 'AI 에이전트와 함께 해요!';
 
-// AI 비서 플로팅 버튼 (2026-12-02, 처음엔 admin만 → 같은 날 모든 회원): 탭 첫 화면들의 오른쪽 아래.
-// 보일지는 서버가 정함(/ai/status enabled). 서버가 아직 AI 경로가 없으면 숨김. 탭 레이아웃에만 있어서
+// AI 에이전트 버튼: 탭 첫 화면들의 오른쪽 아래, 로그인하면 보임. 누르면 AI 에이전트 연동 화면.
+// 탭 레이아웃에만 있어서
 // 한 단계 더 들어간 화면(그 위에 쌓이는 화면)에선 가려져 안 보임. (TIDE: 커뮤니티 글쓰기는 목록 끝 버튼이 돼서 따로 쌓지 않음)
 export default function AiFab() {
   const { user } = useAuth();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [enabled, setEnabled] = useState(false);
   const loggedIn = !!user?.id;
   const lift = useAiFabLiftValue();
 
-  useFocusEffect(useCallback(() => {
-    if (!loggedIn) { setEnabled(false); return; }
-    let active = true;
-    api.getAiStatus().then(res => { if (active) setEnabled(res.enabled); }).catch(() => {});
-    return () => { active = false; };
-  }, [loggedIn]));
-
   // 말풍선이 통 통 튐: 위로 살짝 → 떨어지며 튕김 → 잠깐 쉼, 반복 (움직임 줄이기 설정이면 멈춤)
   const hop = useRef(new Animated.Value(0)).current;
-  const visible = loggedIn && enabled;
+  const visible = loggedIn;
   useEffect(() => {
     if (!visible) return;
     let loop: Animated.CompositeAnimation | null = null;
@@ -56,7 +47,8 @@ export default function AiFab() {
   const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
   // 아래에 꽉 찬 버튼이 있는 화면은 그 버튼 위로 (fabLift)
   const bottom = bottomSpace + GAP + lift;
-  const open = () => router.push('/ai');
+  // 2026-12-16: 맥 미니 AI 비서를 없애고, 메뉴의 'AI 에이전트 연동' 화면으로 보냄
+  const open = () => router.push('/agent-link');
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
@@ -69,12 +61,12 @@ export default function AiFab() {
       </Animated.View>
       {GlassView ? (
         <GlassView isInteractive glassEffectStyle="regular" colorScheme="dark" style={styles.glass}>
-          <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트에게 물어보기" onPress={open} style={styles.inner}>
+          <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트 연동" onPress={open} style={styles.inner}>
             <Image source={FACE} style={styles.face} accessibilityIgnoresInvertColors />
           </Pressable>
         </GlassView>
       ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트에게 물어보기" onPress={open} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="AI 에이전트 연동" onPress={open} style={({ pressed }) => [styles.button, pressed && { opacity: 0.85 }]}>
           <Image source={FACE} style={styles.face} accessibilityIgnoresInvertColors />
         </Pressable>
       )}

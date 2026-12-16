@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, Pressable, Animated, Easing, Alert, ActivityIndicator, Platform, Modal, TextInput, KeyboardAvoidingView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Animated, Easing, Alert, ActivityIndicator, Platform, Modal, TextInput, KeyboardAvoidingView, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import * as WebBrowser from 'expo-web-browser';
@@ -397,7 +397,7 @@ export default function LoginScreen() {
       <Animated.View
         style={[styles.titleArea, { opacity: titleFade, transform: [{ translateY: titleSlide }] }]}
       >
-        <Text style={styles.logo}>all<Text style={{ color: T.main }}>b</Text>lue</Text>
+        <Image source={require('@/assets/images/logo-tide.png')} style={styles.logo} accessibilityLabel="allblue" accessibilityIgnoresInvertColors />
       </Animated.View>
 
       <View style={styles.buttonArea}>
@@ -462,7 +462,7 @@ const styles = StyleSheet.create({
   },
   flex1: { flex: 1 },
   titleArea: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  logo: { fontFamily: 'SUIT-Regular', fontSize: 42, color: T.text, letterSpacing: 8 },
+  logo: { width: 180, height: 180 },
   divider: { width: 24, height: 1, backgroundColor: T.textFaint, marginVertical: 16 },
   subtitle: {
     fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute,

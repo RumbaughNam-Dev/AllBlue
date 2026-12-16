@@ -89,37 +89,12 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
 
 export type AgentTokenInfo = { id: number; name: string; tokenHint: string; scopes: string[]; expiresAt: string; lastUsedAt: string | null; revokedAt: string | null; createdAt: string };
 export type AgentTokenIssued = { id: number; name: string; token: string; scopes: string[]; expiresAt: string };
-export type AiHistoryItem = { role: 'user' | 'assistant'; content: string };
-export type AiTourCard = { id: number; name: string; place: string | null; startDate: string; endDate: string; count: number; capacity: number; fee: number | null; status: string; coverUrl: string | null };
-export type AiPersonCard = { id: number; nickname: string; name: string | null; profileImage: string | null; badgeLevel: string | number | null; isTemporary: boolean };
-export type AiScheduleCard = { id: number; date: string; time: string; title: string; place: string | null; categoryName: string };
-export type AiDraftSummary = {
-  date: string; time: string; place: string; categoryCode: string; categoryLabel: string; title: string;
-  participants: string[]; visibility: 'private' | 'public'; maxParticipants: number | null; fee: number | null;
-};
 export type AiDraftEdit = {
   date: string; hour: number; minute: number; title: string; categoryCode: string; visibility: 'private' | 'public';
   poolId: number | null; poolName: string | null; customLocation: string | null;
   participants: { id: number; nickname: string; isTemporary: boolean }[];
   maxParticipants: number | null; fee: number | null;
 };
-export type AiCard =
-  | { type: 'tours'; items: AiTourCard[] }
-  | { type: 'people'; items: AiPersonCard[] }
-  | { type: 'pools'; items: { id: number; name: string; region: string | null }[] }
-  | { type: 'schedules'; items: AiScheduleCard[] }
-  | { type: 'draft'; draftId: number; summary: AiDraftSummary; editParams: AiDraftEdit }
-  | { type: 'posts'; items: AiPostCard[] }
-  | { type: 'greetings'; date: string; items: { author: string; content: string }[] }
-  | { type: 'community_draft'; draftId: number; summary: AiCommunityDraft }
-  | { type: 'guide'; items: { id: string; title: string; route: string | null }[] };
-export type AiPostCard = { id: number; board: string; boardLabel: string; title: string; excerpt: string; author: string; createdAt: string; likeCount: number; commentCount: number; imageUrl: string | null };
-export type AiCommunityDraft =
-  | { kind: 'GREETING'; content: string; mentions: string[] }
-  | { kind: 'FREE_POST'; title: string; content: string; tags: string[]; mentions: string[] }
-  | { kind: 'COMMENT'; postId: number; postTitle: string; content: string; replyTo: string | null; mentions: string[] };
-export type AiCommitResult = { success: boolean; kind?: string; scheduleId?: number; postId?: number; commentId?: number; greetingId?: number; date?: string };
-export type AiReply = { reply: string; cards: AiCard[]; status: 'OK' | 'TIMEOUT' | 'OFFLINE' | 'ERROR' };
 
 export type KakaoAuthResponse =
   | {
@@ -1005,15 +980,6 @@ export const api = {
     return request<{ ok: boolean }>(`/games/apneatap/records/${id}`, { method: 'DELETE' });
   },
 
-  // AI 비서 (1단계 admin만): 플로팅 버튼 보일지 · 맥 미니 켜짐, 질문, 일정 초안 확정
-  getAiStatus() {
-    return request<{ enabled: boolean; online: boolean }>('/ai/status');
-  },
-
-  askAi(message: string, history: AiHistoryItem[]) {
-    return request<AiReply>('/ai/chat', { method: 'POST', body: JSON.stringify({ message, history }), timeoutMs: 75000 });
-  },
-
   // 외부 AI 에이전트 연동 토큰 (서버엔 해시만 — 원문은 발급 응답에서 한 번만 받음)
   listAgentTokens() {
     return request<{ items: AgentTokenInfo[] }>('/agent-tokens');
@@ -1023,9 +989,6 @@ export const api = {
   },
   revokeAgentToken(id: number) {
     return request<{ success: boolean; id: number }>(`/agent-tokens/${id}/revoke`, { method: 'POST' });
-  },
-  commitAiDraft(id: number) {
-    return request<AiCommitResult>(`/ai/drafts/${id}/commit`, { method: 'POST' });
   },
 
   getGameRecords(game: string, cursor: { before?: number; after?: number } = {}) {

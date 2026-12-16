@@ -92,7 +92,7 @@ export default function TabLayout() {
           {/* 왼쪽 로고를 누르면 홈. 홈은 아래 탭 바에 칸이 없고 앱을 열면 처음 보임 */}
           <Pressable accessibilityRole="button" accessibilityLabel="홈" hitSlop={8} onPress={() => router.navigate('/')}
             style={({ pressed }) => pressed && { opacity: 0.6 }}>
-            <Text style={styles.toolbarTitle} numberOfLines={1}>all<Text style={{ color: Colors.tide.main }}>b</Text>lue</Text>
+            <Image source={require('@/assets/images/logo-tide.png')} style={styles.toolbarLogo} accessibilityIgnoresInvertColors />
           </Pressable>
           {/* 프로필 사진을 Lv 배지 안에 압축 (경험치 · 배지가 빨려 들어가는 자리도 이 사진) */}
           <Pressable
@@ -305,12 +305,8 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   toolbarLeft: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, marginRight: 8 },
-  toolbarTitle: {
-    fontFamily: 'SUIT-Bold',
-    fontSize: 22,
-    color: Colors.brand.white,
-    letterSpacing: 0.5,
-  },
+  // 시안 로고(풍선 글씨 all/blue, 바탕을 따낸 PNG)
+  toolbarLogo: { width: 46, height: 46 },
   levelPill: {
     flexShrink: 1,
     flexDirection: 'row',
