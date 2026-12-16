@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, addScheduleChangedHandler, type Schedule } from '@/services/api';
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
@@ -22,7 +23,8 @@ type Factories = {
 let factories: Factories | null | undefined;
 function getFactories(): Factories | null {
   if (factories !== undefined) return factories;
-  if (Platform.OS !== 'ios') return (factories = null);
+  // Expo Go도 이 모듈이 없음 — require가 던지면 잡혀도 Metro가 빨간 오류로 찍어서, 먼저 있는지 봄
+  if (Platform.OS !== 'ios' || !requireOptionalNativeModule('ExpoWidgets')) return (factories = null);
   try {
     factories = {
       upcoming: require('./UpcomingWidget').default,

@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { requireOptionalNativeModule } from 'expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, addScheduleChangedHandler, type Schedule } from '@/services/api';
 import type { DiveActivityProps } from './DiveActivity';
@@ -20,7 +21,8 @@ type Factory = typeof import('./DiveActivity').default;
 let factory: Factory | null | undefined;
 function getFactory(): Factory | null {
   if (factory !== undefined) return factory;
-  if (Platform.OS !== 'ios') return (factory = null);
+  // Expo Go도 이 모듈이 없음 — require가 던지면 잡혀도 Metro가 빨간 오류로 찍어서, 먼저 있는지 봄
+  if (Platform.OS !== 'ios' || !requireOptionalNativeModule('ExpoWidgets')) return (factory = null);
   try {
     factory = require('./DiveActivity').default as Factory;
   } catch {
