@@ -36,7 +36,7 @@ const isActive = (t: AgentTokenInfo, now: number) => {
 const kstDay = (iso: string) => {
   if (!validIso(iso)) return '';
   const d = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000);
-  return `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
+  return `${d.getUTCFullYear()}년 ${String(d.getUTCMonth() + 1).padStart(2, '0')}월 ${String(d.getUTCDate()).padStart(2, '0')}일`;
 };
 const NINETY_DAYS = 90 * 24 * 60 * 60 * 1000;
 
@@ -103,10 +103,10 @@ export default function AgentLinkScreen() {
       Alert.alert('복사하지 못했어요', '잠시 후 다시 시도해 주세요.');
       return;
     }
-    Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n에이전트가 커넥터 입력 칸을 보여 주면 [키만 복사하기]로 복사한 키를 그 칸에 넣어 주세요.');
+    Alert.alert('복사했어요', '연동할 AI 에이전트 대화창에 붙여넣기 해 주세요.\n에이전트가 토큰을 달라고 하면 2번 [토큰 복사하기]를 눌러 주세요.');
   };
 
-  // 키(토큰)만 복사 — 에이전트 설정 칸에 토큰만 넣을 때
+  // 토큰만 복사 — 에이전트가 만들어 준 입력 칸에 넣을 때
   const onCopyKey = async () => {
     if (state.kind !== 'ready') return;
     try {
@@ -115,7 +115,7 @@ export default function AgentLinkScreen() {
       Alert.alert('복사하지 못했어요', '잠시 후 다시 시도해 주세요.');
       return;
     }
-    Alert.alert('키를 복사했어요', '다른 사람에게는 절대로 보내지 마세요.');
+    Alert.alert('토큰을 복사했어요', 'AI 에이전트가 보여 준 입력 칸에 붙여넣기 해 주세요.\n다른 사람에게는 절대로 보내지 마세요.');
   };
 
   const renderBody = () => {
@@ -130,23 +130,42 @@ export default function AgentLinkScreen() {
             <PrimaryButton label="다시 시도" onPress={load} />
           </View>
         );
-      case 'ready':
+      case 'ready': {
+        const expiry = kstDay(state.token.expiresAt);
         return (
           <View style={styles.card}>
-            <Text style={styles.title}>이미 토큰이 발급되었네요!</Text>
-            <Text style={styles.body}>
-              아래 프롬프트 복사하기 버튼을 눌러서 연동할 AI 에이전트에게 붙여넣기로 내용을 전달해주세요!
-            </Text>
-            <PrimaryButton label="프롬프트 복사하기" onPress={onCopy} />
-            <PrimaryButton label="키만 복사하기" onPress={onCopyKey} variant="outline" />
-            <Text style={styles.note}>
-              {`${kstDay(state.token.expiresAt) ? `토큰 만료일 ${kstDay(state.token.expiresAt)}\n` : ''}프롬프트에는 API 목록 · 운영 서버 주소가 들어 있고 키는 들어 있지 않아요. 키는 [키만 복사하기]로 따로 복사해서 에이전트의 커넥터 입력 칸에 넣어 주세요. 키는 내 계정으로 조회와 초안 만들기만 할 수 있고, 삭제 · 탈퇴 · 관리자 기능은 쓸 수 없어요.`}
-            </Text>
-            <Text style={styles.warn}>
-              프롬프트나 키는 타인에게 <Text style={styles.warnStrong}>절대로</Text> 건네주지 마세요!
-            </Text>
+            <Text style={styles.title}>토큰이 발급되었네요.</Text>
+            <Text style={styles.body}>아래 순서대로 진행해 주세요.</Text>
+
+            <View style={styles.step}>
+              <View style={styles.stepRow}>
+                <View style={styles.stepNum}><Text style={styles.stepNumText}>1</Text></View>
+                <Text style={styles.stepText}>
+                  아래 "프롬프트 복사하기" 버튼을 눌러서 연동하려는 AI 에이전트에게 알려 주세요.
+                </Text>
+              </View>
+              <PrimaryButton label="프롬프트 복사하기" onPress={onCopy} />
+            </View>
+
+            <View style={styles.step}>
+              <View style={styles.stepRow}>
+                <View style={styles.stepNum}><Text style={styles.stepNumText}>2</Text></View>
+                <Text style={styles.stepText}>
+                  프롬프트를 AI 에이전트에게 전해 주고 나면 토큰을 요구할 텐데, 아래 "토큰 복사하기" 버튼을 눌러서 AI 에이전트에게 전해 주세요.
+                </Text>
+              </View>
+              <PrimaryButton label="토큰 복사하기" onPress={onCopyKey} />
+            </View>
+
+            <View style={styles.notes}>
+              {expiry ? <Text style={styles.note}>{`•  토큰 만료일: ${expiry}`}</Text> : null}
+              <Text style={styles.warn}>
+                {'•  발급 받은 토큰은 타인에게 '}<Text style={styles.warnStrong}>절대로</Text>{' 건네주지 마세요.'}
+              </Text>
+            </View>
           </View>
         );
+      }
       case 'none':
         return (
           <View style={styles.card}>
@@ -187,15 +206,14 @@ export default function AgentLinkScreen() {
   );
 }
 
-function PrimaryButton({ label, onPress, busy = false, variant = 'fill' }: { label: string; onPress: () => void; busy?: boolean; variant?: 'fill' | 'outline' }) {
-  const outline = variant === 'outline';
+function PrimaryButton({ label, onPress, busy = false }: { label: string; onPress: () => void; busy?: boolean }) {
   return (
     <Pressable
       onPress={onPress}
       disabled={busy}
-      style={({ pressed }) => [styles.button, outline && styles.buttonOutline, (pressed || busy) && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.button, (pressed || busy) && { opacity: 0.7 }]}
     >
-      {busy ? <Spinner size={20} color={Colors.brand.white} /> : <Text style={[styles.buttonText, outline && styles.buttonOutlineText]}>{label}</Text>}
+      {busy ? <Spinner size={20} color={Colors.brand.white} /> : <Text style={styles.buttonText}>{label}</Text>}
     </Pressable>
   );
 }
@@ -224,9 +242,16 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   buttonText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  buttonOutline: { marginTop: 10, backgroundColor: 'transparent', borderWidth: 1.5, borderColor: Colors.brand.accent },
-  buttonOutlineText: { color: Colors.brand.accent },
-  warn: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 22, color: 'rgba(255,255,255,0.75)', marginTop: 12 },
-  warnStrong: { fontFamily: 'SUIT-Bold', fontSize: 16, color: '#FF4D4F' },
-  note: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: 'rgba(255,255,255,0.45)', marginTop: 14 },
+  step: { marginTop: 22 },
+  stepRow: { flexDirection: 'row', alignItems: 'flex-start' },
+  stepNum: {
+    width: 24, height: 24, borderRadius: 12, backgroundColor: Colors.brand.accent,
+    alignItems: 'center', justifyContent: 'center', marginRight: 10, marginTop: 1,
+  },
+  stepNumText: { fontFamily: 'SUIT-Bold', fontSize: 13, color: Colors.brand.white },
+  stepText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 23, color: 'rgba(255,255,255,0.85)' },
+  notes: { marginTop: 24, paddingTop: 16, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(255,255,255,0.2)' },
+  note: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.75)' },
+  warn: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 22, color: 'rgba(255,255,255,0.75)', marginTop: 4 },
+  warnStrong: { fontFamily: 'SUIT-Bold', fontSize: 15, color: '#FF4D4F' },
 });

@@ -30,7 +30,7 @@ const day = (iso: string) => {
 };
 
 // 에이전트에게 붙여 넣을 안내문: 주소 · 부를 수 있는 API · 쓰기 규칙. 키(토큰)는 넣지 않는다 —
-// 사용자가 [키만 복사하기]로 따로, 에이전트가 만들어 준 커넥터 입력 칸에만 넣게 한다.
+// 사용자가 [토큰 복사하기]로 따로, 에이전트가 만들어 준 커넥터 입력 칸에만 넣게 한다.
 export function buildAgentPrompt(expiresAt: string) {
   const base = `${AGENT_API_ORIGIN}/allblue`;
   return `너는 이제 프리다이빙 앱 AllBlue의 내 계정에 연결된 비서야. 아래 API로 내 일정 · 트레이닝 · 버디 찾기 · 투어 · 커뮤니티 · 알림을 조회하고, 글 · 일정 · 참가 신청은 초안을 만든 뒤 내가 확인하면 확정해.
