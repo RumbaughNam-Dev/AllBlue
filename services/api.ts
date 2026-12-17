@@ -615,10 +615,19 @@ export type TourBannerItem = {
 };
 export type TourBannerInput = { imageUrl: string; tourId: number; startDate: string; endDate: string; isEnabled: boolean };
 
+// 홈 '서류 미제출' 카드 (2026-12-17): 내가 만든 다가오는 일정에서 면책동의서(liability) · 의료진술서(medical)를 안 낸 교육생
+export type PendingDocumentItem = {
+  scheduleId: number; title: string; scheduleDate: string; startHour: number; startMinute: number;
+  participant: { id: number; userId: string; nickname: string; name: string | null; profileImage: string | null };
+  missing: ('liability' | 'medical')[];
+};
+export type PendingDocuments = { count: number; items: PendingDocumentItem[] };
+
 export const api = {
   // ── 투어 ──
   getCodes(group: string) { return request<{ success: boolean; data?: CommonCode[]; message?: string }>(`/codes?group=${encodeURIComponent(group)}`); },
   getHome() { return request<HomeData>('/home'); },
+  getPendingDocuments() { return request<PendingDocuments>('/home/pending-documents'); },
   getTourHome() { return request<TourHome>('/tours/home'); },
   // 전체보기: 그 상태만, 최근 등록 순 10개씩 (before = 더 예전 것, after = 더 최근 것)
   getTours(status: 'RECRUITING' | 'SEEKING_LEADER' | 'CLOSED', cursor: { before?: number; after?: number } = {}) {

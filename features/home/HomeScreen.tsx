@@ -8,7 +8,7 @@ import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
 import { useAppRouter, usePaneDefault, SplitScene } from '@/features/split/SplitPane';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
-import { api, Schedule } from '@/services/api';
+import { api, Schedule, type PendingDocuments } from '@/services/api';
 import { useCalendarSchedules } from '@/hooks/useCalendarSchedules';
 import { TideButton, TideCard, TideChip, TideTag } from '@/components/tide';
 import MiniCalendar from '@/features/schedule/MiniCalendar';
@@ -62,6 +62,13 @@ function peopleOf(s: Schedule): string[] {
 }
 const categoryTone = (s: Schedule) => (s.categoryCode === 'CERTIFICATION' ? 'electric' : 'neutral') as 'electric' | 'neutral';
 
+const DOCS_SHOWN = 3;
+const DOC_NAMES = { liability: '면책동의서', medical: '의료진술서' } as const;
+const docWhen = (item: PendingDocuments['items'][number]) => {
+  const [, m, d] = item.scheduleDate.split('-').map(Number);
+  return `${m}월 ${d}일 ${pad(item.startHour)}:${pad(item.startMinute)}`;
+};
+
 export default function HomeScreen() {
   const router = useAppRouter();
   usePaneDefault('home', { message: '여기에 일정 상세 내용이 표시돼요', hint: '왼쪽에서 궁금한 일정을 눌러 보세요' });
@@ -81,6 +88,9 @@ export default function HomeScreen() {
   const requests = useRef(new Map<string, symbol>());
   const lastMonthRef = useRef<{ year: number; month: number } | null>(null);
   const loadingMoreRef = useRef(false);
+
+  // 홈 아래 '서류 미제출' 카드: 내가 만든 다가오는 일정에서 서류를 안 낸 교육생 (없으면 카드 없음)
+  const [pendingDocs, setPendingDocs] = useState<PendingDocuments | null>(null);
 
   const [now, setNow] = useState(() => new Date());
   const todayKey = dateKeyOf(now);
@@ -127,6 +137,7 @@ export default function HomeScreen() {
     setNow(new Date());
     refreshDiveActivity(); // 다가오는 다이빙 라이브 액티비티
     refreshHomeWidgets(); // 홈 화면 위젯
+    api.getPendingDocuments().then((res) => { if (active) setPendingDocs(res); }).catch(() => {});
     const run = async () => {
       if (loaded.current.size === 0) {
         setLoading(true);
@@ -337,6 +348,25 @@ export default function HomeScreen() {
             </TideCard>
           </View>
         )}
+        {/* 서류 미제출 (시안 홈 맨 아래) */}
+        {!loading && !!pendingDocs?.count && (
+          <TideCard tone="warn" style={styles.docsCard}>
+            <Text style={styles.docsKicker}>서류 미제출</Text>
+            <Text style={styles.summaryBig}>교육생 {pendingDocs.count}명</Text>
+            {pendingDocs.items.slice(0, DOCS_SHOWN).map((item) => (
+              <Pressable key={`${item.scheduleId}-${item.participant.id}`} style={({ pressed }) => [styles.docsRow, pressed && { opacity: 0.6 }]}
+                accessibilityRole="button" accessibilityLabel={`${item.participant.nickname} ${item.missing.map((m) => DOC_NAMES[m]).join(' · ')} 미제출, ${item.title} 일정 보기`}
+                onPress={() => router.push({ pathname: '/schedule-detail', params: { id: String(item.scheduleId) } })}>
+                <View style={styles.flex1}>
+                  <Text style={styles.docsName} numberOfLines={1}>{item.participant.nickname}</Text>
+                  <Text style={styles.docsSub} numberOfLines={1}>{item.missing.map((m) => DOC_NAMES[m]).join(' · ')} · {docWhen(item)} {item.title}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={16} color={T.textMute} />
+              </Pressable>
+            ))}
+            {pendingDocs.count > DOCS_SHOWN && <Text style={styles.docsMore}>외 {pendingDocs.count - DOCS_SHOWN}명</Text>}
+          </TideCard>
+        )}
       </ScrollView>
     </SplitScene>
   );
@@ -476,6 +506,13 @@ const styles = StyleSheet.create({
   tlPlace: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginTop: 3 },
 
   summaryRow: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  docsCard: { marginTop: 10, padding: 16 },
+  flex1: { flex: 1 },
+  docsKicker: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.warnText },
+  docsRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  docsName: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
+  docsSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub, marginTop: 2 },
+  docsMore: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, marginTop: 12 },
   summaryCard: { flex: 1, padding: 16 },
   summaryKicker: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.main },
   summaryBig: { fontFamily: 'SUIT-Bold', fontSize: 20, color: T.text, marginTop: 6 },
