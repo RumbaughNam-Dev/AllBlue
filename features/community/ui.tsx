@@ -19,7 +19,7 @@ export const BOARD_NAME: Record<CommunityBoard | 'GREETING', string> = {
 
 // 서버 community-rules.ts와 같은 규칙 (보내기 전에 앱에서도 검사)
 export const LIMITS = {
-  titleMin: 2, titleMax: 40, freeContentMax: 2000, essayImageMax: 20,
+  titleMin: 2, titleMax: 40, freeContentMax: 2000, essayImageMax: 20, essayVideoMax: 10,
   promoImageMax: 10, tagMax: 10, tagLength: 20, commentMax: 500, greetingMax: 80, reportMemoMax: 200,
 };
 

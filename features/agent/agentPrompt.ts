@@ -104,6 +104,7 @@ tool 종류와 args:
 - draft_greeting: {"content":"오늘 출석인사 (80자, 하루 1번)"}
 - draft_free_post: {"title":"2~40자", "content":"2000자까지", "tags":["#없이"]}
 - draft_comment: {"post_id":글번호, "content":"500자까지", "reply_to_comment_id":답글이면 댓글번호}
+- draft_essay: {"title":"2~40자", "content":"본문 (빈 줄로 문단을 나눔, 유튜브 링크만 있는 줄은 그 자리에 영상으로 들어감, 20000자 · 영상 10개까지)"} — 에세이 (강사만). 사진은 앱에서 고쳐서 넣기.
 참가 신청 · 신청 취소 (id는 상세에서 확인한 번호)
 - apply_training: {"id":일정번호} — 트레이닝 참가 신청 (강사가 승인하면 참가 확정, 결과는 알림으로 와)
 - cancel_training: {"id":일정번호} — 승인 전 트레이닝 신청 취소

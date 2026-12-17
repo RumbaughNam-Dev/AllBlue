@@ -494,7 +494,8 @@ export type CommunityAuthor = { userId: string; nickname: string; profileImage: 
 export type CommunityMention = { userId: string; nickname: string };
 // 에세이 본문: 서식 있는 글자 조각(b 굵게 · i 기울임 · u 밑줄 · s 크기 S/L · c 글자 색)과 문단 사이 사진
 export type EssaySpan = { t: string; b?: boolean; i?: boolean; u?: boolean; s?: 'S' | 'L'; c?: string };
-export type EssayBlock = { type: 'p'; spans: EssaySpan[] } | { type: 'img'; url: string; w?: number; h?: number };
+// yt: 유튜브 영상 (id 11자). 서버는 옛 앱을 위해 영상 블록에 링크 글자(spans)도 붙여 보냄 → 새 앱은 무시
+export type EssayBlock = { type: 'p'; spans: EssaySpan[] } | { type: 'img'; url: string; w?: number; h?: number } | { type: 'yt'; id: string; spans?: EssaySpan[] };
 export type CommunityCard = {
   id: number; board: CommunityBoard; title: string; excerpt: string; imageUrl: string | null;
   likeCount: number; commentCount: number; tags: string[];

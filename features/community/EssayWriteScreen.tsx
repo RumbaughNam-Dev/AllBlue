@@ -10,10 +10,11 @@ import { useLeaveConfirm } from '@/hooks/useLeaveConfirm';
 import { useAppRouter, useScreenParams } from '@/features/split/SplitPane';
 import { api, type EssaySpan } from '@/services/api';
 import {
-  allHave, applyStyle, EditorBlock, ESSAY_COLORS, essayHasContent, fromBody, insertImage, removeImage, spansText,
-  spliceSpans, SpanStyle, StylePatch, styleAt, textChange, toBody,
+  allHave, applyStyle, EditorBlock, ESSAY_COLORS, essayHasContent, fromBody, insertImage, insertMedia, removeImage, spansText,
+  spliceSpans, SpanStyle, StylePatch, styleAt, textChange, toBody, youtubeId,
 } from './essay';
 import { spanStyle } from './EssayBody';
+import YoutubeCard from './YoutubeCard';
 import { CenterMessage, CommunityHeader, LIMITS, TextHeaderButton, styles as ui } from './ui';
 
 const T = Colors.tide;
@@ -44,7 +45,7 @@ function dismissKeyboard() {
 }
 
 // 5장 에세이 쓰기: 제목 아래 에디터. 글자를 고르거나 커서를 둔 채 굵게 · 기울임 · 밑줄 · 크기 · 색을 입히고,
-// 커서 자리에 사진을 넣으면 글이 나뉘어 그 사이에 들어감 (강사 · admin만)
+// 커서 자리에 사진을 넣거나 유튜브 링크를 붙여 넣으면 글이 나뉘어 그 사이에 들어감 (강사 · admin만)
 export default function EssayWriteScreen() {
   const { id } = useScreenParams<{ id?: string }>();
   const editId = id ? Number(id) : null;
@@ -81,6 +82,10 @@ export default function EssayWriteScreen() {
   // 커서만 둔 채 바꾼 서식: 다음에 치는 글자에 입힘 (커서를 옮기면 풀림)
   const [pending, setPending] = useState<SpanStyle | null>(null);
   const [panel, setPanel] = useState<'size' | 'color' | null>(null);
+  // 고른 영상 (2026-12-17): 영상을 누르거나, 영상 바로 뒤 문단 맨 앞에서 지우기를 누르면 골라지고, 그 상태에서 지우기를 한 번 더 누르면 빠짐.
+  //   지우기 키를 받으려고 키보드는 영상 뒤 문단(맨 앞 커서)에 둠
+  const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
+  const selectedAt = useRef(0); // 고른 직후 포커스를 옮기며 오는 커서 이벤트로 바로 풀리지 않게
   const [uploading, setUploading] = useState(false);
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -143,6 +148,13 @@ export default function EssayWriteScreen() {
     if (!block || block.type !== 'p') return;
     const { start, end, inserted } = textChange(spansText(block.spans), text);
     const style = pending ?? styleAt(block.spans, start);
+    if (selectedMedia) setSelectedMedia(null);
+    // 유튜브 링크를 붙여 넣으면 (한 번에 들어온 글이 링크 하나뿐이면) 커서 자리에 영상을 넣음
+    const videoId = inserted.length > 10 ? youtubeId(inserted) : null;
+    if (videoId) {
+      if (videoCount >= LIMITS.essayVideoMax) Alert.alert(`영상은 ${LIMITS.essayVideoMax}개까지 넣을 수 있어요.`);
+      else { insertVideo(key, start, end, videoId); return; }
+    }
     expectedCaret.current = start + inserted.length;
     // 글자는 칠 때마다 그대로 그려야 입력칸 높이 · 커서 · 선택이 맞음 (EditorSpans가 한글 조합을 지킴).
     // 커서만 두고 켠 서식으로 친 글자는 입력칸이 서식을 모르므로, 한글 조합이 끝난 뒤(띄어쓰기 · 문장부호 · 줄바꿈)
@@ -155,6 +167,7 @@ export default function EssayWriteScreen() {
 
   const onSelectionChange = (key: string, next: Selection) => {
     carets.current.set(key, next);
+    if (selectedMedia && (next.start !== 0 || next.end !== 0) && Date.now() - selectedAt.current > 400) setSelectedMedia(null);
     setFocusKey(key);
     setSelection(next);
     // 글자를 친 뒤의 커서 이동이 아니면, 커서만 두고 바꾼 서식을 풂
@@ -165,6 +178,7 @@ export default function EssayWriteScreen() {
   // 문단에 들어오면 그 문단의 커서 자리를 JS도 알게 함 (커서 이벤트가 안 올 수 있어서)
   const onFocusParagraph = (key: string) => {
     if (key !== focusKey) setPending(null);
+    if (selectedMedia && blockBefore(key)?.key !== selectedMedia) setSelectedMedia(null);
     setFocusKey(key);
     setSelection(caretOf(key));
   };
@@ -182,6 +196,63 @@ export default function EssayWriteScreen() {
     restyle(next.key, keep);
   };
 
+  const blockBefore = (key: string) => {
+    const list = blocksRef.current;
+    return list[list.findIndex(b => b.key === key) - 1];
+  };
+
+  // 문단 [start, end)를 영상으로 바꿈: 문단을 나눠 그 사이에 넣고, 영상 뒤 문단 맨 앞에 커서 (사진 넣기와 같은 흐름)
+  const insertVideo = (key: string, start: number, end: number, id: string) => {
+    const cut = blocksRef.current.map(b => (b.key === key && b.type === 'p' ? { ...b, spans: spliceSpans(b.spans, start, end, '', {}) } : b));
+    const next = insertMedia(cut, key, start, { type: 'yt', id });
+    setBlocks(next.blocks);
+    setDirty(true);
+    const left = next.blocks.find(b => b.key === key);
+    if (left?.type === 'p') {
+      const len = spansText(left.spans).length;
+      restyle(key, { start: len, end: len });
+    }
+    if (next.focusKey) focusStart(next.focusKey, 50);
+  };
+
+  const focusStart = (key: string, delay: number) => {
+    carets.current.set(key, { start: 0, end: 0 });
+    setTimeout(() => {
+      const input = inputs.current.get(key) as CaretInput | undefined;
+      input?.focus();
+      input?.setSelection?.(0, 0);
+    }, delay);
+  };
+
+  // 영상을 누르면 고름: 키보드는 영상 뒤 문단 맨 앞에 두어 지우기 키로 뺄 수 있게
+  const selectVideo = (mediaKey: string) => {
+    const list = blocksRef.current;
+    const after = list[list.findIndex(b => b.key === mediaKey) + 1];
+    selectedAt.current = Date.now();
+    setSelectedMedia(mediaKey);
+    if (after?.type === 'p') {
+      setFocusKey(after.key);
+      setSelection({ start: 0, end: 0 });
+      focusStart(after.key, 0);
+    }
+  };
+
+  // 지우기 키: 고른 영상이 있으면 빼고, 영상 바로 뒤 문단 맨 앞이면 그 영상을 고름 (글자가 안 바뀌어 onChangeText가 안 오는 자리)
+  const onKeyPress = (key: string, pressed: string) => {
+    if (pressed !== 'Backspace') { if (selectedMedia) setSelectedMedia(null); return; }
+    const before = blockBefore(key);
+    if (selectedMedia && before?.key === selectedMedia) {
+      setSelectedMedia(null);
+      removePhoto(selectedMedia);
+      return;
+    }
+    const caret = caretOf(key);
+    if (before?.type === 'yt' && caret.start === 0 && caret.end === 0) {
+      selectedAt.current = Date.now();
+      setSelectedMedia(before.key);
+    }
+  };
+
   const applyPatch = (patch: StylePatch) => {
     if (!focused) return;
     if (ranged) updateSpans(focused.key, spans => applyStyle(spans, selection.start, selection.end, patch), { ...selection });
@@ -190,6 +261,7 @@ export default function EssayWriteScreen() {
   const toggle = (flag: 'b' | 'i' | 'u') => applyPatch({ [flag]: !isOn(flag) });
 
   const imageCount = blocks.filter(b => b.type === 'img').length;
+  const videoCount = blocks.filter(b => b.type === 'yt').length;
   const addImage = async () => {
     if (imageCount >= LIMITS.essayImageMax) { Alert.alert(`사진은 ${LIMITS.essayImageMax}장까지 넣을 수 있어요.`); return; }
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -272,7 +344,10 @@ export default function EssayWriteScreen() {
               onFocus={() => setFocusKey(null)} />
             {titleError && <Text style={ui.error}>{titleError}</Text>}
             <View style={[styles.editor, bodyError && ui.inputError]}>
-              {blocks.map(block => block.type === 'img' ? (
+              {blocks.map(block => block.type === 'yt' ? (
+                <YoutubeCard key={block.key} id={block.id} a11y="영상 고르기 (지우기 키로 빼기)" selected={selectedMedia === block.key}
+                  onPress={() => selectVideo(block.key)} onRemove={() => { if (selectedMedia === block.key) setSelectedMedia(null); removePhoto(block.key); }} />
+              ) : block.type === 'img' ? (
                 <View key={block.key} style={styles.imageWrap}>
                   <Image source={{ uri: block.url }} style={[styles.image, { aspectRatio: block.w && block.h ? block.w / block.h : 4 / 3 }]} />
                   <Pressable accessibilityLabel="사진 빼기" hitSlop={6} style={styles.imageRemove} onPress={() => removePhoto(block.key)}>
@@ -288,6 +363,7 @@ export default function EssayWriteScreen() {
                   onChangeText={text => onChangeText(block.key, text)}
                   onSelectionChange={e => onSelectionChange(block.key, e.nativeEvent.selection)}
                   onFocus={() => onFocusParagraph(block.key)}
+                  onKeyPress={e => onKeyPress(block.key, e.nativeEvent.key)}
                   onBlur={() => { if (styledWhileTyping.current.delete(block.key)) restyle(block.key, selection); }}
                   placeholder={block.key === paragraphs[0]?.key ? '본문을 입력하세요' : paragraphs.length > 1 && block.key === paragraphs[paragraphs.length - 1].key ? '이어서 쓰기' : undefined}
                   placeholderTextColor={T.placeholder}
@@ -299,6 +375,7 @@ export default function EssayWriteScreen() {
             </View>
             {bodyError && <Text style={ui.error}>{bodyError}</Text>}
             <Text style={styles.hint}>글자를 길게 눌러 고른 뒤 아래 버튼으로 굵게 · 밑줄 · 크기 · 색을 입혀요. 사진은 커서 자리에 들어가요 ({imageCount}/{LIMITS.essayImageMax}장).</Text>
+            <Text style={styles.hint}>유튜브 링크를 커서 위치에서 붙여넣으시면 영상이 삽입됩니다.</Text>
           </ScrollView>
 
           {panel === 'size' && (

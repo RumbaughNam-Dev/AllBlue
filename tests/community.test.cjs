@@ -5,7 +5,7 @@ const { loadModule } = require('./helpers.cjs');
 const essay = loadModule('features/community/essay.ts', {});
 const notices = loadModule('features/community/notices.ts', {});
 const greetings = loadModule('features/community/greetingDates.ts', {});
-const { applyStyle, allHave, fromBody, insertImage, removeImage, spansText, spliceSpans, styleAt, textChange, toBody } = essay;
+const { applyStyle, allHave, essayHasContent, fromBody, insertImage, insertMedia, removeImage, spansText, spliceSpans, styleAt, textChange, toBody, youtubeId } = essay;
 const plain = value => JSON.parse(JSON.stringify(value));
 
 test('typing keeps the style at the caret and merges equal runs', () => {
@@ -17,6 +17,30 @@ test('typing keeps the style at the caret and merges equal runs', () => {
   // deleting across both runs
   const removed = textChange('바다가 좋아', '바 좋아');
   assert.deepEqual(plain(spliceSpans(spans, removed.start, removed.end, removed.inserted, {})), [{ t: '바', b: true }, { t: ' 좋아' }]);
+});
+
+test('youtube links: watch, youtu.be, shorts and m. links give the video id; other text does not', () => {
+  assert.equal(youtubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10s'), 'dQw4w9WgXcQ');
+  assert.equal(youtubeId(' https://youtu.be/dQw4w9WgXcQ?si=x '), 'dQw4w9WgXcQ');
+  assert.equal(youtubeId('https://youtube.com/shorts/dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(youtubeId('https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ'), 'dQw4w9WgXcQ');
+  assert.equal(youtubeId('보세요 https://youtu.be/dQw4w9WgXcQ'), null);
+  assert.equal(youtubeId('https://vimeo.com/1'), null);
+});
+
+test('a pasted video splits the paragraph at the caret, round-trips through the body, and removing it joins the text', () => {
+  const blocks = fromBody([{ type: 'p', spans: [{ t: '앞 글뒤 글' }] }]);
+  const { blocks: withVideo, focusKey } = insertMedia(blocks, blocks[0].key, 3, { type: 'yt', id: 'dQw4w9WgXcQ' });
+  assert.deepEqual(plain(toBody(withVideo)), [
+    { type: 'p', spans: [{ t: '앞 글' }] }, { type: 'yt', id: 'dQw4w9WgXcQ' }, { type: 'p', spans: [{ t: '뒤 글' }] },
+  ]);
+  assert.equal(focusKey, withVideo[2].key);
+  // 서버가 옛 앱용으로 붙인 링크 글자는 버림
+  const loaded = fromBody([{ type: 'yt', id: 'dQw4w9WgXcQ', spans: [{ t: 'https://youtu.be/dQw4w9WgXcQ' }] }]);
+  assert.deepEqual(plain(toBody(loaded)), [{ type: 'yt', id: 'dQw4w9WgXcQ' }]);
+  assert.equal(essayHasContent(loaded), true);
+  const joined = removeImage(withVideo, withVideo[1].key);
+  assert.deepEqual(plain(toBody(joined.blocks)), [{ type: 'p', spans: [{ t: '앞 글\n뒤 글' }] }]);
 });
 
 test('toolbar styles a selection: toggles flags, replaces size and color, drops defaults', () => {
