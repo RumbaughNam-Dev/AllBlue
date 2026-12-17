@@ -1,5 +1,5 @@
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
-import { getTabBarContentClearance, getSideStripBottomGap, hasSideTabStrip } from '@/utils/tabBarLayout';
+import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
@@ -69,7 +69,7 @@ export default function HomeScreen() {
   usePaneDefault('home', { message: '여기에 일정 상세 내용이 표시돼요', hint: '왼쪽에서 궁금한 일정을 눌러 보세요' });
   const insets = useSafeAreaInsets();
   // iPhone Duo uses the system tab bar, which the safe area already clears.
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
 
   // 캘린더 점 · 필터 (예전 캘린더 탭과 같은 데이터)
   const { events, calendarEvents, filter, filterOptions, error: calendarError, retry: retryCalendar, handleMonthChange, handleFilterChange } = useCalendarSchedules();

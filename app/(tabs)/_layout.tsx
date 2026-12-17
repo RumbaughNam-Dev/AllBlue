@@ -4,10 +4,8 @@ import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { AppState, View, Text, StyleSheet, Pressable, Platform } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { Tabs, useRouter, useFocusEffect } from 'expo-router';
-import { hasSideTabStrip } from '@/utils/tabBarLayout';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CustomTabBar from '@/components/CustomTabBar';
-import { StripTabBarRelay, useStripTabBarSetter } from '@/components/StripTabBarHost';
 import SideSheet from '@/components/SideSheet';
 import Colors from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
@@ -207,15 +205,12 @@ function CreateDiveAccessory({ date }: { date: string }) {
 // Unfolded, the tab screen takes the left half and screens opened from it the right half.
 function TabsBody({ showTour, showCommunity }: { showTour: boolean; showCommunity: boolean }) {
   const isSplit = useIsSplit();
-  const insets = useSafeAreaInsets();
-  // With a side strip the bar is drawn by StripTabBarHost above every screen, not inside the left half.
-  const setStripBar = useStripTabBarSetter();
-  const strip = hasSideTabStrip(insets.right, Platform.OS) && setStripBar !== null;
+  // 탭 바는 듀오에서도 시안처럼 아래에 뜬 가로 캡슐 (2026-12-17 사용자: 오른쪽 세로 줄로 세우지 않음)
   return (
     <View style={styles.body}>
       <View style={styles.half}>
         <Tabs
-          tabBar={(props) => strip ? <StripTabBarRelay {...props} onChange={setStripBar} /> : <CustomTabBar {...props} />}
+          tabBar={(props) => <CustomTabBar {...props} />}
           screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: 'transparent' } }}
         >
           {/* 홈은 첫 화면이라 맨 앞 (안드로이드 뒤로가기도 홈으로). CustomTabBar에 아이콘이 없어 탭 바엔 안 보임 */}

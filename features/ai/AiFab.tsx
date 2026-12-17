@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { LiquidGlassView as GlassView } from '@/utils/liquidGlass';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { useAiFabLiftValue } from '@/features/ai/fabLift';
-import { getSideStripBottomGap, getTabBarContentClearance, hasSideTabStrip } from '@/utils/tabBarLayout';
+import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 
 const SIZE = 58;
 const GAP = 12;
@@ -44,7 +44,7 @@ export default function AiFab() {
   }, [visible, hop]);
 
   if (!visible) return null;
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
   // 아래에 꽉 찬 버튼이 있는 화면은 그 버튼 위로 (fabLift)
   const bottom = bottomSpace + GAP + lift;
   // 2026-12-16: 맥 미니 AI 비서를 없애고, 메뉴의 'AI 에이전트 연동' 화면으로 보냄

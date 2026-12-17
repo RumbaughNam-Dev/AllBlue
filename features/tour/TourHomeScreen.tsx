@@ -9,7 +9,7 @@ import Colors from '@/constants/Colors';
 import { TideButton } from '@/components/tide';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
-import { getTabBarContentClearance, getSideStripBottomGap, hasSideTabStrip } from '@/utils/tabBarLayout';
+import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 import { api, type TourCard, type TourHome } from '@/services/api';
 import TourBanner from './TourBanner';
 import { TourEmpty, TourPhotoCard } from './TourCards';
@@ -53,7 +53,7 @@ export default function TourHomeScreen() {
   }, [load]);
 
   const openTour = (tourId: number) => appRouter.push({ pathname: '/tour-detail', params: { id: String(tourId) } });
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
 
   // 광고: 가로 16:9, 화면 높이의 1/3을 넘지 않게
   const inner = Math.max(0, width - SIDE * 2);

@@ -8,7 +8,7 @@ import { TideButton } from '@/components/tide';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
 import { DUO_SYSTEM_TABS } from '@/utils/foldable';
-import { getSideStripBottomGap, getTabBarContentClearance, hasSideTabStrip } from '@/utils/tabBarLayout';
+import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 import { api, type CommunityBoard, type CommunityCard, type CommunityHome } from '@/services/api';
 import { EssayCard, FreeRow, GreetingRow, PromoCard } from './Cards';
 import { CenterMessage, styles as ui } from './ui';
@@ -58,7 +58,7 @@ export default function CommunityHomeScreen() {
     ...(home?.canWritePromo ? [{ label: '교육단체 홍보', value: 'PROMO' }] : []),
   ];
 
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
   const inner = Math.max(0, width - SIDE * 2);
   const essayWidth = (inner - 10) / 2;
 
