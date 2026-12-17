@@ -59,6 +59,14 @@ const PILL_HEIGHT = ROW_HEIGHT - PAD * 2;
 // 접은 아이폰 듀오의 오른쪽 여백: 같은 캡슐을 세로로 세움 (칸 높이 = 아이콘 + 글)
 const V_SLOT_HEIGHT = 58;
 
+// 접은 듀오에서 오른쪽 여백 세로 탭 메뉴(캡슐 + 일정추가)의 맨 위 (창 기준 pt). 탭 4개 · 일정추가는 항상 있어서 자리가 고정.
+// 닫기 · 뒤로가기 버튼을 이 바로 위에 둬서 위쪽 다이나믹 아일랜드가 커져도 겹치지 않게 함 (StripBackSlot)
+export function getStripTabBarTop(windowHeight: number, bottomInset: number, stripWidth: number): number {
+  const barSize = Math.min(TAB_BAR_HEIGHT, stripWidth - 4);
+  const capsule = Object.keys(TAB_ICONS).length * V_SLOT_HEIGHT + PAD * 2 + 2; // 칸들 + 안쪽 여백 + 테두리
+  return windowHeight - getSideStripBottomGap(bottomInset) - (capsule + 10 + barSize); // 10: columnWithAdd gap
+}
+
 type Props = BottomTabBarProps & {
   // Width of the right safe-area strip to stand the bar up in, instead of floating it at the bottom.
   stripWidth?: number;

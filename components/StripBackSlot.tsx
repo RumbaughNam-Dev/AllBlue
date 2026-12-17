@@ -3,11 +3,15 @@ import { View, Platform, useWindowDimensions } from 'react-native';
 import type { ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from 'expo-router';
-import { hasSideTabStrip, SIDE_STRIP_CENTER_SHIFT } from '@/utils/tabBarLayout';
+import { hasSideTabStrip, hasStatusSideStrip, SIDE_STRIP_CENTER_SHIFT } from '@/utils/tabBarLayout';
+import { getStripTabBarTop } from '@/components/CustomTabBar';
 
 // 아이폰 듀오의 오른쪽 여백 위쪽에 세로로 늘어선 카메라·위치·시계·배터리 표시 바로 아래 (창 기준 pt).
 // 접은 화면에서 이 표시가 약 200pt까지 내려옴
 const STRIP_BACK_TOP = 212;
+// 접은 화면: 다이나믹 아일랜드에 다른 앱(라이브 액티비티 등)이 뜨면 위 표시가 길어져 212 자리를 가림 (2026-12-17 사용자)
+// → 위쪽에서 최대한 멀리, 세로 탭 메뉴 바로 위에 둠
+const STRIP_BACK_ABOVE_TABS = 14;
 
 // 화면 왼쪽 위의 뒤로가기 버튼을 감쌈. 오른쪽 여백이 있는 기기(아이폰 듀오)에서는 원래 자리를
 // 같은 크기로 비워 두고(제목 위치 유지), 버튼만 모든 화면에서 같은 곳 — 여백의 상태 표시 아래 — 에 그림.
@@ -15,9 +19,11 @@ const STRIP_BACK_TOP = 212;
 // collapse: 버튼을 여백으로 옮긴 뒤 원래 자리를 비워 두지 않음 (그 옆 버튼이 왼쪽 끝으로 붙게)
 export default function StripBackSlot({ size, collapse = false, children }: { size: number; collapse?: boolean; children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const navigation = useNavigation();
   const lift = hasSideTabStrip(insets.right, Platform.OS);
+  const folded = hasStatusSideStrip(insets.right, width, Platform.OS);
+  const top = folded ? Math.max(STRIP_BACK_TOP, getStripTabBarTop(height, insets.bottom, insets.right) - STRIP_BACK_ABOVE_TABS - size) : STRIP_BACK_TOP;
   const ref = useRef<ViewInstance>(null);
   const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
 
@@ -57,7 +63,7 @@ export default function StripBackSlot({ size, collapse = false, children }: { si
         <View style={{
           position: 'absolute',
           left: width - insets.right + (insets.right - size) / 2 - SIDE_STRIP_CENTER_SHIFT - origin.x,
-          top: STRIP_BACK_TOP - origin.y,
+          top: top - origin.y,
         }}>
           {children}
         </View>
