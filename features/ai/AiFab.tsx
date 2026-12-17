@@ -1,13 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { AccessibilityInfo, Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTabBarClearance } from '@/hooks/useTabBarClearance';
+import { AccessibilityInfo, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import { useAuth } from '@/contexts/AuthContext';
 import { LiquidGlassView as GlassView } from '@/utils/liquidGlass';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { useAiFabLiftValue } from '@/features/ai/fabLift';
-import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 
 const SIZE = 58;
 const GAP = 12;
@@ -20,7 +18,6 @@ const BUBBLE_TEXT = 'AI 에이전트와 함께 해요!';
 export default function AiFab() {
   const { user } = useAuth();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const loggedIn = !!user?.id;
   const lift = useAiFabLiftValue();
 
@@ -44,7 +41,7 @@ export default function AiFab() {
   }, [visible, hop]);
 
   if (!visible) return null;
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = useTabBarClearance();
   // 아래에 꽉 찬 버튼이 있는 화면은 그 버튼 위로 (fabLift)
   const bottom = bottomSpace + GAP + lift;
   // 2026-12-16: 맥 미니 AI 비서를 없애고, 메뉴의 'AI 에이전트 연동' 화면으로 보냄

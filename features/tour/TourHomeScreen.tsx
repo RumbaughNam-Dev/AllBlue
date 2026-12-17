@@ -1,15 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTabBarClearance } from '@/hooks/useTabBarClearance';
 import {
-  DeviceEventEmitter, View, Text, StyleSheet, ScrollView, FlatList, Pressable, ActivityIndicator, RefreshControl, Platform, useWindowDimensions,
+  DeviceEventEmitter, View, Text, StyleSheet, ScrollView, FlatList, Pressable, ActivityIndicator, RefreshControl, useWindowDimensions,
 } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import { TideButton } from '@/components/tide';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
-import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 import { api, type TourCard, type TourHome } from '@/services/api';
 import TourBanner from './TourBanner';
 import { TourEmpty, TourPhotoCard } from './TourCards';
@@ -25,7 +23,6 @@ const T = Colors.tide;
 export default function TourHomeScreen() {
   const appRouter = useAppRouter(); // 상세는 펼친 화면이면 오른쪽 칸
   const router = useRouter(); // 등록 · 내 투어 · 검색 · 전체보기는 전체 화면 (24장)
-  const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const [home, setHome] = useState<TourHome | null>(null);
@@ -53,7 +50,7 @@ export default function TourHomeScreen() {
   }, [load]);
 
   const openTour = (tourId: number) => appRouter.push({ pathname: '/tour-detail', params: { id: String(tourId) } });
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = useTabBarClearance();
 
   // 광고: 가로 16:9, 화면 높이의 1/3을 넘지 않게
   const inner = Math.max(0, width - SIDE * 2);

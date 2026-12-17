@@ -1,14 +1,12 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTabBarClearance } from '@/hooks/useTabBarClearance';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Colors from '@/constants/Colors';
 import BottomSheet from '@/components/BottomSheet';
 import { TideButton } from '@/components/tide';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
-import { getTabBarContentClearance } from '@/utils/tabBarLayout';
 import { api, type CommunityBoard, type CommunityCard, type CommunityHome } from '@/services/api';
 import { EssayCard, FreeRow, GreetingRow, PromoCard } from './Cards';
 import { CenterMessage, styles as ui } from './ui';
@@ -21,7 +19,6 @@ type WriteTarget = 'ESSAY' | 'FREE' | 'GREETING' | 'PROMO';
 // TIDE 리스킨 (2026-12-16): 큰 제목 '오늘의 물 이야기', 오른쪽 아래 둥근 글쓰기 버튼 → 목록 끝 보조(일렉트릭) 캡슐
 export default function CommunityHomeScreen() {
   const router = useAppRouter();
-  const insets = useSafeAreaInsets();
   const [home, setHome] = useState<CommunityHome | null>(null);
   const [error, setError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -58,7 +55,7 @@ export default function CommunityHomeScreen() {
     ...(home?.canWritePromo ? [{ label: '교육단체 홍보', value: 'PROMO' }] : []),
   ];
 
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = useTabBarClearance();
   const inner = Math.max(0, width - SIDE * 2);
   const essayWidth = (inner - 10) / 2;
 

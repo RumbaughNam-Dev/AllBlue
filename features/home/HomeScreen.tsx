@@ -1,13 +1,11 @@
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
-import { getTabBarContentClearance } from '@/utils/tabBarLayout';
+import { useTabBarClearance } from '@/hooks/useTabBarClearance';
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { refreshDiveActivity } from '@/features/liveActivity/sync';
 import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
 import { useAppRouter, usePaneDefault, SplitScene } from '@/features/split/SplitPane';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
 import { api, Schedule } from '@/services/api';
@@ -67,9 +65,8 @@ const categoryTone = (s: Schedule) => (s.categoryCode === 'CERTIFICATION' ? 'ele
 export default function HomeScreen() {
   const router = useAppRouter();
   usePaneDefault('home', { message: '여기에 일정 상세 내용이 표시돼요', hint: '왼쪽에서 궁금한 일정을 눌러 보세요' });
-  const insets = useSafeAreaInsets();
   // iPhone Duo uses the system tab bar, which the safe area already clears.
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = useTabBarClearance();
 
   // 캘린더 점 · 필터 (예전 캘린더 탭과 같은 데이터)
   const { events, calendarEvents, filter, filterOptions, error: calendarError, retry: retryCalendar, handleMonthChange, handleFilterChange } = useCalendarSchedules();

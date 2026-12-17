@@ -1,10 +1,10 @@
 import React, { createContext, useCallback, useContext, useState } from 'react';
-import { Platform } from 'react-native';
+import { Platform, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import CustomTabBar from '@/components/CustomTabBar';
-import { hasSideTabStrip } from '@/utils/tabBarLayout';
+import { hasStatusSideStrip } from '@/utils/tabBarLayout';
 
 type SetBar = (props: BottomTabBarProps | null) => void;
 const StripTabBarContext = createContext<SetBar | null>(null);
@@ -13,6 +13,7 @@ const StripTabBarContext = createContext<SetBar | null>(null);
 // 올라와도 항상 보이게 함. 탭 화면(TabsBody)이 탭 바 정보를 넘겨줌.
 export function StripTabBarHost({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const router = useRouter();
   const [barProps, setBarProps] = useState<BottomTabBarProps | null>(null);
   // 2뎁스 이하 화면에서 탭을 누르면 쌓인 화면을 모두 닫고 그 탭으로 감
@@ -24,7 +25,8 @@ export function StripTabBarHost({ children }: { children: React.ReactNode }) {
   return (
     <StripTabBarContext.Provider value={setBarProps}>
       {children}
-      {hasSideTabStrip(insets.right, Platform.OS) && barProps && (
+      {/* 접은 듀오일 때만 (펼친 화면은 아래 가로 캡슐) */}
+      {hasStatusSideStrip(insets.right, width, Platform.OS) && barProps && (
         <CustomTabBar {...barProps} stripWidth={insets.right} leaveStack={leaveStack} />
       )}
     </StripTabBarContext.Provider>

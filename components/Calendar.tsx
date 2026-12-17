@@ -1,7 +1,6 @@
-import { getTabBarContentClearance } from '@/utils/tabBarLayout';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
+import { useTabBarClearance } from '@/hooks/useTabBarClearance';
 import React, { useState, useCallback, useRef } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions, LayoutChangeEvent, PanResponder, Animated, Easing, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, useWindowDimensions, LayoutChangeEvent, PanResponder, Animated, Easing } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
@@ -64,7 +63,7 @@ export default function Calendar({ events = [], calendarEvents = [], onDatePress
   const insets = useSafeAreaInsets();
   const width = measuredWidth || windowWidth - insets.left - insets.right;
   // iPhone Duo uses the system tab bar, which the safe area already clears.
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : getTabBarContentClearance(insets.bottom, Platform.OS);
+  const bottomSpace = useTabBarClearance();
   const [year, setYear] = useState(new Date().getFullYear());
   const [month, setMonth] = useState(new Date().getMonth());
   const [showMonthPicker, setShowMonthPicker] = useState(false);

@@ -30,7 +30,7 @@ function TabIcon({ focused, tab, showLabel }: { focused: boolean; tab: TabIconCo
   return (
     <View style={{ alignItems: 'center' }}>
       <TabLineIcon name={tab.icon} size={21} color={color} />
-      {showLabel && <Text style={[styles.tabLabel, { color }]} numberOfLines={1}>{tab.label}</Text>}
+      {showLabel && <Text style={[styles.tabLabel, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>{tab.label}</Text>}
     </View>
   );
 }
@@ -56,8 +56,8 @@ const PAD = 6;
 const ROW_HEIGHT = TAB_BAR_HEIGHT - 2;
 const PILL_HEIGHT = ROW_HEIGHT - PAD * 2;
 
-// Vertical bar: a rounded rectangle, not a fully rounded (oval-looking) capsule.
-const STRIP_RADIUS = 20;
+// 접은 아이폰 듀오의 오른쪽 여백: 같은 캡슐을 세로로 세움 (칸 높이 = 아이콘 + 글)
+const V_SLOT_HEIGHT = 58;
 
 type Props = BottomTabBarProps & {
   // Width of the right safe-area strip to stand the bar up in, instead of floating it at the bottom.
@@ -71,7 +71,8 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   const vertical = stripWidth !== undefined;
   // Vertical: as wide as the strip allows, up to the usual bar height.
   const barSize = vertical ? Math.min(TAB_BAR_HEIGHT, stripWidth - 4) : TAB_BAR_HEIGHT;
-  const tabSize = barSize - 8;
+  // 세로 캡슐 안 칸 폭 (테두리 1pt · 안쪽 여백 PAD 빼고)
+  const vSlotWidth = barSize - 2 - PAD * 2;
   // Only shown tabs with an icon get a slot; the highlight and slot sizes follow them, not state.routes.
   const routes = state.routes.filter((route) => !descriptors[route.key]?.options.hidden && TAB_ICONS[route.name]);
   const focusedKey = state.routes[state.index]?.key;
@@ -81,8 +82,8 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   const slideX = useRef(new Animated.Value(0)).current;
   // Length of the tab row along the bar, inside its padding; 0 until laid out.
   const [rowLength, setRowLength] = useState(0);
-  // Vertical tabs are fixed squares; horizontal ones share the row, so a tab shown or hidden resizes them.
-  const tabLength = rowLength > 0 && tabCount > 0 ? (vertical ? tabSize : rowLength / tabCount) : 0;
+  // Vertical slots have a fixed height; horizontal ones share the row, so a tab shown or hidden resizes them.
+  const tabLength = rowLength > 0 && tabCount > 0 ? (vertical ? V_SLOT_HEIGHT : rowLength / tabCount) : 0;
 
   // 홈(탭 바에 칸이 없음)에 있다가 탭을 누르면 밀려 들어오지 않고 그 자리에 바로 (2026-11-09)
   const prevFocused = useRef(focusedIndex);
@@ -106,21 +107,21 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
     const padding = PAD * 2;
     const length = totalLength - padding;
     // Put the highlight on the focused tab without sliding there.
-    if (focusedIndex >= 0) slideX.setValue(focusedIndex * (vertical ? tabSize : length / tabCount));
+    if (focusedIndex >= 0) slideX.setValue(focusedIndex * (vertical ? V_SLOT_HEIGHT : length / tabCount));
     setRowLength(length);
   };
 
   const content = (
-    <View style={[styles.tabRow, vertical && { flexDirection: 'column', width: barSize, height: undefined, borderRadius: STRIP_RADIUS - 4 }]} onLayout={onTabRowLayout}>
+    <View style={[styles.tabRow, vertical && { flexDirection: 'column', width: barSize - 2, height: undefined, borderRadius: (barSize - 2) / 2 }]} onLayout={onTabRowLayout}>
       {/* Sliding highlight */}
       {tabLength > 0 && focusedIndex >= 0 && (
         <Animated.View
           style={[
             styles.highlight,
             vertical ? {
-              width: tabSize,
-              height: tabLength,
-              borderRadius: STRIP_RADIUS - 6,
+              width: vSlotWidth,
+              height: V_SLOT_HEIGHT,
+              borderRadius: vSlotWidth / 2,
               transform: [{ translateY: slideX }],
             } : {
               width: tabLength,
@@ -148,8 +149,8 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
         };
 
         return (
-          <Pressable key={route.key} onPress={onPress} style={[styles.tab, vertical && { flex: 0, width: tabSize, height: tabSize }]}>
-            <TabIcon focused={isFocused} tab={tab} showLabel={!vertical} />
+          <Pressable key={route.key} onPress={onPress} style={[styles.tab, vertical && { flex: 0, width: vSlotWidth, height: V_SLOT_HEIGHT }]}>
+            <TabIcon focused={isFocused} tab={tab} showLabel />
           </Pressable>
         );
       })}
@@ -158,11 +159,11 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
 
   // 시안의 어두운 글래스 캡슐 (iOS 리퀴드 글래스 대신, 기기마다 같은 모양)
   const glass = Platform.OS === 'ios' ? (
-    <BlurView intensity={60} tint="dark" style={[styles.blurContainer, vertical ? { width: barSize, borderRadius: STRIP_RADIUS } : styles.barFlex]}>
+    <BlurView intensity={60} tint="dark" style={[styles.blurContainer, vertical ? { width: barSize, borderRadius: barSize / 2 } : styles.barFlex]}>
       {content}
     </BlurView>
   ) : (
-    <View style={[styles.androidContainer, vertical ? { width: barSize, borderRadius: STRIP_RADIUS } : styles.barFlex]}>
+    <View style={[styles.androidContainer, vertical ? { width: barSize, borderRadius: barSize / 2 } : styles.barFlex]}>
       {content}
     </View>
   );
