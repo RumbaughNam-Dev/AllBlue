@@ -36,6 +36,7 @@
         "ascAppId": "6811028742"
       },
       "android": {
+        "serviceAccountKeyPath": "./google-play-service-account.json",
         "track": "production",
         "releaseStatus": "completed",
         "changesNotSentForReview": true

@@ -42,3 +42,6 @@ yarn-error.*
 
 # 로컬 네이티브 모듈 빌드 결과물
 modules/*/android/build/
+
+# Google Play 제출용 서비스 계정 키 (eas submit) — 절대 커밋하지 말 것
+google-play-service-account.json
