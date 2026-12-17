@@ -35,7 +35,7 @@ function TabIcon({ focused, tab, showLabel }: { focused: boolean; tab: TabIconCo
   );
 }
 
-// 홈 · 일정 탭에서만 탭 캡슐 오른쪽에 같은 높이로 떠 있는 '일정추가' (핵심 행동이라 메인 색)
+// 모든 탭에서 탭 캡슐 오른쪽(듀오 세로 캡슐은 아래)에 항상 떠 있는 '일정추가' (핵심 행동이라 메인 색). 탭마다 나타났다 사라지면 탭 위치가 흔들려서 항상 보임
 function AddScheduleButton({ size }: { size: number }) {
   const router = useRouter();
   return (
@@ -76,7 +76,6 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   // Only shown tabs with an icon get a slot; the highlight and slot sizes follow them, not state.routes.
   const routes = state.routes.filter((route) => !descriptors[route.key]?.options.hidden && TAB_ICONS[route.name]);
   const focusedKey = state.routes[state.index]?.key;
-  const showAdd = ['index', 'b'].includes(state.routes[state.index]?.name ?? '');
   const focusedIndex = routes.findIndex((route) => route.key === focusedKey);
   const tabCount = routes.length;
   const slideX = useRef(new Animated.Value(0)).current;
@@ -174,7 +173,7 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
       : [styles.container, { paddingBottom: getTabBarBottomPadding(insets.bottom, Platform.OS) }]}>
       <View style={vertical ? styles.columnWithAdd : styles.rowWithAdd}>
         {glass}
-        {showAdd && <AddScheduleButton size={barSize} />}
+        <AddScheduleButton size={barSize} />
       </View>
     </View>
   );
