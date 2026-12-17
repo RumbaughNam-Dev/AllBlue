@@ -16,8 +16,8 @@ type TabIconConfig = {
 };
 
 // By route name, so a tab that is shown only to some users doesn't shift the others' icons.
-// TIDE 리스킨 (2026-12-16): 캘린더와 다이빙(타임라인)을 '일정' 탭(b) 하나로 합쳐 탭 4개.
-// calendar 탭은 주소로만 열리고 탭 바엔 칸이 없음 (홈처럼)
+// TIDE 리스킨: 탭 4개. 홈(index, 시안 첫 화면)은 탭 바에 칸이 없고 로고로 감. '일정'(b)은 캘린더 화면.
+// calendar는 예전 주소라 '일정' 탭으로 넘김
 const TAB_ICONS: Record<string, TabIconConfig> = {
   b: { icon: 'calendar', iconOutline: 'calendar-outline', label: '일정' },
   c: { icon: 'people', iconOutline: 'people-outline', label: '친구' },
@@ -46,7 +46,7 @@ function TabIcon({ focused, tab, showLabel }: { focused: boolean; tab: TabIconCo
   );
 }
 
-// 일정 탭에서만 탭 캡슐 오른쪽에 같은 높이로 떠 있는 '일정추가' (핵심 행동이라 메인 색)
+// 홈 · 일정 탭에서만 탭 캡슐 오른쪽에 같은 높이로 떠 있는 '일정추가' (핵심 행동이라 메인 색)
 function AddScheduleButton({ size }: { size: number }) {
   const router = useRouter();
   return (
@@ -81,7 +81,7 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   // Only shown tabs with an icon get a slot; the highlight and slot sizes follow them, not state.routes.
   const routes = state.routes.filter((route) => !descriptors[route.key]?.options.hidden && TAB_ICONS[route.name]);
   const focusedKey = state.routes[state.index]?.key;
-  const showAdd = state.routes[state.index]?.name === 'b';
+  const showAdd = ['index', 'b'].includes(state.routes[state.index]?.name ?? '');
   const focusedIndex = routes.findIndex((route) => route.key === focusedKey);
   const tabCount = routes.length;
   const slideX = useRef(new Animated.Value(0)).current;

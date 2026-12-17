@@ -149,7 +149,7 @@ export default function TabLayout() {
 function DuoTabsBody({ showTour, showCommunity }: { showTour: boolean; showCommunity: boolean }) {
   const { activeTab, route } = useActivePane();
   // Where the in-screen '다이빙 만들기' buttons were: the dive list, and the day shown on the right.
-  const createDate = activeTab === 'b' ? '' : activeTab === 'calendar' && route?.pathname === '/schedule-daily' ? route.params.date : null;
+  const createDate = activeTab === 'home' ? '' : activeTab === 'b' ? (route?.pathname === '/schedule-daily' ? route.params.date : '') : null;
   return (
     <NativeTabs tintColor={Colors.tide.main} iconColor="rgba(255,255,255,0.55)" backgroundColor={Colors.tide.bg}>
       {/* 시스템 탭 바(지금은 꺼 둠)는 숨긴 탭으로 갈 수 없어서 홈을 첫 탭으로 보여 줌 — 켤 때 다시 볼 것 */}
@@ -157,7 +157,7 @@ function DuoTabsBody({ showTour, showCommunity }: { showTour: boolean; showCommu
         <NativeTabs.Trigger.Icon sf="house" />
         <NativeTabs.Trigger.Label>홈</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      {/* TIDE 리스킨: 캘린더 + 다이빙 → '일정' 탭(b) 하나. 캘린더는 주소로만 */}
+      {/* '일정' 탭(b) = 캘린더 화면. calendar는 예전 주소라 일정 탭으로 넘김 */}
       <NativeTabs.Trigger name="calendar" hidden>
         <NativeTabs.Trigger.Icon sf="calendar" />
         <NativeTabs.Trigger.Label>캘린더</NativeTabs.Trigger.Label>

@@ -1,315 +1,486 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ActivityIndicator, AppState, DeviceEventEmitter, FlatList, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View,
-} from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Colors from '@/constants/Colors';
-import { useAuth } from '@/contexts/AuthContext';
-import { api, type CommunityCard, type HomeData, type HomeRequest, type HomeRequestKind, type Schedule } from '@/services/api';
-import { useAppRouter, usePaneDefault } from '@/features/split/SplitPane';
-import { TourPhotoCard } from '@/features/tour/TourCards';
-import { GRID_GAP, gridColumns } from '@/features/tour/ui';
-import { TideTag } from '@/components/tide';
-import { TOURS_CHANGED } from '@/features/tour/nav';
-import { EssayCard } from '@/features/community/Cards';
-import { timeAgo } from '@/features/community/ui';
-import { DUO_SYSTEM_TABS } from '@/utils/foldable';
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
-import { getSideStripBottomGap, getTabBarContentClearance, hasSideTabStrip } from '@/utils/tabBarLayout';
-import { syncDiveActivity } from '@/features/liveActivity/sync';
+import { getTabBarContentClearance, getSideStripBottomGap, hasSideTabStrip } from '@/utils/tabBarLayout';
+import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Platform, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { refreshDiveActivity } from '@/features/liveActivity/sync';
 import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
+import { useAppRouter, usePaneDefault, SplitScene } from '@/features/split/SplitPane';
+import { DUO_SYSTEM_TABS } from '@/utils/foldable';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import Colors from '@/constants/Colors';
+import { api, Schedule } from '@/services/api';
+import { useCalendarSchedules } from '@/hooks/useCalendarSchedules';
+import { TideButton, TideCard, TideChip, TideTag } from '@/components/tide';
+import MiniCalendar from '@/features/schedule/MiniCalendar';
 
-// 앱 홈 (2026-11-09): 앱을 열면 처음 보이고, 위쪽 가운데 로고를 누르면 돌아옴 (아래 탭 5개는 그대로).
-// 인사 → 다가오는 다이빙 3 → 각종 요청 3 → 최근 등록된 투어 3 → 최근 한 달 인기 에세이 3. 다이빙 · 요청 · 투어는 없으면 숨김.
-// 카드 · 글자 · 여백은 다이빙 목록 · 투어 홈 · 커뮤니티 홈과 같게
-const SIDE = 20;
+// 앱 홈 (TIDE 시안 첫 화면, 2026-12-17): 앱을 열면 처음 보이고, 왼쪽 위 로고를 누르면 돌아옴.
+//   아래 '일정' 탭은 예전 캘린더 화면 (app/(tabs)/b.tsx).
+//   위: 다음 일정 (배경 없이 글과 카드만) → 월간 캘린더 + 필터 칩 → 다가오는 일정 타임라인 → 요약 카드
+//   '내 일정'에서 날짜를 누르면 아래 타임라인이 그날부터의 일정으로 바뀜. 다른 필터는 예전처럼 그날 목록 화면을 엶.
+//   일정 만들기는 아래 탭 캡슐 오른쪽의 '일정추가' 캡슐 (CustomTabBar)
+//   라이브 액티비티 · 홈 화면 위젯도 여기서 맞춤 (예전 홈이 하던 일)
+
 const T = Colors.tide;
-const CYAN = T.main;
-const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const DAY_NAMES = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+const MAX_FUTURE_MONTHS = 3;
 
-const localDate = (ymd: string) => {
-  const [y, m, d] = ymd.split('-').map(Number);
-  return new Date(y, m - 1, d);
-};
-// '11월 12일 (목) 19:00'
-const whenLabel = (s: Schedule) => {
-  const date = localDate(s.scheduleDate);
-  return `${date.getMonth() + 1}월 ${date.getDate()}일 (${WEEKDAYS[date.getDay()]}) ${String(s.startHour).padStart(2, '0')}:${String(s.startMinute).padStart(2, '0')}`;
-};
-// '오늘' · '내일' · 'D-3'
-const dayLabel = (ymd: string, now = new Date()) => {
-  const days = Math.round((localDate(ymd).getTime() - new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()) / 86_400_000);
-  return days <= 0 ? '오늘' : days === 1 ? '내일' : `D-${days}`;
-};
+const pad = (n: number) => String(n).padStart(2, '0');
+const dateKeyOf = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const monthKey = (y: number, m: number) => `${y}-${m}`; // m: 1-12
+const formatTime = (h: number, m: number) => `${pad(h)}:${pad(m)}`;
 
-const REQUEST_ICONS: Record<HomeRequestKind, keyof typeof Ionicons.glyphMap> = {
-  SCHEDULE_INVITE: 'calendar-outline',
-  TOUR_SEEKING_LEADER: 'flag-outline',
-  TOUR_APPLY: 'person-add-outline',
-  TOUR_PROPOSAL: 'hand-right-outline',
-  ADMIN_INQUIRY: 'chatbox-ellipses-outline',
-  ADMIN_CERT: 'ribbon-outline',
-  ADMIN_ORG: 'business-outline',
-  ADMIN_TOUR_REQUEST: 'airplane-outline',
-  ADMIN_TOUR_REPORT: 'alert-circle-outline',
-  ADMIN_COMMUNITY_REPORT: 'alert-circle-outline',
-};
-
-// 요청을 누르면 그걸 처리하는 화면으로 (알림 · 프로필 '관리자 기능'과 같은 곳)
-function requestDestination(r: HomeRequest): { pathname: string; params?: Record<string, string> } | null {
-  const tour = r.tourId ? { id: String(r.tourId) } : null;
-  switch (r.kind) {
-    case 'SCHEDULE_INVITE': return r.scheduleId ? { pathname: '/schedule-detail', params: { id: String(r.scheduleId) } } : null;
-    case 'TOUR_SEEKING_LEADER': return tour && { pathname: '/tour-detail', params: tour };
-    case 'TOUR_APPLY': return tour && { pathname: '/tour-applications', params: tour };
-    case 'TOUR_PROPOSAL': return tour && { pathname: '/tour-proposals', params: tour };
-    case 'ADMIN_INQUIRY': return { pathname: '/inquiry-manage' };
-    case 'ADMIN_CERT': return { pathname: '/cert-manage' };
-    case 'ADMIN_ORG': return { pathname: '/organization-manage' };
-    case 'ADMIN_TOUR_REQUEST': return { pathname: '/tour-requests' };
-    case 'ADMIN_TOUR_REPORT': return { pathname: '/tour-reports' };
-    case 'ADMIN_COMMUNITY_REPORT': return { pathname: '/community-reports' };
-  }
+function parseDate(dateStr: string) {
+  const [y, mo, d] = dateStr.split('-').map(Number);
+  return new Date(y, mo - 1, d);
 }
+function startMs(s: Pick<Schedule, 'scheduleDate' | 'startHour' | 'startMinute'>) {
+  const d = parseDate(s.scheduleDate);
+  d.setHours(s.startHour, s.startMinute, 0, 0);
+  return d.getTime();
+}
+function sectionTitle(dateStr: string) {
+  const d = parseDate(dateStr);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY_NAMES[d.getDay()]})`;
+}
+// '오늘 17:00' · '내일 17:00' · '12월 20일 10:00'
+function whenText(s: Schedule, now: Date) {
+  const d = parseDate(s.scheduleDate);
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((d.getTime() - today.getTime()) / 86400000);
+  const time = formatTime(s.startHour, s.startMinute);
+  if (days === 0) return `오늘 ${time}`;
+  if (days === 1) return `내일 ${time}`;
+  if (days === 2) return `모레 ${time}`;
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 ${time}`;
+}
+function placeOf(s: Schedule) {
+  return s.customLocation || s.poolName || '';
+}
+function peopleOf(s: Schedule): string[] {
+  if (s.participants?.length) return s.participants.map((p) => p.nickname);
+  return s.participantNames ?? [];
+}
+const categoryTone = (s: Schedule) => (s.categoryCode === 'CERTIFICATION' ? 'electric' : 'neutral') as 'electric' | 'neutral';
 
 export default function HomeScreen() {
-  const { user } = useAuth();
-  const appRouter = useAppRouter(); // 일정 · 투어 · 글 상세는 펼친 화면에서 오른쪽 칸에
-  const router = useRouter(); // 탭 이동 · 목록 전체보기는 전체 화면
+  const router = useAppRouter();
+  usePaneDefault('home', { message: '여기에 일정 상세 내용이 표시돼요', hint: '왼쪽에서 궁금한 일정을 눌러 보세요' });
   const insets = useSafeAreaInsets();
-  const [width, setWidth] = useState(0);
-  const [home, setHome] = useState<HomeData | null>(null);
-  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [refreshing, setRefreshing] = useState(false);
-  usePaneDefault('home', { message: '고르면 여기에 보여요', hint: '왼쪽에서 다이빙 · 요청 · 투어 · 에세이를 눌러 보세요' });
+  // iPhone Duo uses the system tab bar, which the safe area already clears.
+  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
 
-  const requestId = useRef(0);
-  const load = useCallback(async (mode: 'first' | 'refresh' | 'quiet' = 'quiet') => {
-    const id = ++requestId.current;
-    if (mode === 'refresh') setRefreshing(true);
+  // 캘린더 점 · 필터 (예전 캘린더 탭과 같은 데이터)
+  const { events, calendarEvents, filter, filterOptions, error: calendarError, retry: retryCalendar, handleMonthChange, handleFilterChange } = useCalendarSchedules();
+
+  // 타임라인: 내 일정 (예전 다이빙 탭과 같은 데이터), 월 단위로 불러 둠
+  const [scheduleMap, setScheduleMap] = useState<Map<string, Schedule[]>>(new Map());
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const loaded = useRef(new Set<string>());
+  const failed = useRef(new Map<string, { year: number; month: number }>());
+  const requests = useRef(new Map<string, symbol>());
+  const lastMonthRef = useRef<{ year: number; month: number } | null>(null);
+  const loadingMoreRef = useRef(false);
+
+  const [now, setNow] = useState(() => new Date());
+  const todayKey = dateKeyOf(now);
+  // 타임라인 시작 날짜 (기본: 오늘 — 지금 이후 일정)
+  const [fromDate, setFromDate] = useState<string>(todayKey);
+  const [calMonth, setCalMonth] = useState(() => ({ year: now.getFullYear(), month: now.getMonth() })); // month: 0-11
+
+  const fetchMonth = useCallback(async (year: number, month: number, force = false) => {
+    const key = monthKey(year, month);
+    if (!force && loaded.current.has(key)) return true;
+    const id = Symbol(key);
+    requests.current.set(key, id);
     try {
-      const data = await api.getHome();
-      if (id !== requestId.current) return;
-      setHome(data);
-      setState('ready');
-      void syncDiveActivity(data.upcoming); // 다가오는 다이빙 라이브 액티비티
-      refreshHomeWidgets(0, data.upcoming); // 홈 화면 위젯
+      const res = await api.getMonthlySchedules(year, month);
+      if (requests.current.get(key) !== id) return false;
+      setScheduleMap((prev) => {
+        const next = new Map(prev);
+        const prefix = `${year}-${pad(month)}`;
+        for (const k of [...next.keys()]) if (k.startsWith(prefix)) next.delete(k);
+        for (const s of res.schedules ?? []) {
+          if (!next.has(s.scheduleDate)) next.set(s.scheduleDate, []);
+          next.get(s.scheduleDate)!.push(s);
+        }
+        return next;
+      });
+      loaded.current.add(key);
+      failed.current.delete(key);
+      setLoadError(failed.current.size > 0);
+      const last = lastMonthRef.current;
+      if (!last || year * 12 + month > last.year * 12 + last.month) lastMonthRef.current = { year, month };
+      return true;
     } catch {
-      if (id === requestId.current) setState(prev => (prev === 'ready' ? prev : 'error'));
-    } finally {
-      if (id === requestId.current) setRefreshing(false);
+      if (requests.current.get(key) === id) {
+        failed.current.set(key, { year, month });
+        setLoadError(true);
+      }
+      return false;
     }
   }, []);
 
-  // 돌아올 때마다 조용히 새로 받음 (요청을 처리하고 오면 줄이 빠지게)
-  const first = useRef(true);
+  // 처음 · 다시 볼 때: 이번 달과 다음 달, 이미 불러 둔 달은 새로
   useFocusEffect(useCallback(() => {
-    void load(first.current ? 'first' : 'quiet');
-    first.current = false;
-    const sub = AppState.addEventListener('change', next => { if (next === 'active') void load(); });
-    return () => sub.remove();
-  }, [load]));
-  // 펼친 화면에선 홈이 계속 보여서, 투어 · 알림(요청 수락 등)이 바뀌면 바로 다시 받음
+    let active = true;
+    setNow(new Date());
+    refreshDiveActivity(); // 다가오는 다이빙 라이브 액티비티
+    refreshHomeWidgets(); // 홈 화면 위젯
+    const run = async () => {
+      if (loaded.current.size === 0) {
+        setLoading(true);
+        const d = new Date();
+        const next = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+        await Promise.all([fetchMonth(d.getFullYear(), d.getMonth() + 1, true), fetchMonth(next.getFullYear(), next.getMonth() + 1, true)]);
+        if (active) setLoading(false);
+      } else {
+        await Promise.all([...loaded.current].map((k) => {
+          const [y, m] = k.split('-').map(Number);
+          return fetchMonth(y, m, true);
+        }));
+      }
+    };
+    void run();
+    return () => { active = false; requests.current.clear(); };
+  }, [fetchMonth]));
+
+  // 다른 달 날짜를 고르면 그 달과 다음 달을 불러 둠
   useEffect(() => {
-    const subs = [TOURS_CHANGED, 'notificationsChanged'].map(event => DeviceEventEmitter.addListener(event, () => { void load(); }));
-    return () => subs.forEach(sub => sub.remove());
-  }, [load]);
+    const d = parseDate(fromDate);
+    const next = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+    void fetchMonth(d.getFullYear(), d.getMonth() + 1);
+    void fetchMonth(next.getFullYear(), next.getMonth() + 1);
+  }, [fromDate, fetchMonth]);
 
-  const bottomSpace = DUO_SYSTEM_TABS ? insets.bottom : hasSideTabStrip(insets.right, Platform.OS) ? getSideStripBottomGap(insets.bottom) : getTabBarContentClearance(insets.bottom, Platform.OS);
-  // 투어 · 에세이 줄: 투어 홈 줄과 같은 카드 폭 (바형에선 2개와 다음 카드가 조금 보이게, 넓으면 4개)
-  const inner = Math.max(0, width - SIDE * 2);
-  const columns = gridColumns(inner);
-  const cardWidth = inner ? Math.floor((inner - GRID_GAP * columns) / (columns + 0.25)) : 0;
+  const all = useMemo(() => [...scheduleMap.values()].flat().sort((a, b) => startMs(a) - startMs(b)), [scheduleMap]);
+  const nowMs = now.getTime();
+  const upcoming = useMemo(() => all.filter((s) => startMs(s) >= nowMs), [all, nowMs]);
+  const next = upcoming[0];
 
-  const openSchedule = (s: Schedule) => appRouter.push({ pathname: '/schedule-detail', params: { id: String(s.id) } });
-  const openRequest = (r: HomeRequest) => { const to = requestDestination(r); if (to) appRouter.push(to); };
-  const openTour = (tourId: number) => appRouter.push({ pathname: '/tour-detail', params: { id: String(tourId) } });
-  const openPost = (post: CommunityCard) => appRouter.push({ pathname: '/community-post', params: { id: String(post.id) } });
+  // 타임라인: fromDate가 오늘이면 지금 이후, 아니면 그날 0시 이후
+  const timeline = useMemo(() => {
+    const from = fromDate === todayKey ? nowMs : parseDate(fromDate).getTime();
+    const items = all.filter((s) => startMs(s) >= from);
+    const sections: { date: string; items: Schedule[] }[] = [];
+    for (const s of items) {
+      const last = sections[sections.length - 1];
+      if (last && last.date === s.scheduleDate) last.items.push(s);
+      else sections.push({ date: s.scheduleDate, items: [s] });
+    }
+    return sections;
+  }, [all, fromDate, todayKey, nowMs]);
+
+  // 요약: 오늘 · 이번 주(오늘~일요일 전 토요일까지)
+  const summary = useMemo(() => {
+    const todays = all.filter((s) => s.scheduleDate === todayKey);
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 7);
+    const week = all.filter((s) => { const t = parseDate(s.scheduleDate).getTime(); return t >= weekStart.getTime() && t < weekEnd.getTime(); });
+    const people = new Set(week.flatMap(peopleOf));
+    const kinds = new Map<string, number>();
+    for (const s of week) kinds.set(s.categoryName, (kinds.get(s.categoryName) ?? 0) + 1);
+    return { todays, week, people: people.size, kinds: [...kinds.entries()] };
+  }, [all, todayKey, now]);
+
+  const loadMore = async () => {
+    if (loadingMoreRef.current || loadError) return;
+    const last = lastMonthRef.current;
+    if (!last) return;
+    const limit = new Date(now.getFullYear(), now.getMonth() + MAX_FUTURE_MONTHS, 1);
+    const target = new Date(last.year, last.month, 1); // last.month is 1-12 → next month
+    if (target.getTime() > limit.getTime()) return;
+    loadingMoreRef.current = true;
+    setLoadingMore(true);
+    await fetchMonth(target.getFullYear(), target.getMonth() + 1);
+    loadingMoreRef.current = false;
+    setLoadingMore(false);
+  };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
+    if (layoutMeasurement.height + contentOffset.y >= contentSize.height - 400) void loadMore();
+  };
+  const retry = async () => {
+    await Promise.all([...failed.current.values()].map(({ year, month }) => fetchMonth(year, month, true)));
+  };
+
+  const onMonthChange = (year: number, month: number) => {
+    setCalMonth({ year, month });
+    handleMonthChange(year, month);
+  };
+  const filterLabel = (key: string) => filterOptions.find((o) => o.key === key)?.label;
+  const onDatePress = (date: string) => {
+    if (filter === 'mine') {
+      setFromDate(date);
+      return;
+    }
+    // 다른 필터는 그날 목록 화면에서 (버디 찾기 글 등)
+    const sourceLabel = filter.startsWith('group_') ? `${filterLabel(filter) ?? '그룹'} 그룹 일정` : filterLabel(filter) ?? '내 일정';
+    router.push({ pathname: '/schedule-daily', params: { date, filter, sourceLabel } });
+  };
+
+  const openSchedule = (s: Schedule) => router.push({ pathname: '/schedule-detail', params: { id: String(s.id) } });
+  const fromLabel = fromDate === todayKey ? '다가오는 일정' : `${sectionTitle(fromDate)}부터`;
+  const todayDate = `${now.getFullYear()}년 ${now.getMonth() + 1}월 ${now.getDate()}일 ${DAY_NAMES[now.getDay()]}`;
 
   return (
-    <View style={styles.container} onLayout={e => setWidth(e.nativeEvent.layout.width)}>
-      {state === 'loading' && !home ? (
-        <View style={styles.center}><ActivityIndicator size="large" color={T.textMute} /></View>
-      ) : state === 'error' && !home ? (
-        <Pressable onPress={() => void load('first')} style={styles.center}>
-          <Text style={styles.emptyText}>홈을 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
-        </Pressable>
-      ) : home ? (
-        <ScrollView
-          contentContainerStyle={{ paddingTop: 4, paddingBottom: bottomSpace + 100 }}
-          showsVerticalScrollIndicator={false}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load('refresh')} tintColor="rgba(255,255,255,0.6)" />}
-        >
-          <Greeting nickname={user?.nickname} hasInfo={home.upcoming.length > 0 || home.requests.items.length > 0} />
+    <SplitScene tab="home">
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[styles.content, { paddingBottom: bottomSpace + 100 }]}
+        showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={200}
+      >
+        {/* 다음 일정: 배경 없이 큰 글 + 카드 */}
+        <Text style={styles.today}>{todayDate}</Text>
+        {loading ? (
+          <View style={styles.heroLoading}><ActivityIndicator color={T.textMute} /></View>
+        ) : next ? (
+          <>
+            <Text style={styles.hero}>
+              다음 일정은{'\n'}<Text style={styles.heroAccent}>{whenText(next, now)}</Text>이에요
+            </Text>
+            <NextCard schedule={next} upcomingCount={upcoming.length} onPress={() => openSchedule(next)} />
+          </>
+        ) : (
+          <>
+            <Text style={styles.hero}>다가오는 일정이{'\n'}<Text style={styles.heroAccent}>아직 없어요</Text></Text>
+            <TideCard style={styles.emptyNext}>
+              <Text style={styles.emptyNextText}>첫 일정을 만들면 여기에 다음 일정이 크게 보여요.</Text>
+              <TideButton label="일정 만들기" size="md" onPress={() => router.push({ pathname: '/schedule-add', params: { date: '' } })} />
+            </TideCard>
+          </>
+        )}
 
-          {/* 다이빙 · 요청 · 투어는 보여 줄 게 없으면 칸째 숨김 (2026-11-22 사용자) */}
-          {home.upcoming.length ? (
-            <>
-              <SectionHeader title="다가오는 다이빙" onSeeAll={() => router.navigate('/b')} />
-              <View style={styles.list}>
-                {home.upcoming.map(s => <ScheduleCard key={s.id} schedule={s} onPress={() => openSchedule(s)} />)}
-              </View>
-            </>
-          ) : null}
-
-          {home.requests.items.length ? (
-            <>
-              <SectionHeader title="각종 요청" count={home.requests.total} />
-              <View style={styles.list}>
-                {home.requests.items.map(r => <RequestRow key={r.id} request={r} onPress={() => openRequest(r)} />)}
-              </View>
-            </>
-          ) : null}
-
-          {home.tours.length ? <SectionHeader title="최근 등록된 투어" onSeeAll={() => router.navigate('/tour')} /> : null}
-          {home.tours.length && cardWidth ? (
-            <FlatList
-              data={home.tours}
-              keyExtractor={tour => String(tour.id)}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.cardList}
-              renderItem={({ item }) => <TourPhotoCard tour={item} width={cardWidth} onPress={() => openTour(item.id)} />}
-            />
-          ) : null}
-
-          <SectionHeader title="최근 한 달 인기 에세이" onSeeAll={() => router.push({ pathname: '/community-posts', params: { board: 'ESSAY' } })} />
-          {home.essays.length && cardWidth ? (
-            <FlatList
-              data={home.essays}
-              keyExtractor={post => String(post.id)}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.cardList}
-              renderItem={({ item }) => <EssayCard post={item} width={cardWidth} onPress={openPost} />}
-            />
-          ) : <Text style={styles.rowEmpty}>최근 한 달 동안 올라온 에세이가 없어요.</Text>}
-        </ScrollView>
-      ) : null}
-    </View>
-  );
-}
-
-// 안내 문구는 다가오는 다이빙이나 처리할 요청이 있을 때만 (2026-11-22 사용자)
-function Greeting({ nickname, hasInfo }: { nickname?: string; hasInfo: boolean }) {
-  const now = new Date();
-  return (
-    <View style={styles.greeting}>
-      <Text style={styles.greetingDate}>{`${now.getMonth() + 1}월 ${now.getDate()}일 ${WEEKDAYS[now.getDay()]}요일`}</Text>
-      <Text style={styles.greetingTitle}>
-        안녕하세요!{nickname ? <> <Text style={styles.greetingName}>{nickname}</Text> 님!</> : null}
-      </Text>
-      {hasInfo ? <Text style={styles.greetingText}>금일 다이빙 정보 안내해 드릴게요!</Text> : null}
-    </View>
-  );
-}
-
-function SectionHeader({ title, count, onSeeAll }: { title: string; count?: number; onSeeAll?: () => void }) {
-  return (
-    <View style={styles.sectionHeader}>
-      <View style={styles.sectionTitleRow}>
-        <Text style={styles.sectionTitle}>{title}</Text>
-        {count ? <View style={styles.countPill}><Text style={styles.countText}>{count > 99 ? '99+' : count}</Text></View> : null}
-      </View>
-      {onSeeAll ? (
-        <Pressable accessibilityRole="button" onPress={onSeeAll} hitSlop={8} style={({ pressed }) => [styles.seeAllPill, pressed && { backgroundColor: T.glassPressed }]}>
-          <Text style={styles.seeAll}>전체보기</Text>
-        </Pressable>
-      ) : null}
-    </View>
-  );
-}
-
-// 다이빙 목록 카드와 같은 모양 (왼쪽 색 막대 = 캘린더 표시 색)
-function ScheduleCard({ schedule, onPress }: { schedule: Schedule; onPress: () => void }) {
-  const names = (schedule.participants ?? []).map(p => p.nickname).filter(Boolean);
-  const day = dayLabel(schedule.scheduleDate);
-  const soon = day === '오늘' || day === '내일';
-  const meta = [schedule.categoryName, schedule.poolName, names.length ? names.join(', ') : null].filter(Boolean).join(' · ');
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.scheduleCard, pressed && styles.cardPressed]}>
-      <View style={[styles.levelBar, { backgroundColor: getScheduleMarkerColor(schedule) }]} />
-      <View style={styles.cardBody}>
-        <View style={styles.cardTop}>
-          <Text style={styles.when} numberOfLines={1}>{whenLabel(schedule)}</Text>
-          <TideTag label={day} tone={soon ? 'main' : 'neutral'} />
+        {/* 월간 캘린더 + 필터 */}
+        <View style={styles.monthRow}>
+          <Text style={styles.monthYear}>{calMonth.year}년 <Text style={styles.monthBig}>{calMonth.month + 1}월</Text></Text>
+          <View style={styles.monthArrows}>
+            <ArrowButton icon="chevron-back" label="이전 달" onPress={() => {
+              const d = new Date(calMonth.year, calMonth.month - 1, 1);
+              onMonthChange(d.getFullYear(), d.getMonth());
+            }} />
+            <ArrowButton icon="chevron-forward" label="다음 달" onPress={() => {
+              const d = new Date(calMonth.year, calMonth.month + 1, 1);
+              onMonthChange(d.getFullYear(), d.getMonth());
+            }} />
+          </View>
         </View>
-        <Text style={styles.cardTitle} numberOfLines={1}>{schedule.title}</Text>
-        {meta ? <Text style={styles.cardMeta} numberOfLines={1}>{meta}</Text> : null}
-      </View>
-      <Ionicons name="chevron-forward" size={16} color={T.textMute} />
+        <View style={styles.chips}>
+          {filterOptions.map((o) => (
+            <TideChip key={o.key} label={o.label} selected={filter === o.key} onPress={() => handleFilterChange(o.key)} />
+          ))}
+        </View>
+        {calendarError && (
+          <Pressable onPress={retryCalendar} style={styles.errorRow}>
+            <Text style={styles.errorText}>일정을 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
+          </Pressable>
+        )}
+        <MiniCalendar
+          year={calMonth.year}
+          month={calMonth.month}
+          events={events}
+          calendarEvents={calendarEvents}
+          selected={filter === 'mine' ? fromDate : null}
+          today={todayKey}
+          onDatePress={onDatePress}
+          onSwipe={(dir) => {
+            const d = new Date(calMonth.year, calMonth.month + (dir === 'next' ? 1 : -1), 1);
+            onMonthChange(d.getFullYear(), d.getMonth());
+          }}
+        />
+
+        {/* 다가오는 일정 */}
+        <View style={styles.timelineHeader}>
+          <Text style={styles.sectionTitle}>{fromLabel}</Text>
+          {fromDate !== todayKey && (
+            <Pressable accessibilityRole="button" onPress={() => setFromDate(todayKey)} style={({ pressed }) => [styles.smallPill, pressed && { backgroundColor: T.glassPressed }]}>
+              <Text style={styles.smallPillText}>오늘부터</Text>
+            </Pressable>
+          )}
+        </View>
+        {loadError && (
+          <Pressable onPress={retry} style={styles.errorRow}>
+            <Text style={styles.errorText}>일정을 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
+          </Pressable>
+        )}
+        {!loading && timeline.length === 0 && !loadError && (
+          <TideCard style={styles.emptyTimeline}>
+            <Text style={styles.emptyTimelineText}>{fromDate === todayKey ? '예정된 일정이 없어요.' : '이날부터 예정된 일정이 없어요.'}</Text>
+          </TideCard>
+        )}
+        {timeline.map((section) => (
+          <View key={section.date}>
+            <Text style={styles.dateLabel}>{sectionTitle(section.date)}</Text>
+            {section.items.map((s) => <TimelineCard key={s.id} schedule={s} onPress={() => openSchedule(s)} />)}
+          </View>
+        ))}
+        {loadingMore && <ActivityIndicator style={{ marginVertical: 16 }} color={T.textMute} />}
+
+        {/* 요약 카드 */}
+        {!loading && (
+          <View style={styles.summaryRow}>
+            <TideCard style={styles.summaryCard}>
+              <Text style={styles.summaryKicker}>오늘 · {now.getMonth() + 1}월 {now.getDate()}일</Text>
+              <Text style={styles.summaryBig}>{summary.todays.length ? `일정 ${summary.todays.length}건` : '일정 없어요'}</Text>
+              <Text style={styles.summarySub} numberOfLines={2}>
+                {next ? `${whenText(next, now)} ${next.title}${summary.todays.length ? '' : ' 준비만 남았어요'}` : '편하게 쉬어 가는 날이에요'}
+              </Text>
+            </TideCard>
+            <TideCard style={styles.summaryCard}>
+              <Text style={[styles.summaryKicker, { color: T.electricText }]}>이번 주 요약</Text>
+              <Text style={styles.summaryBig}>일정 {summary.week.length}건</Text>
+              <Text style={styles.summarySub} numberOfLines={2}>
+                {summary.week.length ? `${summary.kinds.slice(0, 2).map(([k, n]) => `${k} ${n}건`).join(' · ')}\n함께하는 사람 ${summary.people}명` : '이번 주는 아직 비어 있어요'}
+              </Text>
+            </TideCard>
+          </View>
+        )}
+      </ScrollView>
+    </SplitScene>
+  );
+}
+
+function ArrowButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron-forward'; label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={4}
+      style={({ pressed }) => [styles.arrow, pressed && { backgroundColor: T.glassPressed }]}>
+      <Ionicons name={icon} size={18} color="white" />
     </Pressable>
   );
 }
 
-// 요청 한 줄: 종류 아이콘 · 제목 · 내용 · 받은 시각 (admin 일은 주황, 투어는 하늘색)
-function RequestRow({ request, onPress }: { request: HomeRequest; onPress: () => void }) {
-  const admin = request.kind.startsWith('ADMIN_');
-  const tour = request.kind.startsWith('TOUR_');
-  const tint = admin ? T.electricText : tour ? CYAN : Colors.brand.white;
+// 겹친 작은 동그라미 (참가자 이니셜)
+export function PeopleStack({ names, max = 4 }: { names: string[]; max?: number }) {
+  if (!names.length) return null;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.requestCard, pressed && styles.cardPressed]}>
-      <View style={[styles.requestIcon, admin ? styles.requestIconAdmin : tour ? styles.requestIconTour : null]}>
-        <Ionicons name={REQUEST_ICONS[request.kind]} size={18} color={tint} />
-      </View>
-      <View style={styles.cardBody}>
-        <View style={styles.cardTop}>
-          <Text style={styles.requestTitle} numberOfLines={1}>{request.title}</Text>
-          <Text style={styles.requestTime}>{timeAgo(request.at)}</Text>
+    <View style={styles.stack}>
+      {names.slice(0, max).map((n, i) => (
+        <View key={i} style={[styles.stackDot, { marginLeft: i ? -8 : 0, backgroundColor: STACK_COLORS[i % STACK_COLORS.length] }]}>
+          <Text style={styles.stackText}>{n.charAt(0)}</Text>
         </View>
-        <Text style={styles.requestText} numberOfLines={2}>{request.body}</Text>
+      ))}
+    </View>
+  );
+}
+const STACK_COLORS = ['#2C6E8F', '#5E3FF1', '#0E8F86', '#8F4A7A', '#7A6A2C'];
+
+function NextCard({ schedule: s, upcomingCount, onPress }: { schedule: Schedule; upcomingCount: number; onPress: () => void }) {
+  const people = peopleOf(s);
+  const d = parseDate(s.scheduleDate);
+  return (
+    <TideCard onPress={onPress} style={styles.nextCard} accessibilityLabel={`다음 일정 ${s.title}`}>
+      <Text style={styles.nextKicker}>다음 일정 · {d.getMonth() + 1}월 {d.getDate()}일 ({DAY_NAMES[d.getDay()]})</Text>
+      <Text style={styles.nextTitle} numberOfLines={2}>{s.title}</Text>
+      {placeOf(s) ? <Text style={styles.nextPlace} numberOfLines={1}>{placeOf(s)}</Text> : null}
+      {people.length > 0 && (
+        <View style={styles.peopleRow}>
+          <PeopleStack names={people} />
+          <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
+        </View>
+      )}
+      <View style={styles.statsRow}>
+        <Stat value={formatTime(s.startHour, s.startMinute)} label="시작 시간" />
+        <Stat value={`${s.participantCount ?? people.length}명`} label="함께하는 사람" />
+        <Stat value={`${upcomingCount}건`} label="다가오는 일정" />
       </View>
-      <Ionicons name="chevron-forward" size={16} color={T.textMute} />
-    </Pressable>
+    </TideCard>
+  );
+}
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+function TimelineCard({ schedule: s, onPress }: { schedule: Schedule; onPress: () => void }) {
+  const people = peopleOf(s);
+  const pending = s.invitationStatus === 'pending' || s.invitationStatus === 'applied';
+  return (
+    <TideCard onPress={onPress} style={styles.tlCard} accessibilityLabel={`${formatTime(s.startHour, s.startMinute)} ${s.title}`}>
+      <View style={styles.tlTimeCol}>
+        <Text style={styles.tlTime}>{formatTime(s.startHour, s.startMinute)}</Text>
+      </View>
+      <View style={[styles.tlBar, { backgroundColor: getScheduleMarkerColor(s) }]} />
+      <View style={styles.tlBody}>
+        <View style={styles.tlTags}>
+          {s.categoryName ? <TideTag label={s.categoryName} tone={categoryTone(s)} /> : null}
+          {pending ? <TideTag label={s.invitationStatus === 'applied' ? '참가 신청' : '일정등록 요청'} tone="warn" /> : null}
+        </View>
+        <Text style={styles.tlTitle} numberOfLines={2}>{s.title}</Text>
+        {placeOf(s) ? <Text style={styles.tlPlace} numberOfLines={1}>{placeOf(s)}</Text> : null}
+        {people.length > 0 && (
+          <View style={styles.peopleRow}>
+            <PeopleStack names={people} />
+            <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
+          </View>
+        )}
+      </View>
+    </TideCard>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: 'transparent' },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  emptyText: { fontFamily: 'SUIT-Regular', fontSize: 15, color: T.textMute, textAlign: 'center' },
+  content: { paddingHorizontal: 20, paddingTop: 8 },
+  today: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginBottom: 6 },
+  hero: { fontFamily: 'SUIT-Bold', fontSize: 30, lineHeight: 40, color: T.text, letterSpacing: -0.6, marginBottom: 18 },
+  heroAccent: { color: T.main },
+  heroLoading: { height: 120, alignItems: 'flex-start', justifyContent: 'center' },
+  emptyNext: { gap: 14 },
+  emptyNextText: { fontFamily: 'SUIT-Regular', fontSize: 14, lineHeight: 21, color: T.textSub },
 
-  // TIDE: 배경 없이 큰 글
-  greeting: { paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 4, gap: 6 },
-  greetingDate: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
-  greetingTitle: { fontFamily: 'SUIT-Bold', fontSize: 28, lineHeight: 38, letterSpacing: -0.5, color: Colors.brand.white },
-  greetingName: { color: CYAN },
-  greetingText: { fontFamily: 'SUIT-Regular', fontSize: 15, lineHeight: 22, color: T.textSub },
+  nextCard: { padding: 20 },
+  nextKicker: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.main, marginBottom: 8 },
+  nextTitle: { fontFamily: 'SUIT-Bold', fontSize: 22, color: T.text, letterSpacing: -0.3 },
+  nextPlace: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textSub, marginTop: 4 },
+  peopleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
+  peopleText: { flex: 1, fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub },
+  stack: { flexDirection: 'row' },
+  stackDot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0B1016' },
+  stackText: { fontFamily: 'SUIT-Bold', fontSize: 11, color: 'white' },
+  statsRow: { flexDirection: 'row', marginTop: 18, gap: 8 },
+  stat: { flex: 1 },
+  statValue: { fontFamily: 'SUIT-Regular', fontSize: 30, color: T.text, letterSpacing: -0.5 },
+  statLabel: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textSub, marginTop: 2 },
 
-  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE, paddingTop: 30, paddingBottom: 12 },
-  sectionTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: Colors.brand.white },
-  countPill: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, backgroundColor: T.warn, alignItems: 'center', justifyContent: 'center' },
-  countText: { fontFamily: 'SUIT-Bold', fontSize: 11, color: Colors.brand.white },
-  seeAllPill: { height: 32, paddingHorizontal: 14, borderRadius: 16, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
-  seeAll: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.text },
-  rowEmpty: { paddingHorizontal: SIDE, fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textMute },
-  list: { paddingHorizontal: SIDE, gap: 10 },
-  cardList: { paddingHorizontal: SIDE, gap: GRID_GAP },
+  monthRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 32, marginBottom: 14 },
+  monthYear: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: T.textSub },
+  monthBig: { fontFamily: 'SUIT-Bold', fontSize: 28, color: T.text },
+  monthArrows: { flexDirection: 'row', gap: 8 },
+  arrow: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  errorRow: { paddingVertical: 10 },
+  errorText: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.warnText, textAlign: 'center' },
 
-  // 일정 탭 타임라인 카드와 같은 글래스 카드 + 색 막대
-  scheduleCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 20, paddingLeft: 14, paddingRight: 14, paddingVertical: 14,
-  },
-  cardPressed: { backgroundColor: T.cardStrong },
-  levelBar: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
-  cardBody: { flex: 1, minWidth: 0, gap: 4 },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  when: { flexShrink: 1, fontFamily: 'SUIT-SemiBold', fontSize: 13, color: T.textSub },
-  cardTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: Colors.brand.white },
-  cardMeta: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
+  timelineHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 28, marginBottom: 4 },
+  sectionTitle: { fontFamily: 'SUIT-Bold', fontSize: 17, color: T.text },
+  smallPill: { height: 30, paddingHorizontal: 12, borderRadius: 15, justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
+  smallPillText: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.text },
+  dateLabel: { fontFamily: 'SUIT-Bold', fontSize: 13, color: T.textSub, marginTop: 16, marginBottom: 8 },
+  emptyTimeline: { marginTop: 12, alignItems: 'center', paddingVertical: 28 },
+  emptyTimelineText: { fontFamily: 'SUIT-Regular', fontSize: 14, color: T.textMute },
 
-  requestCard: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 14,
-  },
-  requestIcon: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass },
-  requestIconTour: { backgroundColor: T.mainSoft },
-  requestIconAdmin: { backgroundColor: T.electricSoft },
-  requestTitle: { flexShrink: 1, fontFamily: 'SUIT-Bold', fontSize: 14, color: Colors.brand.white },
-  requestTime: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute },
-  requestText: { fontFamily: 'SUIT-Regular', fontSize: 13, lineHeight: 19, color: T.textSub },
+  tlCard: { flexDirection: 'row', padding: 16, marginBottom: 10 },
+  tlTimeCol: { width: 56 },
+  tlTime: { fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text },
+  tlBar: { width: 3, borderRadius: 2, marginRight: 14, opacity: 0.9 },
+  tlBody: { flex: 1 },
+  tlTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 6 },
+  tlTitle: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
+  tlPlace: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.textSub, marginTop: 3 },
+
+  summaryRow: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  summaryCard: { flex: 1, padding: 16 },
+  summaryKicker: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.main },
+  summaryBig: { fontFamily: 'SUIT-Bold', fontSize: 20, color: T.text, marginTop: 6 },
+  summarySub: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 17, color: T.textSub, marginTop: 6 },
 });
