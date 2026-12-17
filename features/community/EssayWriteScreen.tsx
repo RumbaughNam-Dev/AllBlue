@@ -15,6 +15,7 @@ import {
 } from './essay';
 import { spanStyle } from './EssayBody';
 import YoutubeCard from './YoutubeCard';
+import { ESSAY_COVER_RATIO } from './Cards';
 import { CenterMessage, CommunityHeader, LIMITS, TextHeaderButton, styles as ui } from './ui';
 
 const T = Colors.tide;
@@ -87,6 +88,9 @@ export default function EssayWriteScreen() {
   const [selectedMedia, setSelectedMedia] = useState<string | null>(null);
   const selectedAt = useRef(0); // 고른 직후 포커스를 옮기며 오는 커서 이벤트로 바로 풀리지 않게
   const [uploading, setUploading] = useState(false);
+  // 썸네일 (2026-12-17): 제목과 본문 사이 칸. 따로 올리면 목록 카드 표지가 되고, 없으면 본문 첫 사진 · 영상이 표지
+  const [thumbnail, setThumbnail] = useState<string | null>(null);
+  const [thumbUploading, setThumbUploading] = useState(false);
   const [touched, setTouched] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -121,6 +125,7 @@ export default function EssayWriteScreen() {
     api.getCommunityPost(editId).then(({ post }) => {
       setTitle(post.title);
       setBlocks(fromBody(post.body));
+      setThumbnail(post.thumbnailUrl ?? null);
     }).catch((e: any) => { Alert.alert('글을 불러오지 못했어요', e?.message ?? ''); router.back(); })
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -308,6 +313,28 @@ export default function EssayWriteScreen() {
     }
   };
 
+  // 썸네일 고르기: 사진첩에서 한 장. 자르기 화면 없이 원본 그대로 올리고, 카드 칸 비율에 맞춰 가득 채워 보여 줌 (남는 쪽은 잘림)
+  const pickThumbnail = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') { Alert.alert('권한 필요', '사진 라이브러리 접근 권한이 필요합니다.'); return; }
+    await dismissKeyboard();
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.85 });
+    const asset = result.assets?.[0];
+    if (result.canceled || !asset) return;
+    if (asset.fileSize && asset.fileSize > MAX_FILE_SIZE) { Alert.alert('알림', '10MB가 넘는 사진은 넣을 수 없어요.'); return; }
+    setThumbUploading(true);
+    try {
+      const [{ url }] = await uploads.run([{ label: '썸네일', uri: asset.uri, mimeType: asset.mimeType ?? 'image/jpeg' }],
+        (file, onProgress) => api.uploadCommunityImage(file.uri, file.mimeType, onProgress), { showAfterMs: PICKER_SETTLE_MS });
+      setThumbnail(url);
+      setDirty(true);
+    } catch (e: any) {
+      if (!e?._handled) Alert.alert('사진을 올리지 못했어요', e?.message ?? '다시 시도해 주세요.');
+    } finally {
+      setThumbUploading(false);
+    }
+  };
+
   const titleError = touched && (title.trim().length < LIMITS.titleMin || title.trim().length > LIMITS.titleMax)
     ? `제목은 ${LIMITS.titleMin}~${LIMITS.titleMax}자로 입력해 주세요.` : null;
   const bodyError = touched && !essayHasContent(blocks) ? '본문을 입력해 주세요.' : null;
@@ -315,11 +342,11 @@ export default function EssayWriteScreen() {
   const submit = async () => {
     setTouched(true);
     const t = title.trim();
-    if (t.length < LIMITS.titleMin || t.length > LIMITS.titleMax || !essayHasContent(blocks) || submittingRef.current || uploading) return;
+    if (t.length < LIMITS.titleMin || t.length > LIMITS.titleMax || !essayHasContent(blocks) || submittingRef.current || uploading || thumbUploading) return;
     submittingRef.current = true;
     setSubmitting(true);
     try {
-      const input = { board: 'ESSAY' as const, title: t, body: toBody(blocks) };
+      const input = { board: 'ESSAY' as const, title: t, body: toBody(blocks), thumbnailUrl: thumbnail };
       if (editId) await api.updateCommunityPost(editId, input);
       else await api.createCommunityPost(input);
       setSaved(true);
@@ -343,6 +370,23 @@ export default function EssayWriteScreen() {
               placeholder="제목 (2~40자)" placeholderTextColor={T.placeholder} style={[styles.title, titleError && styles.titleError]}
               onFocus={() => setFocusKey(null)} />
             {titleError && <Text style={ui.error}>{titleError}</Text>}
+            <View style={styles.thumbWrap}>
+              <Pressable accessibilityRole="button" accessibilityLabel={thumbnail ? '썸네일 바꾸기' : '썸네일 사진 넣기'} onPress={pickThumbnail} disabled={thumbUploading}
+                style={({ pressed }) => [styles.thumb, !thumbnail && styles.thumbEmpty, pressed && { opacity: 0.8 }]}>
+                {thumbnail ? <Image source={{ uri: thumbnail }} resizeMode="cover" style={styles.thumbImage} /> : thumbUploading ? <ActivityIndicator color="white" /> : (
+                  <>
+                    <Ionicons name="image-outline" size={28} color={T.textMute} />
+                    <Text style={styles.thumbLabel}>썸네일 사진 넣기 (선택)</Text>
+                    <Text style={styles.thumbSub}>넣지 않으면 본문 첫 사진이나 영상이 썸네일이 돼요</Text>
+                  </>
+                )}
+              </Pressable>
+              {thumbnail && (
+                <Pressable accessibilityLabel="썸네일 빼기" hitSlop={6} style={styles.imageRemove} onPress={() => { setThumbnail(null); setDirty(true); }}>
+                  <Ionicons name="close" size={16} color="white" />
+                </Pressable>
+              )}
+            </View>
             <View style={[styles.editor, bodyError && ui.inputError]}>
               {blocks.map(block => block.type === 'yt' ? (
                 <YoutubeCard key={block.key} id={block.id} a11y="영상 고르기 (지우기 키로 빼기)" selected={selectedMedia === block.key}
@@ -450,6 +494,13 @@ const styles = StyleSheet.create({
   editor: { minHeight: 260, gap: 12, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: 'transparent' },
   paragraph: { padding: 0, minHeight: 26, textAlignVertical: 'top' },
   imageWrap: { position: 'relative' },
+  // 목록 카드 사진 칸과 같은 비율 (폭 × 0.62)
+  thumbWrap: { position: 'relative', marginTop: 6 },
+  thumb: { width: '100%', aspectRatio: 1 / ESSAY_COVER_RATIO, borderRadius: 18, overflow: 'hidden', backgroundColor: T.card, alignItems: 'center', justifyContent: 'center', gap: 6 },
+  thumbEmpty: { borderWidth: 1, borderStyle: 'dashed', borderColor: T.divider },
+  thumbImage: { width: '100%', height: '100%' },
+  thumbLabel: { fontFamily: 'SUIT-Bold', fontSize: 14, color: T.text },
+  thumbSub: { fontFamily: 'SUIT-Regular', fontSize: 12, color: T.textMute, paddingHorizontal: 16, textAlign: 'center' },
   image: { width: '100%', borderRadius: 18, backgroundColor: T.card },
   imageRemove: { position: 'absolute', top: 8, right: 8, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' },
   hint: { fontFamily: 'SUIT-Regular', fontSize: 12, lineHeight: 18, color: T.textMute },

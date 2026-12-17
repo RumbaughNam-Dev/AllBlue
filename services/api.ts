@@ -504,6 +504,7 @@ export type CommunityCard = {
 };
 export type CommunityPost = Omit<CommunityCard, 'organization'> & {
   content: string | null; body: EssayBlock[] | null; images: string[]; mentions: CommunityMention[];
+  thumbnailUrl?: string | null; // 에세이: 따로 올린 썸네일 (없으면 null → 본문 첫 사진 · 영상이 표지)
   organization: { id: number; name: string; logo: string | null; address: string | null; phone: string | null } | null;
   liked: boolean; canEdit: boolean; canDelete: boolean; canComment: boolean;
 };
@@ -526,7 +527,7 @@ export type CommunityReportItem = {
   preview: string | null; author: { userId: string; nickname: string | null }; count: number;
   reasons: { code: string; count: number }[]; memo: string | null; moreMemos: number; latestAt: string;
 };
-export type EssayInput = { board: 'ESSAY'; title: string; body: EssayBlock[] };
+export type EssayInput = { board: 'ESSAY'; title: string; body: EssayBlock[]; thumbnailUrl: string | null };
 export type FreeInput = { board: 'FREE'; title: string; content: string; imageUrl: string | null; tags: string[]; mentions: string[] };
 
 

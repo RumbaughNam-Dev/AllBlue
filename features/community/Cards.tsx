@@ -30,12 +30,16 @@ function EssayWater({ width, height }: { width: number; height: number }) {
   );
 }
 
-// 에세이 카드: 대표 사진(본문 첫 사진, 없으면 기본 그림) · 제목 · 강사 · 좋아요 수
+// 에세이 카드 사진 칸: 폭 × 0.62 (가로로 긴 칸). 썸네일 입력 칸도 같은 비율
+export const ESSAY_COVER_RATIO = 0.62;
+
+// 에세이 카드: 대표 사진(따로 올린 썸네일 → 본문 첫 사진 → 첫 영상, 없으면 기본 그림) · 제목 · 강사 · 좋아요 수
+//   사진 비율이 칸과 달라도 늘이거나 줄이지 않고 칸을 가득 채움 (남는 쪽은 잘림: 세로 사진이면 위아래가 잘림)
 export function EssayCard({ post, onPress, width }: { post: CommunityCard; onPress: (post: CommunityCard) => void; width: number }) {
   return (
     <Pressable accessibilityRole="button" onPress={() => onPress(post)} style={({ pressed }) => [ui.card, styles.essay, { width }, pressed && styles.pressed]}>
-      {post.imageUrl ? <Image source={{ uri: post.imageUrl }} style={[styles.essayImage, { height: width * 0.62 }]} /> : (
-        <EssayWater width={width} height={width * 0.62} />
+      {post.imageUrl ? <Image source={{ uri: post.imageUrl }} resizeMode="cover" style={[styles.essayImage, { height: width * ESSAY_COVER_RATIO }]} /> : (
+        <EssayWater width={width} height={width * ESSAY_COVER_RATIO} />
       )}
       <View style={styles.essayText}>
         <Text style={styles.essayTitle} numberOfLines={2}>{post.title}</Text>
