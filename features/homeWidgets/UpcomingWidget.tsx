@@ -1,19 +1,20 @@
-import { HStack, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Link, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  containerBackground, font, foregroundStyle, frame, kerning, lineLimit, opacity, widgetURL,
+  aspectRatio, containerBackground, font, foregroundStyle, frame, kerning, lineLimit, opacity, resizable, widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 import type { HomeWidgetData } from './types';
 
 // iOS 홈 화면 위젯 ① 다가오는 일정 (systemMedium 4×2, 미리알림처럼 목록, 최대 4개)
-// + 잠금화면 위젯 (accessoryRectangular 2×1, 2개: 제목 · 날짜 시각 장소 두 줄씩).
+// + 잠금화면 위젯 (accessoryRectangular 2×1, 2개: 제목 · 날짜 시각 두 줄씩, 장소는 뺌 2026-12-17).
+// TIDE 리스킨 (2026-12-17): 검정 바탕 + 위쪽 물빛, 시안 로고, 메인 청록.
 // 'widget' 함수 안은 위젯 확장에서 따로 돌아서 바깥 상수 · 함수를 못 씀 — 색 · 계산은 모두 함수 안에.
 // 지난 일정은 타임라인(sync.ts가 일정 시작 30분 뒤마다 다시 그리게 넣음)에서 빠짐.
 const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) => {
   'widget';
   const white = '#FFFFFF';
-  const dim = '#A8BFD6';
-  const cyan = '#00E5FF';
+  const dim = '#FFFFFF9E'; // 흰색 62%
+  const cyan = '#00D6C9'; // TIDE 메인
   const now = (environment.date ?? new Date()).getTime();
   const items = (props.upcoming ?? []).filter(u => u.start + 30 * 60000 > now).slice(0, 4);
   const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
@@ -37,11 +38,15 @@ const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
 
   const header = (
     <HStack spacing={6}>
-      <Text modifiers={[font({ size: 13, weight: 'light' }), kerning(2.6), foregroundStyle(white)]}>
-        <Text>all</Text>
-        <Text modifiers={[foregroundStyle(cyan)]}>b</Text>
-        <Text>lue</Text>
-      </Text>
+      {props.logo ? (
+        <Image uiImage={props.logo} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ width: 26, height: 26 })]} />
+      ) : (
+        <Text modifiers={[font({ size: 13, weight: 'light' }), kerning(2.6), foregroundStyle(white)]}>
+          <Text>all</Text>
+          <Text modifiers={[foregroundStyle(cyan)]}>b</Text>
+          <Text>lue</Text>
+        </Text>
+      )}
       <Spacer />
       <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(dim)]}>다가오는 일정</Text>
     </HStack>
@@ -61,7 +66,7 @@ const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
           <VStack key={item.id} alignment="leading" spacing={0}>
             <Text modifiers={[font({ size: 14, weight: 'bold' }), lineLimit(1)]}>{item.title}</Text>
             <Text modifiers={[font({ size: 12, weight: 'medium' }), lineLimit(1), opacity(0.75)]}>
-              {[`${dateLabel(item.start)} ${timeLabel(item.start)}`, item.place].filter(Boolean).join(' · ')}
+              {`${dateLabel(item.start)} ${timeLabel(item.start)}`}
             </Text>
           </VStack>
         ))}
@@ -99,7 +104,9 @@ const UpcomingWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
 
   return (
     <VStack alignment="leading" spacing={8}
-      modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }), containerBackground('#0B2E55', 'widget')]}>
+      modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
+        // 앱과 같은 바탕: 검정 #05080C + 위쪽 오른편에서 내려오는 청록 물빛
+        containerBackground({ type: 'radialGradient', colors: ['#072F36', '#051016', '#05080C'], center: { x: 0.7, y: 0 }, startRadius: 0, endRadius: 260 }, 'widget')]}>
       {header}
       {body}
       <Spacer />

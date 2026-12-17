@@ -20,4 +20,5 @@ export type HomeWidgetData = {
   days: WidgetDayEvent[][]; // start부터 하루씩, 8주(56일)
   upcoming: WidgetUpcoming[]; // 시작 시각 순, 최대 12개
   updatedAt: number;
+  logo?: string; // iOS: 앱 그룹 폴더에 복사한 시안 로고 PNG (file://). 없으면 글자 로고
 };

@@ -1,6 +1,6 @@
-import { HStack, Link, Rectangle, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Link, Rectangle, RoundedRectangle, Spacer, Text, VStack } from '@expo/ui/swift-ui';
 import {
-  background, clipped, containerBackground, cornerRadius, fixedSize, font, foregroundStyle, frame, kerning, lineLimit, opacity, padding, widgetURL,
+  aspectRatio, background, clipped, containerBackground, cornerRadius, fixedSize, font, foregroundStyle, frame, kerning, lineLimit, opacity, padding, resizable, widgetURL,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 import type { HomeWidgetData } from './types';
@@ -8,14 +8,16 @@ import type { HomeWidgetData } from './types';
 // iOS 홈 화면 위젯 ② 5주 캘린더 (systemLarge 4×4, 아이폰에서 가장 큰 크기).
 // 지난주(일요일 시작)부터 다다다음주까지 5줄. 날짜 칸을 누르면 그날 일정(schedule-daily)이 열림.
 // 'widget' 함수 안은 위젯 확장에서 따로 돌아서 바깥 상수 · 함수를 못 씀 — 색 · 계산은 모두 함수 안에.
+// TIDE 리스킨 (2026-12-17): 검정 바탕 + 위쪽 물빛, 시안 로고, 메인 청록. 날짜는 굵지 않게 · 조금 작게 (사용자)
 const CalendarWidget = (props: HomeWidgetData, environment: WidgetEnvironment) => {
   'widget';
   const white = '#FFFFFF';
-  const dim = '#A8BFD6';
-  const cyan = '#00E5FF';
-  const sun = '#FF6B6B';
-  const sat = '#4DA8FF';
-  const request = '#FFD166';
+  const dim = '#FFFFFF9E'; // 흰색 62%
+  const cyan = '#00D6C9'; // TIDE 메인
+  const onCyan = '#03211F';
+  const sun = '#FF6B8A';
+  const sat = '#7FB2FF';
+  const request = '#FF7A9A'; // 요청 · 신청 (TIDE 주의 글자)
   const weekdays = ['일', '월', '화', '수', '목', '금', '토'];
   const DAY = 86400000;
 
@@ -48,9 +50,9 @@ const CalendarWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
         <VStack alignment="leading" spacing={1}
           modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }), padding({ horizontal: 1.5, top: 2 }), opacity(isPast ? 0.45 : 1)]}>
           {isToday ? (
-            <Text modifiers={[font({ size: 11, weight: 'heavy' }), foregroundStyle('#0B2E55'), padding({ horizontal: 4 }), background(cyan), cornerRadius(7)]}>{label}</Text>
+            <Text modifiers={[font({ size: 9.5, weight: 'medium' }), foregroundStyle(onCyan), padding({ horizontal: 4, vertical: 0.5 }), background(cyan), cornerRadius(7)]}>{label}</Text>
           ) : (
-            <Text modifiers={[font({ size: 11, weight: 'semibold' }), foregroundStyle(dayColor), padding({ horizontal: 1 })]}>{label}</Text>
+            <Text modifiers={[font({ size: 9.5, weight: 'regular' }), foregroundStyle(dayColor), padding({ horizontal: 1 })]}>{label}</Text>
           )}
           {shown.map((ev, i) => (
             // 칸이 좁아서 '…' 대신 칸 끝에서 잘라 글자를 하나라도 더 보이게
@@ -66,8 +68,8 @@ const CalendarWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
   };
 
   const rows = [0, 1, 2, 3, 4].map(w => (
-    <VStack key={w} spacing={0} modifiers={[frame({ maxWidth: 10000, maxHeight: 10000 }), background(w === 1 ? '#FFFFFF10' : '#00000000'), cornerRadius(6)]}>
-      <Rectangle modifiers={[foregroundStyle('#FFFFFF1F'), frame({ height: 0.5 })]} />
+    <VStack key={w} spacing={0} modifiers={[frame({ maxWidth: 10000, maxHeight: 10000 }), background(w === 1 ? '#FFFFFF0D' : '#00000000'), cornerRadius(6)]}>
+      <Rectangle modifiers={[foregroundStyle('#FFFFFF14'), frame({ height: 0.5 })]} />
       <HStack spacing={0} alignment="top" modifiers={[frame({ maxWidth: 10000, maxHeight: 10000 })]}>
         {[0, 1, 2, 3, 4, 5, 6].map(c => cell(firstIdx + w * 7 + c, c))}
       </HStack>
@@ -76,13 +78,20 @@ const CalendarWidget = (props: HomeWidgetData, environment: WidgetEnvironment) =
 
   return (
     <VStack alignment="leading" spacing={4}
-      modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }), containerBackground('#0B2E55', 'widget'), widgetURL('allblue://calendar')]}>
+      modifiers={[frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' }),
+        // 앱과 같은 바탕: 검정 #05080C + 위쪽 오른편에서 내려오는 청록 물빛
+        containerBackground({ type: 'radialGradient', colors: ['#072F36', '#051016', '#05080C'], center: { x: 0.7, y: 0 }, startRadius: 0, endRadius: 320 }, 'widget'),
+        widgetURL('allblue://calendar')]}>
       <HStack spacing={6}>
-        <Text modifiers={[font({ size: 13, weight: 'light' }), kerning(2.6), foregroundStyle(white)]}>
-          <Text>all</Text>
-          <Text modifiers={[foregroundStyle(cyan)]}>b</Text>
-          <Text>lue</Text>
-        </Text>
+        {props.logo ? (
+          <Image uiImage={props.logo} modifiers={[resizable(), aspectRatio({ contentMode: 'fit' }), frame({ width: 30, height: 30 })]} />
+        ) : (
+          <Text modifiers={[font({ size: 13, weight: 'light' }), kerning(2.6), foregroundStyle(white)]}>
+            <Text>all</Text>
+            <Text modifiers={[foregroundStyle(cyan)]}>b</Text>
+            <Text>lue</Text>
+          </Text>
+        )}
         <Spacer />
         <Text modifiers={[font({ size: 13, weight: 'bold' }), foregroundStyle(white)]}>{`${now.getFullYear()}년 ${now.getMonth() + 1}월`}</Text>
       </HStack>

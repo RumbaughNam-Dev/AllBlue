@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { requireOptionalNativeModule } from 'expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Asset } from 'expo-asset';
 import { api, addScheduleChangedHandler, type Schedule } from '@/services/api';
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
 import { scheduleStart } from '@/features/liveActivity/sync';
@@ -34,6 +35,34 @@ function getFactories(): Factories | null {
     factories = null;
   }
   return factories;
+}
+
+// 위젯은 앱 밖(확장)에서 그려서 앱 안 그림을 못 읽음 → 시안 로고를 앱 그룹 폴더에 한 번 복사해 두고 그 경로를 넘김
+const APP_GROUP = 'group.com.rumbaugh.allblue';
+const LOGO_FILE = 'widget-logo-tide.png'; // 로고가 바뀌면 파일 이름도 바꿀 것
+let logoUri: string | null | undefined;
+async function widgetLogo(): Promise<string> {
+  if (Platform.OS !== 'ios') return '';
+  if (logoUri !== undefined) return logoUri ?? '';
+  try {
+    const { File, Paths } = require('expo-file-system') as typeof import('expo-file-system');
+    const group = Paths.appleSharedContainers?.[APP_GROUP];
+    if (!group) {
+      logoUri = null;
+      return '';
+    }
+    const dest = new File(group, LOGO_FILE);
+    if (!dest.exists) {
+      const asset = Asset.fromModule(require('@/assets/images/logo-tide.png'));
+      await asset.downloadAsync();
+      if (!asset.localUri) throw new Error('logo asset');
+      new File(asset.localUri).copy(dest);
+    }
+    logoUri = dest.uri;
+  } catch {
+    logoUri = null;
+  }
+  return logoUri ?? '';
 }
 
 const available = () => (Platform.OS === 'ios' ? !!getFactories() : !!AllblueWidgets);
@@ -92,14 +121,15 @@ function timelineDates(data: HomeWidgetData) {
   return [...dates].sort((a, b) => a - b).slice(0, 40).map(t => new Date(t));
 }
 
-function publish(data: HomeWidgetData) {
+async function publish(data: HomeWidgetData) {
   if (Platform.OS === 'android') {
     AllblueWidgets?.setData(JSON.stringify(data));
     return;
   }
   const f = getFactories();
   if (!f) return;
-  const entries = timelineDates(data).map(date => ({ date, props: data }));
+  const props = { ...data, logo: await widgetLogo() };
+  const entries = timelineDates(props).map(date => ({ date, props }));
   f.upcoming.updateTimeline(entries);
   f.calendar.updateTimeline(entries);
 }
@@ -110,7 +140,7 @@ async function run(upcoming?: Schedule[]) {
   const start = rangeStart(new Date());
   if (!token) {
     lastSignature = '';
-    publish(emptyData(false, start));
+    await publish(emptyData(false, start));
     return;
   }
   // 범위(8주)가 걸친 달을 모두 받음 (보통 2~3달)
@@ -130,7 +160,7 @@ async function run(upcoming?: Schedule[]) {
   // 같은 내용이면 다시 넣지 않음 (iOS 위젯 새로고침 횟수 아끼기). 날짜가 바뀌었으면 start가 달라서 다시 넣음
   const signature = JSON.stringify([data.start, data.days, data.upcoming]);
   if (signature === lastSignature) return;
-  publish(data);
+  await publish(data);
   lastSignature = signature;
 }
 
@@ -158,7 +188,7 @@ export function clearHomeWidgets() {
   if (!available()) return;
   if (timer) { clearTimeout(timer); timer = null; }
   lastSignature = '';
-  publish(emptyData(false, rangeStart(new Date())));
+  void publish(emptyData(false, rangeStart(new Date())));
 }
 
 addScheduleChangedHandler(() => refreshHomeWidgets(800));
