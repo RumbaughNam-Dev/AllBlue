@@ -113,7 +113,7 @@ export function TourPhotoCard({
           <View style={styles.leadRow}>
             <View style={styles.leadLeft}>
               {tour.leader && l.lead === auto.lead ? (
-                <View style={styles.leadDot}><Text style={styles.leadDotText}>{tour.leader.nickname.charAt(0) || '?'}</Text></View>
+                <LeadDot nickname={tour.leader.nickname} image={tour.leader.profileImage} />
               ) : null}
               <Text style={[styles.lead, { color: l.leadColor ?? CYAN }]} numberOfLines={1}>{l.lead}</Text>
             </View>
@@ -190,6 +190,18 @@ export function TourEmpty({ message }: { message: string }) {
   );
 }
 
+// 인솔자 점: 프로필 사진, 없거나 못 불러오면 닉네임 첫 글자 (사진은 2026-12-18 서버부터)
+function LeadDot({ nickname, image }: { nickname: string; image?: string | null }) {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const uri = image && failedImage !== image ? image : null;
+  return (
+    <View style={styles.leadDot}>
+      {uri ? <Image source={{ uri }} style={styles.leadDotImage} onError={() => setFailedImage(uri)} />
+        : <Text style={styles.leadDotText}>{nickname.charAt(0) || '?'}</Text>}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { borderRadius: 20, overflow: 'hidden', backgroundColor: T.card, borderWidth: 1, borderColor: T.cardBorder },
   pressed: { opacity: 0.75 },
@@ -210,6 +222,7 @@ const styles = StyleSheet.create({
   leadLeft: { flexDirection: 'row', alignItems: 'center', gap: 5, flexShrink: 1 },
   leadDot: { width: 16, height: 16, borderRadius: 8, backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder, alignItems: 'center', justifyContent: 'center' },
   leadDotText: { fontFamily: 'SUIT-Bold', fontSize: 9, color: T.text },
+  leadDotImage: { width: 14, height: 14, borderRadius: 7 },
   lead: { flexShrink: 1, fontFamily: 'SUIT-Bold', fontSize: 12 },
   count: { fontFamily: 'SUIT-Bold', fontSize: 12, color: T.textSub },
   footer: { marginTop: 8, gap: 6 },

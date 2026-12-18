@@ -150,6 +150,7 @@ export type ScheduleParticipantSummary = {
   nickname: string;
   name?: string;
   level?: string | number | null; badgeLevel?: string | number | null;
+  profileImage?: string | null; // 2026-12-18 서버부터
 };
 
 // applied(트레이닝 참가 신청 대기) · denied(트레이닝 신청 거절)
@@ -545,7 +546,7 @@ export type TourCard = {
   // place: 투어 장소 (도시 이름, 2026-11-08 전에 등록한 투어는 null)
   continentCode: string; countryCode: string; countryName: string; place: string | null; startDate: string; endDate: string; tourStyle: TourStyle;
   capacity: number; count: number; fee: number | null; coverUrl: string | null;
-  registrant: { userId: string; nickname: string }; leader: { userId: string; nickname: string } | null; proposalCount: number;
+  registrant: { userId: string; nickname: string }; leader: { userId: string; nickname: string; profileImage?: string | null } | null; proposalCount: number;
 };
 export type TourBanner = { id: number; imageUrl: string; tourId: number };
 // closed: 모집 마감 줄 (2026-11-08 추가, 그 전 서버는 안 보냄)

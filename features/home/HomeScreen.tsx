@@ -1,7 +1,7 @@
 import { getScheduleMarkerColor } from '@/utils/scheduleMarker';
 import { useTabBarClearance } from '@/hooks/useTabBarClearance';
 import React, { useState, useCallback, useRef, useMemo, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable, ActivityIndicator, Image, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { refreshDiveActivity } from '@/features/liveActivity/sync';
 import { refreshHomeWidgets } from '@/features/homeWidgets/sync';
@@ -56,9 +56,11 @@ function whenText(s: Schedule, now: Date) {
 function placeOf(s: Schedule) {
   return s.customLocation || s.poolName || '';
 }
-function peopleOf(s: Schedule): string[] {
-  if (s.participants?.length) return s.participants.map((p) => p.nickname);
-  return s.participantNames ?? [];
+// 참가자 이름 + 프로필 사진 (사진은 2026-12-18 서버부터 옴, 그 전 서버는 이름만)
+type Person = { name: string; image?: string | null };
+function peopleOf(s: Schedule): Person[] {
+  if (s.participants?.length) return s.participants.map((p) => ({ name: p.nickname, image: p.profileImage }));
+  return (s.participantNames ?? []).map((name) => ({ name }));
 }
 const categoryTone = (s: Schedule) => (s.categoryCode === 'CERTIFICATION' ? 'electric' : 'neutral') as 'electric' | 'neutral';
 
@@ -188,7 +190,7 @@ export default function HomeScreen() {
     const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
     const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 7);
     const week = all.filter((s) => { const t = parseDate(s.scheduleDate).getTime(); return t >= weekStart.getTime() && t < weekEnd.getTime(); });
-    const people = new Set(week.flatMap(peopleOf));
+    const people = new Set(week.flatMap((s) => peopleOf(s).map((p) => p.name)));
     const kinds = new Map<string, number>();
     for (const s of week) kinds.set(s.categoryName, (kinds.get(s.categoryName) ?? 0) + 1);
     return { todays, week, people: people.size, kinds: [...kinds.entries()] };
@@ -381,16 +383,25 @@ function ArrowButton({ icon, label, onPress }: { icon: 'chevron-back' | 'chevron
   );
 }
 
-// 겹친 작은 동그라미 (참가자 이니셜)
-export function PeopleStack({ names, max = 4 }: { names: string[]; max?: number }) {
-  if (!names.length) return null;
+// 겹친 작은 동그라미: 프로필 사진, 없거나 못 불러오면 이름 첫 글자
+export function PeopleStack({ people, max = 4 }: { people: Person[]; max?: number }) {
+  if (!people.length) return null;
   return (
     <View style={styles.stack}>
-      {names.slice(0, max).map((n, i) => (
-        <View key={i} style={[styles.stackDot, { marginLeft: i ? -8 : 0, backgroundColor: STACK_COLORS[i % STACK_COLORS.length] }]}>
-          <Text style={styles.stackText}>{n.charAt(0)}</Text>
-        </View>
-      ))}
+      {people.slice(0, max).map((p, i) => <StackDot key={i} person={p} index={i} />)}
+    </View>
+  );
+}
+function StackDot({ person, index }: { person: Person; index: number }) {
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const image = person.image && failedImage !== person.image ? person.image : null;
+  return (
+    <View style={[styles.stackDot, { marginLeft: index ? -8 : 0, backgroundColor: STACK_COLORS[index % STACK_COLORS.length] }]}>
+      {image ? (
+        <Image source={{ uri: image }} style={styles.stackImage} onError={() => setFailedImage(image)} />
+      ) : (
+        <Text style={styles.stackText}>{person.name.charAt(0)}</Text>
+      )}
     </View>
   );
 }
@@ -406,7 +417,7 @@ function NextCard({ schedule: s, upcomingCount, onPress }: { schedule: Schedule;
       {placeOf(s) ? <Text style={styles.nextPlace} numberOfLines={1}>{placeOf(s)}</Text> : null}
       {people.length > 0 && (
         <View style={styles.peopleRow}>
-          <PeopleStack names={people} />
+          <PeopleStack people={people} />
           <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
         </View>
       )}
@@ -446,7 +457,7 @@ function TimelineCard({ schedule: s, onPress }: { schedule: Schedule; onPress: (
         {placeOf(s) ? <Text style={styles.tlPlace} numberOfLines={1}>{placeOf(s)}</Text> : null}
         {people.length > 0 && (
           <View style={styles.peopleRow}>
-            <PeopleStack names={people} />
+            <PeopleStack people={people} />
             <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
           </View>
         )}
@@ -474,6 +485,7 @@ const styles = StyleSheet.create({
   stack: { flexDirection: 'row' },
   stackDot: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#0B1016' },
   stackText: { fontFamily: 'SUIT-Bold', fontSize: 11, color: 'white' },
+  stackImage: { width: 22, height: 22, borderRadius: 11 },
   statsRow: { flexDirection: 'row', marginTop: 18, gap: 8 },
   stat: { flex: 1 },
   statValue: { fontFamily: 'SUIT-Regular', fontSize: 30, color: T.text, letterSpacing: -0.5 },
