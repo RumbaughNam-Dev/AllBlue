@@ -189,11 +189,12 @@ export function useFriends() {
     if (!isInstructor && activeTab === 'student') switchTab('close');
   }, [isInstructor, activeTab]);
 
-  // 홈 그룹 카드에서 열면 (/c?group=ID) 그 그룹 탭으로
+  // 홈 그룹 카드에서 열면 (/c?group=ID) 그룹 목록에서 그 그룹을 펼침
   const { group: groupParam } = useLocalSearchParams<{ group?: string }>();
+  const [focusGroupId, setFocusGroupId] = useState<{ id: number } | null>(null);
   useEffect(() => {
     if (!groupParam) return;
-    if (/^[1-9]\d*$/.test(groupParam) && activeTabRef.current !== `group_${groupParam}`) switchTab(`group_${groupParam}`);
+    if (/^[1-9]\d*$/.test(groupParam)) setFocusGroupId({ id: Number(groupParam) }); // 매번 새 값: 같은 그룹을 다시 열어도 펼침
     expoRouter.setParams({ group: undefined }); // 같은 그룹 카드를 다시 눌러도 다시 열리게
   }, [groupParam]);
 
@@ -449,6 +450,6 @@ export function useFriends() {
     switchTab, fetchGroups, fetchFriends, handleCreateGroup,
     handleGroupSelect, onSearchChange, handleSearchAdd, maskPhone,
     handleLongPress, closeMenu, saveMemo, getMenuItems,
-    sortedFriends, reorderPinnedFriends, orderSaving,
+    sortedFriends, reorderPinnedFriends, orderSaving, focusGroupId,
   };
 }

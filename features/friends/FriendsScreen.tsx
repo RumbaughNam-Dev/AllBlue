@@ -1,14 +1,16 @@
 import PinnedFriendsList from './PinnedFriendsList';
+import FriendGroups from './FriendGroups';
+import MyRecordCard from './MyRecordCard';
 import PopupBackdrop from '@/components/PopupBackdrop';
 import ProfileLink from '@/components/ProfileLink';
 import React, { useRef, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, Pressable, Alert, Modal, TextInput, ActivityIndicator, ScrollView, Animated } from 'react-native';
+import { View, Text, StyleSheet, FlatList, Pressable, Modal, TextInput, ActivityIndicator, ScrollView, Animated } from 'react-native';
 
 import Colors from '@/constants/Colors';
 
 import ProfileAvatar from '@/components/ProfileAvatar';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
-import { api, CloseFriend } from '@/services/api';
+import type { CloseFriend } from '@/services/api';
 import { useFriends, FIXED_TABS } from './useFriends';
 import { styles } from './styles';
 import type { ViewInstance } from 'react-native';
@@ -33,7 +35,7 @@ export default function FriendsScreen() {
     switchTab, fetchGroups, fetchFriends, handleCreateGroup,
     handleGroupSelect, onSearchChange, handleSearchAdd, maskPhone,
     handleLongPress, closeMenu, saveMemo, getMenuItems,
-    sortedFriends, reorderPinnedFriends, orderSaving,
+    sortedFriends, reorderPinnedFriends, orderSaving, focusGroupId,
   } = useFriends();
   const listRef = useRef<FlatList<CloseFriend>>(null);
   const listViewport = useRef<ViewInstance>(null);
@@ -76,78 +78,7 @@ export default function FriendsScreen() {
     <View style={styles.container}>
       {/* TIDE: 배경 없이 큰 제목 */}
       <Text style={styles.hero} accessibilityRole="header">함께 다이빙하는{'\n'}사람들</Text>
-      {/* 탭 세그먼트 (가로 스크롤) */}
-      <View style={styles.tabRow}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.segmentScroll}
-        >
-          {allTabs.map((tab) => {
-            const isActive = activeTab === tab.key;
-            const isCustomGroup = !FIXED_TABS.includes(tab.key);
-            return (
-              <Pressable
-                key={tab.key}
-                onPress={() => switchTab(tab.key)}
-              >
-                <View style={[styles.segmentItem, isActive && styles.segmentItemActive]}>
-                <View style={styles.segmentInner}>
-                  <Text style={[styles.segmentText, isActive && styles.segmentTextActive]}>
-                    {tab.label}
-                  </Text>
-                  {isActive && isCustomGroup && (
-                    <Pressable
-                      onPress={() => {
-                        const gId = Number(tab.key.replace('group_', ''));
-                        Alert.alert(tab.label, '', [
-                          { text: '그룹이름 수정', onPress: () => {
-                            setGroupName(tab.label);
-                            setEditingGroupId(gId);
-                            setGroupModalVisible(true);
-                          }},
-                          { text: '그룹 삭제', style: 'destructive', onPress: () => {
-                            Alert.alert('확인', `"${tab.label}" 그룹을 삭제할까요?`, [
-                              { text: '취소' },
-                              { text: '삭제', style: 'destructive', onPress: async () => {
-                                try {
-                                  await api.deleteFriendGroup(gId);
-                                  switchTab('close');
-                                  fetchGroups();
-                                } catch {}
-                              }},
-                            ]);
-                          }},
-                          { text: '취소', style: 'cancel' },
-                        ]);
-                      }}
-                      hitSlop={4}
-                    >
-                      <Ionicons name="settings-outline" size={14} color={Colors.tide.onMain} style={{ marginLeft: 6 }} />
-                    </Pressable>
-                  )}
-                </View>
-                </View>
-              </Pressable>
-            );
-          })}
-          <Pressable
-            style={({ pressed }) => pressed && { opacity: 0.6 }}
-            onPress={() => setGroupModalVisible(true)}
-          >
-            <View style={styles.segmentAddButton} accessibilityLabel="그룹 추가">
-              <Text style={styles.segmentAddText}>+</Text>
-            </View>
-          </Pressable>
-        </ScrollView>
-      </View>
-
-      {loadError && (
-        <Pressable onPress={fetchFriends} style={{ padding: 16 }}>
-          <Text style={styles.emptyText}>친구 목록을 불러오지 못했습니다. 눌러서 다시 시도해주세요.</Text>
-        </Pressable>
-      )}
-      {/* 친구 목록 */}
+      {/* 친구 목록 (위 카드 · 그룹 · 탭은 목록 머리에 넣어 함께 스크롤) */}
       <View ref={listViewport} style={{ flex: 1 }} onLayout={() => {
         listViewport.current?.measureInWindow((_x, top, _width, height) => {
           viewport.current = { ...viewport.current, top, height };
@@ -159,15 +90,43 @@ export default function FriendsScreen() {
         scrollEventThrottle={16}
         onScroll={event => { scrollOffset.current = event.nativeEvent.contentOffset.y; }}
         onContentSizeChange={(_width, contentHeight) => { viewport.current.contentHeight = contentHeight; }}
-        ListHeaderComponent={activeTab === 'close' ? <PinnedFriendsList
-          friends={pinnedFriends}
-          disabled={orderSaving || loading}
-          renderFriend={(item, handle) => renderFriendCard({ item, handle })}
-          onReorder={reorderPinnedFriends}
-          onDraggingChange={setDragging}
-          getScrollOffset={() => scrollOffset.current}
-          autoScroll={autoScroll}
-        /> : undefined}
+        ListHeaderComponent={<>
+          {/* 시안 친구 화면: 내 개인 기록 → 그룹 → 친한친구 · 함께한친구 · 교육생 */}
+          <MyRecordCard me={user} />
+          <FriendGroups
+            groups={groups}
+            me={{ userId: user?.id, nickname: user?.nickname, profileImage: user?.profileImage, level: user?.badgeLevel ?? user?.level }}
+            focusGroupId={focusGroupId}
+            onAdd={() => { setGroupName(''); setEditingGroupId(null); setGroupModalVisible(true); }}
+            onRename={(g) => { setGroupName(g.name); setEditingGroupId(g.id); setGroupModalVisible(true); }}
+            onChanged={fetchGroups}
+          />
+          <View style={styles.segmentBar}>
+            {allTabs.filter((tab) => FIXED_TABS.includes(tab.key)).map((tab) => {
+              const isActive = activeTab === tab.key;
+              return (
+                <Pressable key={tab.key} accessibilityRole="tab" accessibilityState={{ selected: isActive }} onPress={() => switchTab(tab.key)}
+                  style={[styles.segmentBarItem, isActive && styles.segmentBarItemActive]}>
+                  <Text style={[styles.segmentBarText, isActive && styles.segmentTextActive]} numberOfLines={1}>{tab.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+          {loadError && (
+            <Pressable onPress={fetchFriends} style={{ padding: 16 }}>
+              <Text style={styles.emptyText}>친구 목록을 불러오지 못했습니다. 눌러서 다시 시도해주세요.</Text>
+            </Pressable>
+          )}
+          {activeTab === 'close' && <PinnedFriendsList
+            friends={pinnedFriends}
+            disabled={orderSaving || loading}
+            renderFriend={(item, handle) => renderFriendCard({ item, handle })}
+            onReorder={reorderPinnedFriends}
+            onDraggingChange={setDragging}
+            getScrollOffset={() => scrollOffset.current}
+            autoScroll={autoScroll}
+          />}
+        </>}
         data={listFriends}
         keyExtractor={(item) => item.userId}
         renderItem={renderFriendCard}

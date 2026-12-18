@@ -27,6 +27,32 @@ export const styles = StyleSheet.create({
     paddingRight: 8,
     gap: 8,
   },
+  // 시안: 친한친구 · 함께한친구 · 교육생 꽉 찬 캡슐 세그먼트
+  segmentBar: {
+    flexDirection: 'row',
+    marginTop: 18,
+    marginBottom: 14,
+    padding: 5,
+    borderRadius: 24,
+    backgroundColor: T.glass,
+    borderWidth: 1,
+    borderColor: T.glassBorder,
+  },
+  segmentBarItem: {
+    flex: 1,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentBarItemActive: {
+    backgroundColor: T.main,
+  },
+  segmentBarText: {
+    fontFamily: 'SUIT-Bold',
+    fontSize: 14,
+    color: T.textSub,
+  },
   segmentScroll: {
     flexDirection: 'row',
     alignItems: 'center',

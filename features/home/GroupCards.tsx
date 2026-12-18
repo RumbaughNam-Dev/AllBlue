@@ -3,7 +3,9 @@ import { View, Text, StyleSheet, Pressable, Image } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import Colors from '@/constants/Colors';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api, type CloseFriend } from '@/services/api';
+import { useAuth } from '@/contexts/AuthContext';
 import { useAppRouter } from '@/features/split/SplitPane';
 import { TideCard } from '@/components/tide';
 
@@ -19,13 +21,18 @@ type GroupCard = { id: number; name: string; memberCount: number; members: Close
 //   오른쪽 위 캡슐을 누르면 친구 탭의 그 그룹으로. 그룹이 없거나 멤버가 없는 그룹은 카드 없음.
 export default function GroupCards() {
   const [groups, setGroups] = useState<GroupCard[]>([]);
+  const { user } = useAuth();
+  const orderKey = user?.id ? `friend-group-order:${user.id}` : undefined; // 친구 탭 '순서 편집'과 같은 순서
 
   useFocusEffect(useCallback(() => {
     let active = true;
     (async () => {
       try {
-        const res = await api.getFriendGroups();
-        const list = (res.groups ?? []).filter((g) => g.memberCount > 0).slice(0, MAX_GROUPS);
+        const [res, saved] = await Promise.all([api.getFriendGroups(), orderKey ? AsyncStorage.getItem(orderKey).catch(() => null) : null]);
+        let order: number[] = [];
+        try { const ids = JSON.parse(saved ?? '[]'); if (Array.isArray(ids)) order = ids; } catch {}
+        const rank = (id: number) => { const i = order.indexOf(id); return i < 0 ? Number.MAX_SAFE_INTEGER : i; };
+        const list = [...(res.groups ?? [])].sort((a, b) => rank(a.id) - rank(b.id)).filter((g) => g.memberCount > 0).slice(0, MAX_GROUPS);
         const cards = await Promise.all(list.map(async (g) => {
           try {
             const members = (await api.getFriendGroupMembers(g.id)).members ?? [];
@@ -40,7 +47,7 @@ export default function GroupCards() {
       }
     })();
     return () => { active = false; };
-  }, []));
+  }, [orderKey]));
 
   if (!groups.length) return null;
   return <>{groups.map((g) => <GroupCardView key={g.id} group={g} />)}</>;
