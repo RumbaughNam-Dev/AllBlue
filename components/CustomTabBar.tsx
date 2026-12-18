@@ -15,7 +15,7 @@ type TabIconConfig = {
 
 // By route name, so a tab that is shown only to some users doesn't shift the others' icons.
 // TIDE 리스킨: 탭 4개. 홈(index, 시안 첫 화면)은 탭 바에 칸이 없고 로고로 감. '일정'(b)은 캘린더 화면.
-// calendar는 예전 주소라 '일정' 탭으로 넘김
+// 예전 캘린더 위젯 주소(allblue://calendar)는 app/+native-intent.ts가 '일정' 탭으로 넘김
 const TAB_ICONS: Record<string, TabIconConfig> = {
   b: { icon: 'calendar', label: '일정' },
   c: { icon: 'users', label: '친구' },

@@ -157,11 +157,7 @@ function DuoTabsBody({ showTour, showCommunity }: { showTour: boolean; showCommu
         <NativeTabs.Trigger.Icon sf="house" />
         <NativeTabs.Trigger.Label>홈</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
-      {/* '일정' 탭(b) = 캘린더 화면. calendar는 예전 주소라 일정 탭으로 넘김 */}
-      <NativeTabs.Trigger name="calendar" hidden>
-        <NativeTabs.Trigger.Icon sf="calendar" />
-        <NativeTabs.Trigger.Label>캘린더</NativeTabs.Trigger.Label>
-      </NativeTabs.Trigger>
+      {/* '일정' 탭(b) = 캘린더 화면. 예전 캘린더 위젯 주소(allblue://calendar)는 app/+native-intent.ts가 일정 탭으로 넘김 */}
       <NativeTabs.Trigger name="b">
         <NativeTabs.Trigger.Icon sf="calendar" />
         <NativeTabs.Trigger.Label>일정</NativeTabs.Trigger.Label>
@@ -220,7 +216,6 @@ function TabsBody({ showTour, showCommunity }: { showTour: boolean; showCommunit
         >
           {/* 홈은 첫 화면이라 맨 앞 (안드로이드 뒤로가기도 홈으로). CustomTabBar에 아이콘이 없어 탭 바엔 안 보임 */}
           <Tabs.Screen name="index" />
-          <Tabs.Screen name="calendar" />
           <Tabs.Screen name="b" />
           <Tabs.Screen name="c" />
           {/* 막히면 탭 바에서 빠지고, 주소로 열어도 첫 탭으로 돌아감 */}
