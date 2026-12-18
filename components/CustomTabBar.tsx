@@ -14,8 +14,8 @@ type TabIconConfig = {
 };
 
 // By route name, so a tab that is shown only to some users doesn't shift the others' icons.
-// TIDE 리스킨: 탭 4개. 홈(index, 시안 첫 화면)은 탭 바에 칸이 없고 로고로 감. '일정'(b)은 캘린더 화면.
-// 예전 캘린더 위젯 주소(allblue://calendar)는 app/+native-intent.ts가 '일정' 탭으로 넘김
+// TIDE 리스킨: 탭 4개. 홈(index, 시안 첫 화면)은 탭 캡슐에 칸이 없고 로고 · 캡슐 옆 동그란 홈 버튼으로 감. '일정'(b)은 캘린더 화면.
+// 캘린더 위젯 주소(allblue://calendar)는 app/+native-intent.ts가 홈으로 넘김
 const TAB_ICONS: Record<string, TabIconConfig> = {
   b: { icon: 'calendar', label: '일정' },
   c: { icon: 'users', label: '친구' },
@@ -51,6 +51,24 @@ function AddScheduleButton({ size }: { size: number }) {
   );
 }
 
+// 홈 버튼 (2026-12-18 사용자): 가로 캡슐은 '일정' 왼쪽, 접은 듀오 세로 캡슐은 그 위에 동그란 글래스 버튼.
+// 홈은 탭 바에 칸이 없어서(앱 첫 화면 · 로고로 감) 따로 둠. 홈에 있으면 흰 아이콘 · 밝은 테두리
+const HOME_SIZE = 48;
+function HomeButton({ focused, onPress }: { focused: boolean; onPress: () => void }) {
+  const color = focused ? Colors.brand.white : INACTIVE;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="홈"
+      accessibilityState={{ selected: focused }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.homeButton, focused && styles.homeFocused, pressed && { backgroundColor: 'rgba(40,46,56,0.95)' }]}
+    >
+      <TabLineIcon name="home" size={21} color={color} />
+    </Pressable>
+  );
+}
+
 // 캡슐 안쪽 여백 (시안: 선택된 탭 알약이 위아래 · 양옆 6pt 안쪽). 캡슐 테두리 1pt 안쪽 기준
 const PAD = 6;
 const ROW_HEIGHT = TAB_BAR_HEIGHT - 2;
@@ -64,7 +82,7 @@ const V_SLOT_HEIGHT = 58;
 export function getStripTabBarTop(windowHeight: number, bottomInset: number, stripWidth: number): number {
   const barSize = Math.min(TAB_BAR_HEIGHT, stripWidth - 4);
   const capsule = Object.keys(TAB_ICONS).length * V_SLOT_HEIGHT + PAD * 2 + 2; // 칸들 + 안쪽 여백 + 테두리
-  return windowHeight - getSideStripBottomGap(bottomInset) - (capsule + 10 + barSize); // 10: columnWithAdd gap
+  return windowHeight - getSideStripBottomGap(bottomInset) - (HOME_SIZE + 10 + capsule + 10 + barSize); // 10: columnWithAdd gap
 }
 
 type Props = BottomTabBarProps & {
@@ -85,6 +103,14 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
   const routes = state.routes.filter((route) => !descriptors[route.key]?.options.hidden && TAB_ICONS[route.name]);
   const focusedKey = state.routes[state.index]?.key;
   const focusedIndex = routes.findIndex((route) => route.key === focusedKey);
+  const homeRoute = state.routes.find((route) => route.name === 'index');
+  const homeFocused = !!homeRoute && homeRoute.key === focusedKey;
+  const goHome = () => {
+    if (!homeRoute) return;
+    const leftStack = leaveStack?.() ?? false;
+    const event = emitter.emit({ type: 'tabPress', target: homeRoute.key, canPreventDefault: true });
+    if ((leftStack || !homeFocused) && !event.defaultPrevented) navigateToTab(homeRoute.key);
+  };
   const tabCount = routes.length;
   const slideX = useRef(new Animated.Value(0)).current;
   // Length of the tab row along the bar, inside its padding; 0 until laid out.
@@ -180,6 +206,7 @@ export default function CustomTabBar({ state, descriptors, emitter, navigateToTa
       ? [styles.stripContainer, { width: stripWidth, right: 0, paddingRight: SIDE_STRIP_CENTER_SHIFT * 2, paddingBottom: getSideStripBottomGap(insets.bottom) }]
       : [styles.container, { paddingBottom: getTabBarBottomPadding(insets.bottom, Platform.OS) }]}>
       <View style={vertical ? styles.columnWithAdd : styles.rowWithAdd}>
+        {homeRoute && <HomeButton focused={homeFocused} onPress={goHome} />}
         {glass}
         <AddScheduleButton size={barSize} />
       </View>
@@ -197,7 +224,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   // 넓은 화면(펼친 듀오 등)에서도 시안 폰 폭의 캡슐 그대로 가운데에 (탭이 길게 늘어나지 않게)
-  rowWithAdd: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', maxWidth: 400 },
+  rowWithAdd: { flexDirection: 'row', alignItems: 'center', gap: 10, width: '100%', maxWidth: 460 },
   columnWithAdd: { alignItems: 'center', gap: 10 },
   barFlex: { flex: 1 },
   // Fills the right safe-area strip of the window (drawn by StripTabBarHost above all screens);
@@ -234,6 +261,17 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
   },
+  homeButton: {
+    width: HOME_SIZE,
+    height: HOME_SIZE,
+    borderRadius: HOME_SIZE / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(17,22,31,0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
+  },
+  homeFocused: { borderColor: 'rgba(255,255,255,0.4)', backgroundColor: 'rgba(40,46,56,0.95)' },
   addLabel: { fontFamily: 'SUIT-Bold', fontSize: 11, color: Colors.tide.onMain, marginTop: 1 },
   tabLabel: { fontFamily: 'SUIT-Bold', fontSize: 11, marginTop: 4 },
   tabRow: {
