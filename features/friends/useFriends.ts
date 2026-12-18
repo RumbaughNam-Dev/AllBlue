@@ -5,7 +5,7 @@ import { maskPhone } from '@/utils/format';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { AppState, Alert, TextInput, Platform, Animated, Easing, useWindowDimensions, Keyboard } from 'react-native';
 
-import { useFocusEffect } from 'expo-router';
+import { router as expoRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useAppRouter } from '@/features/split/SplitPane';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -188,6 +188,14 @@ export function useFriends() {
   useEffect(() => {
     if (!isInstructor && activeTab === 'student') switchTab('close');
   }, [isInstructor, activeTab]);
+
+  // 홈 그룹 카드에서 열면 (/c?group=ID) 그 그룹 탭으로
+  const { group: groupParam } = useLocalSearchParams<{ group?: string }>();
+  useEffect(() => {
+    if (!groupParam) return;
+    if (/^[1-9]\d*$/.test(groupParam) && activeTabRef.current !== `group_${groupParam}`) switchTab(`group_${groupParam}`);
+    expoRouter.setParams({ group: undefined }); // 같은 그룹 카드를 다시 눌러도 다시 열리게
+  }, [groupParam]);
 
   useFocusEffect(
     useCallback(() => {

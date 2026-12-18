@@ -12,6 +12,7 @@ import { api, Schedule, type PendingDocuments } from '@/services/api';
 import { useCalendarSchedules } from '@/hooks/useCalendarSchedules';
 import { TideButton, TideCard, TideChip, TideTag } from '@/components/tide';
 import MiniCalendar from '@/features/schedule/MiniCalendar';
+import GroupCards from '@/features/home/GroupCards';
 
 // 앱 홈 (TIDE 시안 첫 화면, 2026-12-17): 앱을 열면 처음 보이고, 왼쪽 위 로고를 누르면 돌아옴.
 //   아래 '일정' 탭은 예전 캘린더 화면 (app/(tabs)/b.tsx).
@@ -369,6 +370,8 @@ export default function HomeScreen() {
             {pendingDocs.count > DOCS_SHOWN && <Text style={styles.docsMore}>외 {pendingDocs.count - DOCS_SHOWN}명</Text>}
           </TideCard>
         )}
+        {/* 내 그룹 (시안 홈 맨 아래 '물 NUDIVERS' 카드 자리) */}
+        {!loading && <GroupCards />}
       </ScrollView>
     </SplitScene>
   );
