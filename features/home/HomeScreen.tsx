@@ -418,7 +418,7 @@ function NextCard({ schedule: s, upcomingCount, onPress }: { schedule: Schedule;
       {people.length > 0 && (
         <View style={styles.peopleRow}>
           <PeopleStack people={people} />
-          <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
+          <Text style={styles.peopleText} numberOfLines={1}>{people.map((p) => p.name).join(', ')}</Text>
         </View>
       )}
       <View style={styles.statsRow}>
@@ -458,7 +458,7 @@ function TimelineCard({ schedule: s, onPress }: { schedule: Schedule; onPress: (
         {people.length > 0 && (
           <View style={styles.peopleRow}>
             <PeopleStack people={people} />
-            <Text style={styles.peopleText} numberOfLines={1}>{people.join(', ')}</Text>
+            <Text style={styles.peopleText} numberOfLines={1}>{people.map((p) => p.name).join(', ')}</Text>
           </View>
         )}
       </View>
