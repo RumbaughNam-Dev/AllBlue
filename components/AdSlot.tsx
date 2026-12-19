@@ -33,7 +33,10 @@ export default function AdSlot({ source, style, fit = 'contain', url }: Props) {
 
   const openLink = url ? () => { Linking.openURL(url).catch(() => {}); } : undefined;
 
-  const asset = RNImage.resolveAssetSource(source);
+  // 웹(react-native-web)엔 resolveAssetSource가 없음: require한 이미지가 이미 { uri, width, height } 객체
+  const asset = RNImage.resolveAssetSource
+    ? RNImage.resolveAssetSource(source)
+    : (typeof source === 'object' && !Array.isArray(source) ? (source as { width?: number; height?: number }) : undefined);
   const ratio = asset?.width && asset?.height ? asset.width / asset.height : 0;
   if (fit === 'width') {
     // Measure the full available width and size the image to it exactly, so there is never a gap.

@@ -7,6 +7,7 @@ import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import Colors from '@/constants/Colors';
 import { authCallbackUrl } from '@/constants/Environment';
+import { authAppReturnUrl, authResultUrl } from '@/utils/authReturn';
 import { useAuth } from '@/contexts/AuthContext';
 import { api } from '@/services/api';
 import KakaoLogo from '@/components/sns/KakaoLogo';
@@ -117,7 +118,7 @@ export default function LoginScreen() {
 
   const handleKakaoLogin = async () => {
     const redirectUri = authCallbackUrl('kakao');
-    const appReturnUrl = Linking.createURL('kakao-callback');
+    const appReturnUrl = authAppReturnUrl('kakao-callback');
     const authUrl =
       `https://kauth.kakao.com/oauth/authorize?` +
       `client_id=${KAKAO_REST_API_KEY}` +
@@ -129,7 +130,7 @@ export default function LoginScreen() {
       setLoading(true);
       const result = await WebBrowser.openAuthSessionAsync(authUrl, appReturnUrl);
       if (result.type === 'success' && result.url) {
-        const parsed = Linking.parse(result.url);
+        const parsed = Linking.parse(authResultUrl(result.url));
         const params = (parsed.queryParams ?? {}) as Record<string, string>;
 
         if (params.error) {
@@ -180,7 +181,7 @@ export default function LoginScreen() {
 
   const handleGoogleLogin = async () => {
     const redirectUri = authCallbackUrl('google');
-    const appReturnUrl = Linking.createURL('google-callback');
+    const appReturnUrl = authAppReturnUrl('google-callback');
     const authUrl =
       `https://accounts.google.com/o/oauth2/v2/auth?` +
       `client_id=${encodeURIComponent(GOOGLE_CLIENT_ID)}` +
@@ -193,7 +194,7 @@ export default function LoginScreen() {
       setLoading(true);
       const result = await WebBrowser.openAuthSessionAsync(authUrl, appReturnUrl);
       if (result.type === 'success' && result.url) {
-        const parsed = Linking.parse(result.url);
+        const parsed = Linking.parse(authResultUrl(result.url));
         const params = (parsed.queryParams ?? {}) as Record<string, string>;
 
         if (params.error) {
@@ -244,7 +245,7 @@ export default function LoginScreen() {
 
   const handleNaverLogin = async () => {
     const redirectUri = authCallbackUrl('naver');
-    const appReturnUrl = Linking.createURL('naver-callback');
+    const appReturnUrl = authAppReturnUrl('naver-callback');
     const authUrl =
       `https://nid.naver.com/oauth2.0/authorize?` +
       `client_id=${NAVER_CLIENT_ID}` +
@@ -256,7 +257,7 @@ export default function LoginScreen() {
       setLoading(true);
       const result = await WebBrowser.openAuthSessionAsync(authUrl, appReturnUrl);
       if (result.type === 'success' && result.url) {
-        const parsed = Linking.parse(result.url);
+        const parsed = Linking.parse(authResultUrl(result.url));
         const params = (parsed.queryParams ?? {}) as Record<string, string>;
 
         if (params.error) {
@@ -307,7 +308,7 @@ export default function LoginScreen() {
 
   const handleAppleLogin = async () => {
     const redirectUri = authCallbackUrl('apple');
-    const appReturnUrl = Linking.createURL('apple-callback');
+    const appReturnUrl = authAppReturnUrl('apple-callback');
     const authUrl =
       `https://appleid.apple.com/auth/authorize?` +
       `client_id=${APPLE_SERVICE_ID}` +
@@ -321,7 +322,7 @@ export default function LoginScreen() {
       setLoading(true);
       const result = await WebBrowser.openAuthSessionAsync(authUrl, appReturnUrl);
       if (result.type === 'success' && result.url) {
-        const parsed = Linking.parse(result.url);
+        const parsed = Linking.parse(authResultUrl(result.url));
         const params = (parsed.queryParams ?? {}) as Record<string, string>;
 
         if (params.error) {

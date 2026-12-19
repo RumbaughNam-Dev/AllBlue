@@ -1,3 +1,4 @@
+import '@/utils/webSupport'; // 웹 빌드에서만 보정(앱에선 빈 파일)
 import { PopupBlurProvider } from '@/components/PopupBackdrop';
 import { useFonts } from 'expo-font';
 import { Stack, useRouter, useSegments, useGlobalSearchParams } from 'expo-router';
