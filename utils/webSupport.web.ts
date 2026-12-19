@@ -1,6 +1,10 @@
 // 웹 빌드 전용 보정 (앱에는 들어가지 않음)
 import { Alert } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import { enableScreens } from 'react-native-screens';
+
+// 0) 화면 묶음(react-native-screens)을 웹에서도 켬: 꺼져 있으면 안 보는 탭 화면이 투명한 현재 탭 뒤에 그대로 비쳐 겹쳐 보임
+enableScreens(true);
 
 // 1) SNS 로그인 팝업이 돌아온 주소에서 열리면 결과를 원래 창으로 넘기고 닫힘
 //    (로그인 화면 코드는 따로 불러오므로, 앱이 시작될 때 바로 부름)
