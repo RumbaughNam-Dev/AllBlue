@@ -1,4 +1,8 @@
-import { channel } from 'expo-updates';
+import { channel as updatesChannel } from 'expo-updates';
+import { Platform } from 'react-native';
+
+// 웹 빌드엔 업데이트 채널이 없어 빈 문자열 → 웹은 빌드 때 정한 EXPO_PUBLIC_APP_ENV를 씀 (앱은 그대로)
+const channel = Platform.OS === 'web' ? undefined : updatesChannel;
 
 // The installed build channel remains authoritative when an OTA update is loaded.
 // Local Metro and unconfigured local exports always use the development API.
