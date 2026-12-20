@@ -281,11 +281,12 @@ export default function HomeScreen() {
             }} />
           </View>
         </View>
-        <View style={styles.chips}>
+        {/* 한 줄로, 좌우로 넘겨 봄 (화면 가장자리까지 넘어가도록 바깥 여백만큼 넓힘) */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipScroll} contentContainerStyle={styles.chips}>
           {filterOptions.map((o) => (
             <TideChip key={o.key} label={o.label} selected={filter === o.key} onPress={() => handleFilterChange(o.key)} />
           ))}
-        </View>
+        </ScrollView>
         {calendarError && (
           <Pressable onPress={retryCalendar} style={styles.errorRow}>
             <Text style={styles.errorText}>일정을 불러오지 못했어요. 눌러서 다시 시도해 주세요.</Text>
@@ -499,7 +500,8 @@ const styles = StyleSheet.create({
   monthBig: { fontFamily: 'SUIT-Bold', fontSize: 28, color: T.text },
   monthArrows: { flexDirection: 'row', gap: 8 },
   arrow: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
+  chipScroll: { flexGrow: 0, marginHorizontal: -20, marginBottom: 16 },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 20 },
   errorRow: { paddingVertical: 10 },
   errorText: { fontFamily: 'SUIT-Regular', fontSize: 13, color: T.warnText, textAlign: 'center' },
 

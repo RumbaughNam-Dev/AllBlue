@@ -51,8 +51,9 @@ const DEFAULT_FILTERS: FilterOption[] = [
   { key: 'mine', label: '내 일정' },
   { key: 'training', label: '트레이닝' },
   { key: 'buddy', label: '버디 찾기' },
-  { key: 'instructor', label: '강사 일정' },
-  { key: 'closeFriend', label: '친한친구 일정' },
+  // 잠시 숨김 (다시 쓰려면 주석만 풀면 됨)
+  // { key: 'instructor', label: '강사 일정' },
+  // { key: 'closeFriend', label: '친한친구 일정' },
 ];
 
 export default function Calendar({ events = [], calendarEvents = [], onDatePress, onMonthChange, scheduleFilter = 'mine', onFilterChange, filterOptions }: Props) {
