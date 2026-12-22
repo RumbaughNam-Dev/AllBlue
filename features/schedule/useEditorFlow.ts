@@ -4,7 +4,8 @@ import { Alert } from 'react-native';
 // 다이빙 만들기 · 수정의 한 항목씩 입력하는 순서 (2026-11-23).
 // 마지막은 교육생/참석자 입력 화면. 트레이닝 칸(최대 인원 · 비용)은 강사가 트레이닝을 고를 때만,
 // 비용은 최대 인원을 넣었을 때만 나옴. 날짜는 만들 때만 (수정에서는 원래도 못 바꿈)
-export type FlowKey = 'title' | 'place' | 'date' | 'time' | 'category' | 'capacity' | 'fee' | 'visibility' | 'participants';
+// 반복(2026-12-22): 만들 때만, 참석자 입력 바로 전에 '반복일정인가요?'
+export type FlowKey = 'title' | 'place' | 'date' | 'time' | 'category' | 'capacity' | 'fee' | 'visibility' | 'repeat' | 'participants';
 
 export function useEditorFlow({ isEditMode, prefilled = false, canOpenTraining, hasCapacity, step, setStep, enterParticipants, validate }: {
   isEditMode: boolean;
@@ -19,7 +20,7 @@ export function useEditorFlow({ isEditMode, prefilled = false, canOpenTraining, 
   const order: FlowKey[] = [
     'title', 'place', ...(isEditMode ? [] : ['date' as const]), 'time', 'category',
     ...(canOpenTraining ? ['capacity' as const, ...(hasCapacity ? ['fee' as const] : [])] : []),
-    'visibility', 'participants',
+    'visibility', ...(isEditMode ? [] : ['repeat' as const]), 'participants',
   ];
   const [active, setActive] = useState<FlowKey>('title');
   // 입력을 마친 항목. 수정할 때는 처음부터 모두 마친 것으로 보고, 고친 뒤 '다음'이면 바로 참석자 화면으로

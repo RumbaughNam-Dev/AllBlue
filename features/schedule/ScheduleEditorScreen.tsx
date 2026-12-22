@@ -20,12 +20,13 @@ import { formatWon } from '@/utils/format';
 import GlassCircle from '@/components/GlassCircle';
 import StripBackSlot from '@/components/StripBackSlot';
 import { TideButton } from '@/components/tide';
+import { REPEAT_OPTIONS, formatKoreanDate } from '@/utils/scheduleRepeat';
 
 const T = Colors.tide;
 
 const FIELD_LABELS: Record<FlowKey, string> = {
   title: '제목', place: '장소', date: '날짜', time: '시간', category: '일정 분류',
-  capacity: '최대 참가 인원', fee: '참가 비용', visibility: '공개여부', participants: '참석자',
+  capacity: '최대 참가 인원', fee: '참가 비용', visibility: '공개여부', repeat: '반복일정인가요?', participants: '참석자',
 };
 
 export default function ScheduleEditorScreen() {
@@ -55,6 +56,8 @@ export default function ScheduleEditorScreen() {
     handleCurrentCategoryChange, toggleLicenseId, handleAddLicense, handleSelectAssociation,
     handleSelectNewLicense, removeNewLicense, addParticipantAndContinue, removeParticipant,
     handleSave, maskPhone, getCategoryLabel, handleBack,
+    repeatChoice, setRepeatChoice, repeatFrequency, setRepeatFrequency, repeatEnd, setRepeatEnd, repeatCount, repeatSummary, repeatError,
+    showRepeatEndPicker, setShowRepeatEndPicker, series, scopePicker, setScopePicker, chooseSaveScope,
   } = useScheduleEditor();
 
   const flow = useEditorFlow({
@@ -65,6 +68,8 @@ export default function ScheduleEditorScreen() {
       if (key === 'place' && isCustomLocation && !customLocation.trim()) return '어디에서 다이빙하는지 입력해주세요.';
       if (key === 'category' && !categoryCode) return '일정 분류를 선택해주세요.';
       if (key === 'fee' && !participationFee) return '참가 비용을 입력해주세요. (무료면 0)';
+      if (key === 'repeat' && !repeatChoice) return '반복 일정인지 골라주세요.';
+      if (key === 'repeat' && repeatError) return repeatError;
       return null;
     },
   });
@@ -88,6 +93,7 @@ export default function ScheduleEditorScreen() {
       case 'capacity': return maxParticipants ? `${maxParticipants}명` : '비움 (내 일정으로만 저장)';
       case 'fee': return formatWon(Number(participationFee.replace(/,/g, '')) || 0);
       case 'visibility': return visibility === 'public' ? '공개' : '비공개';
+      case 'repeat': return repeatSummary;
       default: return '';
     }
   };
@@ -181,6 +187,42 @@ export default function ScheduleEditorScreen() {
           <Text style={styles.visibilityDesc}>
             일정 공개여부 기본 설정은 홈 화면 우측 상단 메뉴 {'>'} 설정 {'>'} 일정에서 변경할 수 있습니다.
           </Text>
+        </>
+      );
+      // 반복 일정: '아니오'면 바로 참석자로, '네'면 주기 · 종료일을 고른 뒤 '다음'
+      case 'repeat': return (
+        <>
+          <View style={styles.repeatChoiceRow}>
+            <Pressable onPress={() => { setRepeatChoice('none'); flow.advanceSoon(); }} accessibilityRole="button" accessibilityState={{ selected: repeatChoice === 'none' }}
+              style={({ pressed }) => [styles.repeatChoice, repeatChoice === 'none' && styles.repeatChoiceOn, pressed && { opacity: 0.7 }]}>
+              <Text style={[styles.repeatChoiceText, repeatChoice === 'none' && styles.repeatChoiceTextOn]}>아니오</Text>
+            </Pressable>
+            <Pressable onPress={() => setRepeatChoice('repeat')} accessibilityRole="button" accessibilityState={{ selected: repeatChoice === 'repeat' }}
+              style={({ pressed }) => [styles.repeatChoice, repeatChoice === 'repeat' && styles.repeatChoiceOn, pressed && { opacity: 0.7 }]}>
+              <Text style={[styles.repeatChoiceText, repeatChoice === 'repeat' && styles.repeatChoiceTextOn]}>네, 반복 일정이에요</Text>
+            </Pressable>
+          </View>
+          {repeatChoice === 'repeat' && (
+            <>
+              <Text style={styles.label}>얼마나 자주</Text>
+              <View style={styles.repeatChoiceRow}>
+                {REPEAT_OPTIONS.map((o) => (
+                  <Pressable key={o.value} onPress={() => setRepeatFrequency(o.value)} accessibilityRole="button" accessibilityState={{ selected: repeatFrequency === o.value }}
+                    style={({ pressed }) => [styles.repeatFreq, repeatFrequency === o.value && styles.repeatChoiceOn, pressed && { opacity: 0.7 }]}>
+                    <Text style={[styles.repeatChoiceText, repeatFrequency === o.value && styles.repeatChoiceTextOn]}>{o.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Text style={styles.label}>언제까지</Text>
+              <Pressable style={styles.dateInputRow} onPress={() => { Keyboard.dismiss(); setShowRepeatEndPicker(true); }} accessibilityRole="button" accessibilityLabel={`반복 종료일 ${formatKoreanDate(repeatEnd)}, 눌러서 바꾸기`}>
+                <Text style={styles.pickerText}>{formatKoreanDate(repeatEnd)}</Text>
+                <Text style={styles.calendarIcon}>📅</Text>
+              </Pressable>
+              <Text style={[flowStyles.hint, repeatError && { color: T.warn }]}>
+                {repeatError ?? `${formatKoreanDate(scheduleDate)}부터 ${repeatSummary}. 날짜마다 일정이 하나씩 만들어지고, 참석자도 모든 날짜에 함께 들어가요.${repeatFrequency === 'MONTHLY' || repeatFrequency === 'YEARLY' ? ' 그 날이 없는 달은 건너뛰어요.' : ''}`}
+              </Text>
+            </>
+          )}
         </>
       );
       default: return null;
@@ -528,6 +570,21 @@ export default function ScheduleEditorScreen() {
         onClose={() => setShowDatePicker(false)}
         selectedDate={scheduleDate}
         onSelect={(v) => { setScheduleDate(v); if (flow.current === 'date') flow.advanceSoon(); }}
+      />
+      <DatePickerSheet
+        visible={showRepeatEndPicker}
+        onClose={() => setShowRepeatEndPicker(false)}
+        selectedDate={repeatEnd}
+        onSelect={(v) => setRepeatEnd(v)}
+      />
+      {/* 반복 일정 수정: 이 일정만 / 이후 일정 모두 */}
+      <BottomSheet
+        visible={!!scopePicker} onClose={() => setScopePicker(null)} title="반복 일정 수정" fitContent
+        items={[
+          { label: '이 일정만', value: 'this' },
+          ...(series ? [{ label: `이 일정과 이후 일정 모두 (${series.remaining}개)`, value: 'following' }] : []),
+        ]}
+        onSelect={(v) => chooseSaveScope(v)}
       />
       <BottomSheet
         visible={showPoolPicker} onClose={() => setShowPoolPicker(false)} title="장소 선택"

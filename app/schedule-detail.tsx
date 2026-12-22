@@ -26,6 +26,7 @@ import StripBackSlot from '@/components/StripBackSlot';
 import { NOTE_CATEGORIES, STUDENT_NOTES_CHANGED, type StudentNotesChanged } from '@/features/schedule/studentNotes';
 import TrainingInviteSheet from '@/features/schedule/TrainingInviteSheet';
 import LinksPopup from '@/components/LinksPopup';
+import BottomSheet from '@/components/BottomSheet';
 import { formatWon } from '@/utils/format';
 import { TideButton, TideCard, TideTag } from '@/components/tide';
 
@@ -59,6 +60,7 @@ export default function ScheduleDetailScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [invitationBusy, setInvitationBusy] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
+  const [deleteScopeVisible, setDeleteScopeVisible] = useState(false); // 반복 일정 삭제: 이 일정만 / 이후 모두
   const [linkVisible, setLinkVisible] = useState(false);
   const [linkSource, setLinkSource] = useState<{ id: number; nickname: string } | null>(null);
   const [unlinkBusy, setUnlinkBusy] = useState(false);
@@ -166,13 +168,21 @@ export default function ScheduleDetailScreen() {
 
   const handleDelete = () => {
     setMenuVisible(false);
-    Alert.alert('일정 삭제', '이 일정을 삭제하시겠습니까?', [
+    // 반복 일정이면 먼저 범위를 고름 (웹에서도 버튼이 다 보이게 시트로)
+    if (schedule?.series && schedule.series.remaining > 1) { setTimeout(() => setDeleteScopeVisible(true), 300); return; }
+    confirmDelete('this');
+  };
+
+  const confirmDelete = (scope: 'this' | 'following') => {
+    const count = scope === 'following' ? schedule?.series?.remaining ?? 1 : 1;
+    Alert.alert('일정 삭제', count > 1 ? `이 일정과 이후 반복 일정 ${count}개를 모두 삭제하시겠습니까?` : '이 일정을 삭제하시겠습니까?', [
       { text: '취소', style: 'cancel' },
       {
         text: '삭제', style: 'destructive',
         onPress: async () => {
           try {
-            await api.deleteSchedule(Number(id));
+            const res = await api.deleteSchedule(Number(id), scope);
+            if (res?.success === false) throw { message: res.message };
             Alert.alert('알림', '일정이 삭제되었습니다.', [
               { text: '확인', onPress: () => router.back() },
             ]);
@@ -389,6 +399,17 @@ export default function ScheduleDetailScreen() {
                 })()}
               </Text>
             </View>
+            {schedule.series && (
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>반복</Text>
+                <Text style={styles.infoValue}>
+                  {(() => {
+                    const [, m, d] = schedule.series.endDate.split('-').map(Number);
+                    return `${schedule.series.label} · ${m}월 ${d}일까지 (${schedule.series.index}/${schedule.series.total}번째)`;
+                  })()}
+                </Text>
+              </View>
+            )}
             {training && (
               <>
                 <View style={styles.infoRow}>
@@ -659,6 +680,14 @@ export default function ScheduleDetailScreen() {
           excludeUserIds={[...(schedule.creator ? [schedule.creator.userId] : []), ...schedule.participants
             .filter(p => p.userId && ['accepted', 'pending', 'applied'].includes(p.invitationStatus ?? 'accepted')).map(p => p.userId!)]}
           onClose={() => setInviteVisible(false)} onInvited={() => { setInviteVisible(false); fetchDetail(false); }} />
+      )}
+      {schedule?.series && (
+        <BottomSheet visible={deleteScopeVisible} onClose={() => setDeleteScopeVisible(false)} title="반복 일정 삭제" fitContent
+          items={[
+            { label: '이 일정만', value: 'this' },
+            { label: `이 일정과 이후 일정 모두 (${schedule.series.remaining}개)`, value: 'following' },
+          ]}
+          onSelect={(v) => { setDeleteScopeVisible(false); setTimeout(() => confirmDelete(v), 350); }} />
       )}
       <LinksPopup visible={contactVisible} links={training?.contactLinks ?? []} onClose={() => setContactVisible(false)}
         onOpen={(url) => { Linking.openURL(url).catch(() => Alert.alert('링크를 열 수 없어요', url)); }} />

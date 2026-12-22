@@ -43,6 +43,19 @@ export const styles = StyleSheet.create({
     borderWidth: 1, borderColor: T.inputBorder,
   },
   calendarIcon: { fontSize: 18 },
+  // 반복일정인가요? 아니오 / 네 · 매일 · 매주 · 매월 · 매년 (고른 것은 메인색)
+  repeatChoiceRow: { flexDirection: 'row', gap: 8 },
+  repeatChoice: {
+    flex: 1, minHeight: 52, borderRadius: 26, paddingHorizontal: 12, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
+  },
+  repeatFreq: {
+    flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center',
+    backgroundColor: T.input, borderWidth: 1, borderColor: T.inputBorder,
+  },
+  repeatChoiceOn: { backgroundColor: T.main, borderColor: T.main },
+  repeatChoiceText: { fontFamily: 'SUIT-SemiBold', fontSize: 15, color: Colors.brand.white },
+  repeatChoiceTextOn: { color: T.onMain ?? T.bg },
   pickerButton: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
     backgroundColor: T.input, borderRadius: 26, minHeight: 52,

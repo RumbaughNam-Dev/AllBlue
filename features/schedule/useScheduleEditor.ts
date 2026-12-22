@@ -1,6 +1,7 @@
 import { useAuth } from '@/contexts/AuthContext';
 import { hasInstructorAccess } from '@/utils/userRole';
 import { maskPhone, formatWon, formatDigits } from '@/utils/format';
+import { REPEAT_LABEL, defaultRepeatEnd, formatKoreanDate, repeatDates, repeatProblem, type RepeatFrequency } from '@/utils/scheduleRepeat';
 import { useState, useEffect, useRef } from 'react';
 import { TextInput, ScrollView, Alert, Keyboard } from 'react-native';
 import { useLocalSearchParams, useRouter, usePreventRemove } from 'expo-router';
@@ -77,6 +78,19 @@ export function useScheduleEditor() {
   });
   const [categoryCode, setCategoryCode] = useState('');
   const [visibility, setVisibility] = useState<'public' | 'private'>('private');
+  // 반복 일정 (만들 때만): null = 아직 안 고름, 'none' = 단건, 'repeat' = 일정 날짜 기준 반복
+  const [repeatChoice, setRepeatChoice] = useState<'none' | 'repeat' | null>(null);
+  const [repeatFrequency, setRepeatFrequency] = useState<RepeatFrequency>('WEEKLY');
+  const [repeatEndText, setRepeatEnd] = useState(''); // 비어 있으면 기본값(3개월 뒤, 매년은 3년 뒤)
+  const [showRepeatEndPicker, setShowRepeatEndPicker] = useState(false);
+  const repeatEnd = repeatEndText || defaultRepeatEnd(scheduleDate, repeatFrequency);
+  const repeatCount = repeatChoice === 'repeat' ? repeatDates(scheduleDate, repeatFrequency, repeatEnd).length : 1;
+  const repeatSummary = repeatChoice === 'repeat'
+    ? `${REPEAT_LABEL[repeatFrequency]} 반복 · ${formatKoreanDate(repeatEnd)}까지 (${repeatCount}회)` : '반복 안 함';
+  const repeatError = repeatChoice === 'repeat' ? repeatProblem(scheduleDate, repeatFrequency, repeatEnd) : null;
+  // 수정: 반복 일정이면 저장할 때 '이 일정만 / 이후 일정 모두'를 고름
+  const [series, setSeries] = useState<{ label: string; total: number; index: number; remaining: number } | null>(null);
+  const [scopePicker, setScopePicker] = useState<ParticipantEntry[] | null>(null);
   // 트레이닝 (강사만): 최대 참가 인원을 넣으면 캘린더 '트레이닝'에 올라가 참가 신청을 받음. 비용은 원(쉼표 포함 문자열로 보관)
   const [participationFee, setParticipationFeeText] = useState('');
   const [maxParticipants, setMaxParticipantsText] = useState('');
@@ -285,6 +299,7 @@ export function useScheduleEditor() {
             setMinute(s.startMinute);
             setCategoryCode(s.categoryCode);
             setVisibility((s.visibility as 'public' | 'private') || 'private');
+            setSeries(s.series ?? null);
             if (s.training) {
               setMaxParticipantsText(String(s.training.maxParticipants));
               setParticipationFeeText(formatDigits(String(s.training.participationFee)));
@@ -592,13 +607,20 @@ export function useScheduleEditor() {
       Alert.alert('장소를 입력해주세요', '어디에서 다이빙하는지 입력해주세요.');
       return;
     }
-    const locationLabel = isCustomLocation ? customLocation.trim() : selectedPool?.name;
     const allParticipants = [...participants];
     if (currentUser) {
       if (!validateCurrentParticipant()) return;
       allParticipants.push(buildCurrentEntry()!);
     }
 
+    if (!isEditMode && repeatError) { Alert.alert('반복 일정', repeatError); return; }
+    // 반복 일정 수정: 먼저 '이 일정만 / 이후 일정 모두'를 고르고 (웹에서도 버튼이 다 보이게 시트로) 확인
+    if (isEditMode && series && series.remaining > 1) { Keyboard.dismiss(); setScopePicker(allParticipants); return; }
+    confirmSave(allParticipants, 'this');
+  };
+
+  const confirmSave = (allParticipants: ParticipantEntry[], scope: 'this' | 'following') => {
+    const locationLabel = isCustomLocation ? customLocation.trim() : selectedPool?.name;
     const trainingSummary = trainingPayload.maxParticipants
       ? `\n참가 비용 ${formatWon(trainingPayload.participationFee)} · 최대 ${trainingPayload.maxParticipants}명` : '';
     const dateStr = `${dateObj.getFullYear()}년 ${month}월 ${day}일 ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
@@ -606,18 +628,25 @@ export function useScheduleEditor() {
     const participantSummary = allParticipants.length > 0
       ? allParticipants.map((p) => `  - ${p.user.nickname} (${getCategoryLabel(p.categoryCode)})`).join('\n')
       : '  없음';
-
+    const repeatLine = !isEditMode && repeatChoice === 'repeat' ? `\n${repeatSummary}`
+      : isEditMode && scope === 'following' && series ? `\n이 일정과 이후 반복 일정 ${series.remaining}개 모두` : '';
     Alert.alert(
       isEditMode ? '다이빙을 수정하시겠어요?' : '다이빙을 등록하시겠어요?',
-      `${title.trim()}\n${dateStr}\n${catLabel}${locationLabel ? ` · ${locationLabel}` : ''}${trainingSummary}\n\n${participantLabel} ${allParticipants.length}명\n${participantSummary}`,
+      `${title.trim()}\n${dateStr}${repeatLine}\n${catLabel}${locationLabel ? ` · ${locationLabel}` : ''}${trainingSummary}\n\n${participantLabel} ${allParticipants.length}명\n${participantSummary}`,
       [
         { text: '취소', style: 'cancel' },
-        { text: isEditMode ? '수정할게요' : '등록할게요', onPress: () => doSave(allParticipants) },
+        { text: isEditMode ? '수정할게요' : '등록할게요', onPress: () => doSave(allParticipants, scope) },
       ],
     );
   };
 
-  const doSave = async (allParticipants: ParticipantEntry[]) => {
+  const chooseSaveScope = (scope: 'this' | 'following') => {
+    const pending = scopePicker;
+    setScopePicker(null);
+    if (pending) setTimeout(() => confirmSave(pending, scope), 350); // 시트가 닫힌 뒤 확인 창
+  };
+
+  const doSave = async (allParticipants: ParticipantEntry[], scope: 'this' | 'following' = 'this') => {
     const payload = {
       title: title.trim(),
       scheduleDate,
@@ -628,6 +657,8 @@ export function useScheduleEditor() {
       categoryCode,
       visibility,
       ...trainingPayload,
+      ...(!isEditMode && repeatChoice === 'repeat' ? { repeat: { frequency: repeatFrequency, endDate: repeatEnd } } : {}),
+      ...(isEditMode && scope === 'following' ? { scope } : {}),
       participants: allParticipants.map((p) => ({
         userId: p.user.id,
         categoryCode: p.categoryCode,
@@ -641,10 +672,12 @@ export function useScheduleEditor() {
     try {
       setSaving(true);
       if (isEditMode) {
-        await api.updateSchedule(Number(id), payload);
+        const res = await api.updateSchedule(Number(id), payload);
+        if (res?.success === false) throw { message: res.message };
         setSavedDestination({});
       } else {
         const res = await api.createSchedule(payload);
+        if (res?.success === false) throw { message: res.message };
         setSavedDestination({ scheduleId: res.scheduleId });
       }
     } catch (e: any) {
@@ -687,5 +720,7 @@ export function useScheduleEditor() {
     handleCurrentCategoryChange, toggleLicenseId, handleAddLicense, handleSelectAssociation,
     handleSelectNewLicense, removeNewLicense, addParticipantAndContinue, removeParticipant,
     handleSave, maskPhone, getCategoryLabel, handleBack,
+    repeatChoice, setRepeatChoice, repeatFrequency, setRepeatFrequency, repeatEnd, setRepeatEnd, repeatCount, repeatSummary, repeatError,
+    showRepeatEndPicker, setShowRepeatEndPicker, series, scopePicker, setScopePicker, chooseSaveScope,
   };
 }

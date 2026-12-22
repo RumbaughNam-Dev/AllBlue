@@ -228,6 +228,8 @@ export type ScheduleDetail = {
   myParticipantId?: number;
   // 캘린더 '트레이닝': 참가 신청을 받는 트레이닝일 때만 (아니면 null)
   training?: ScheduleTraining | null;
+  // 반복 일정이면 반복 정보 (단건은 null · 옛 서버는 없음): index번째 / 전체 total, 이 일정 포함 이후 remaining개
+  series?: { id: number; frequency: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'; label: string; startDate: string; endDate: string; total: number; index: number; remaining: number } | null;
   creator?: {
     id: number;
     userId: string;
@@ -909,6 +911,8 @@ export const api = {
     visibility: 'public' | 'private';
     participationFee?: number | null;
     maxParticipants?: number | null;
+    // 반복 일정: 일정 날짜부터 endDate까지 날짜마다 만듦 (없으면 단건)
+    repeat?: { frequency: 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'; endDate: string } | null;
     participants: {
       userId?: number;
       guestNickname?: string;
@@ -918,7 +922,7 @@ export const api = {
       newLicenses?: number[];
     }[];
   }) {
-    return request<{ success: boolean; scheduleId: number }>('/schedule', {
+    return request<{ success: boolean; scheduleId: number; message?: string; seriesId?: number; count?: number }>('/schedule', {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -939,6 +943,8 @@ export const api = {
     visibility: 'public' | 'private';
     participationFee?: number | null;
     maxParticipants?: number | null;
+    // 반복 일정: 'following'이면 이 일정과 그 뒤 날짜 모두 (기본 'this')
+    scope?: 'this' | 'following';
     participants: {
       userId?: number;
       guestNickname?: string;
@@ -948,14 +954,14 @@ export const api = {
       newLicenses?: number[];
     }[];
   }) {
-    return request<{ success: boolean }>(`/schedule/${id}`, {
+    return request<{ success: boolean; message?: string; count?: number }>(`/schedule/${id}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
   },
 
-  deleteSchedule(id: number) {
-    return request<{ success: boolean }>(`/schedule/${id}`, { method: 'DELETE' });
+  deleteSchedule(id: number, scope: 'this' | 'following' = 'this') {
+    return request<{ success: boolean; message?: string; count?: number }>(`/schedule/${id}${scope === 'following' ? '?scope=following' : ''}`, { method: 'DELETE' });
   },
 
   getUserAchievements(userId: number) {
