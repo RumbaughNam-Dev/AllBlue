@@ -42,12 +42,17 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
   const sel = selectedDate ? new Date(selectedDate + 'T00:00:00') : new Date();
   const [viewYear, setViewYear] = useState(sel.getFullYear());
   const [viewMonth, setViewMonth] = useState(sel.getMonth());
+  // 'day' = 달력, 'year' = 연도 고르기(12년씩), 'month' = 월 고르기
+  const [mode, setMode] = useState<'day' | 'year' | 'month'>('day');
+  const [yearStart, setYearStart] = useState(sel.getFullYear() - 4);
 
   useEffect(() => {
     if (visible) {
       const d = selectedDate ? new Date(selectedDate + 'T00:00:00') : new Date();
       setViewYear(d.getFullYear());
       setViewMonth(d.getMonth());
+      setMode('day');
+      setYearStart(d.getFullYear() - 4);
       setMounted(true);
       Animated.parallel([
         Animated.timing(backdropAnim, { toValue: 1, duration: 250, useNativeDriver: true }),
@@ -61,7 +66,9 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
     }
   }, [visible]);
 
-  const goToPrevMonth = () => {
+  const goToPrev = () => {
+    if (mode === 'year') return setYearStart(yearStart - 12);
+    if (mode === 'month') return setViewYear(viewYear - 1);
     if (viewMonth === 0) {
       setViewYear(viewYear - 1);
       setViewMonth(11);
@@ -70,7 +77,9 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
     }
   };
 
-  const goToNextMonth = () => {
+  const goToNext = () => {
+    if (mode === 'year') return setYearStart(yearStart + 12);
+    if (mode === 'month') return setViewYear(viewYear + 1);
     if (viewMonth === 11) {
       setViewYear(viewYear + 1);
       setViewMonth(0);
@@ -84,6 +93,20 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
     onSelect(date);
     onClose();
   };
+
+  const openYearPicker = () => {
+    if (mode === 'year') return setMode('day');
+    setYearStart(viewYear - 4);
+    setMode('year');
+  };
+  const openMonthPicker = () => setMode(mode === 'month' ? 'day' : 'month');
+
+  // minDate 보다 완전히 앞선 연도·월은 고를 수 없게
+  const minYear = minDate ? Number(minDate.slice(0, 4)) : null;
+  const minMonth = minDate ? Number(minDate.slice(5, 7)) - 1 : null;
+  const yearDisabled = (y: number) => minYear !== null && y < minYear;
+  const monthDisabled = (y: number, m: number) =>
+    minYear !== null && minMonth !== null && (y < minYear || (y === minYear && m < minMonth));
 
   if (!mounted) return null;
 
@@ -118,17 +141,70 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
           <GlassBackground radius={28} tintColor={PANEL_TINT} />
           {/* 헤더 */}
           <View style={styles.header}>
-            <Pressable onPress={goToPrevMonth} style={[styles.navButton, glassClear]}>
+            <Pressable onPress={goToPrev} style={[styles.navButton, glassClear]}>
               <GlassBackground radius={20} interactive />
               <Ionicons name="chevron-back" size={20} color={T.text} />
             </Pressable>
-            <Text style={styles.monthTitle}>{viewYear}년 {viewMonth + 1}월</Text>
-            <Pressable onPress={goToNextMonth} style={[styles.navButton, glassClear]}>
+            {mode === 'year' ? (
+              <Pressable onPress={openYearPicker} hitSlop={8} style={styles.titleRow}>
+                <Text style={styles.monthTitle}>{yearStart}년 – {yearStart + 11}년</Text>
+                <Ionicons name="chevron-up" size={16} color={T.textMute} />
+              </Pressable>
+            ) : (
+              <View style={styles.titleRow}>
+                <Pressable onPress={openYearPicker} hitSlop={8} style={styles.titlePart}>
+                  <Text style={styles.monthTitle}>{viewYear}년</Text>
+                  <Ionicons name="chevron-down" size={14} color={T.textMute} />
+                </Pressable>
+                {mode === 'day' && (
+                  <Pressable onPress={openMonthPicker} hitSlop={8} style={styles.titlePart}>
+                    <Text style={styles.monthTitle}>{viewMonth + 1}월</Text>
+                    <Ionicons name="chevron-down" size={14} color={T.textMute} />
+                  </Pressable>
+                )}
+              </View>
+            )}
+            <Pressable onPress={goToNext} style={[styles.navButton, glassClear]}>
               <GlassBackground radius={20} interactive />
               <Ionicons name="chevron-forward" size={20} color={T.text} />
             </Pressable>
           </View>
 
+          {mode === 'year' && (
+            <View style={styles.pickGrid}>
+              {Array.from({ length: 12 }, (_, i) => yearStart + i).map((y) => {
+                const on = y === viewYear;
+                const off = yearDisabled(y);
+                return (
+                  <Pressable key={y} disabled={off} style={[styles.pickCell, off && styles.dayDisabled]}
+                    onPress={() => { setViewYear(y); setMode('month'); }}>
+                    <View style={[styles.pickInner, on && styles.daySelected]}>
+                      <Text style={[styles.pickText, on && styles.daySelectedText]}>{y}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
+          {mode === 'month' && (
+            <View style={styles.pickGrid}>
+              {Array.from({ length: 12 }, (_, m) => m).map((m) => {
+                const on = m === viewMonth;
+                const off = monthDisabled(viewYear, m);
+                return (
+                  <Pressable key={m} disabled={off} style={[styles.pickCell, off && styles.dayDisabled]}
+                    onPress={() => { setViewMonth(m); setMode('day'); }}>
+                    <View style={[styles.pickInner, on && styles.daySelected]}>
+                      <Text style={[styles.pickText, on && styles.daySelectedText]}>{m + 1}월</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
+
+          {mode === 'day' && <>
           {/* 요일 */}
           <View style={styles.weekRow}>
             {WEEKDAYS.map((w, i) => (
@@ -167,6 +243,7 @@ export default function DatePickerSheet({ visible, onClose, selectedDate, onSele
               })}
             </View>
           ))}
+          </>}
         </View>
       </Animated.View>
     </View>
@@ -196,6 +273,12 @@ const styles = StyleSheet.create({
     width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
     backgroundColor: T.glass, borderWidth: 1, borderColor: T.glassBorder,
   },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  titlePart: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingHorizontal: 6, paddingVertical: 4, borderRadius: 10 },
+  pickGrid: { flexDirection: 'row', flexWrap: 'wrap', paddingTop: 4 },
+  pickCell: { width: '33.333%', alignItems: 'center', paddingVertical: 8 },
+  pickInner: { minWidth: 76, height: 44, borderRadius: 22, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' },
+  pickText: { fontFamily: 'SUIT-Bold', fontSize: 16, color: T.text },
   monthTitle: {
     fontFamily: 'SUIT-Bold', fontSize: 18, color: T.text,
   },
